@@ -1,1 +1,16 @@
-# Calcscope
+# CalcScope
+
+Calculus oscilloscope + PID lab. Java 17+ (tested on 21), no external dependencies.
+
+    javac *.java
+    java CalcScope                                   # run the app
+    java -Djava.awt.headless=true TestSuite          # run the 44 tests
+
+## AI setup (optional; the app is fully functional offline)
+SETTINGS > untick "Offline mode", choose a provider, paste a key and a passphrase (8+ chars), Save & Apply.
+The key is stored AES-256-GCM encrypted (~/.calcscope/). On later launches use "Unlock Stored Key".
+Alternatively set the CALCSCOPE_API_KEY environment variable. Anthropic and OpenAI-compatible endpoints are built in;
+add another provider by implementing LlmProvider.
+
+## Mouse / keys
+Left-drag: cursor A. Right-drag or Shift-drag: cursor B. Knobs: drag up/down or scroll.
