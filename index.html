@@ -27,6 +27,8 @@ fieldset{border:1px solid var(--ln);border-radius:8px;display:flex;flex-directio
 #chatLog{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto;padding:8px;background:#0a1118;border:1px solid var(--ln);border-radius:7px;margin-top:8px}.chatmsg{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;border-radius:8px;max-width:92%;line-height:1.45}.chatmsg.user{align-self:flex-end;background:#173b2a;color:#d9ffe7}.chatmsg.assistant{align-self:flex-start;background:#18232d;color:#d8e8f4}.chatmsg.system{align-self:center;color:var(--mut);font-size:11px}.chatbar{display:flex;gap:7px;margin-top:8px}.chatbar input{flex:1;min-width:0}
 .graphTab{height:calc(100vh - 54px);min-height:580px;background:#f1f1f1;color:#222;font:14px system-ui,-apple-system,'Segoe UI',sans-serif}.graphGrid{display:grid;grid-template-columns:330px minmax(0,1fr);height:100%}.graphSide{background:#fff;border-right:1px solid #d0d0d0;overflow:auto;padding:12px}.graphSide h3{margin:4px 0 12px}.graphSide label{display:block;color:#555;text-transform:none;font-size:12px;margin:10px 0 4px}.graphSide input,.graphSide select{background:#fff;color:#222;border:1px solid #bbb;border-radius:5px;padding:7px;width:100%}.graphSide .row{gap:8px}.graphSide .row>*{min-width:0}.graphSide button{background:#fff;color:#222;border:1px solid #bbb;border-bottom:1px solid #bbb}.graphPlot{position:relative;min-width:0;background:#fff;overflow:hidden}.graphPlot canvas{width:100%;height:100%;background:#fff;border-radius:0;touch-action:none}.graphOut{white-space:pre-wrap;background:#f7f7f7;border:1px solid #ddd;border-radius:6px;padding:10px;margin-top:10px;color:#333;font:12px/1.45 ui-monospace,monospace}.graphHint{font-size:11px;color:#777;line-height:1.5}.graphPlot .dzoom{z-index:2}.graphPlot .dzoom button{width:34px;height:34px}.graphHidden{display:none!important}
 @media(max-width:850px){.graphGrid{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,65vh);height:auto}.graphSide{border-right:0;border-bottom:1px solid #ddd}.graphTab{height:auto}.graphPlot{min-height:65vh}}
+.labTab{height:calc(100vh - 54px);min-height:620px;background:var(--bg);color:var(--tx);font:13px 'JetBrains Mono','Fira Code',ui-monospace,Menlo,Consolas,monospace}.labModes{display:flex;gap:7px;padding:10px;background:var(--pn);border-bottom:1px solid var(--ln)}.labModes button.on{background:#4a3c10}.labGrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;padding:12px;height:calc(100% - 54px)}.labSide{background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:auto;padding:12px}.labSide h3{margin:4px 0 12px;color:var(--am)}.labSide label{display:block;color:var(--mut);text-transform:none;font-size:12px;margin:10px 0 4px}.labSide input,.labSide select{background:#101214;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:7px;width:100%}.labSide .row{gap:8px}.labSide .row>*{min-width:0}.labPlot{position:relative;min-width:0;background:var(--bg);border:1px solid var(--ln);border-radius:10px;overflow:auto}.labPlot canvas{width:100%;background:var(--bg);border-radius:6px;touch-action:none}.labOut{white-space:pre-wrap;background:#08120e;border:1px solid var(--ln);border-radius:6px;padding:10px;margin-top:10px;color:#aaebc3;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}.labHint{font-size:11px;color:var(--mut);line-height:1.5}.labHidden{display:none!important}
+@media(max-width:850px){.labTab{height:auto}.labGrid{grid-template-columns:1fr;grid-template-rows:auto minmax(480px,65vh);height:auto}.labPlot{min-height:65vh}}
 .desmos input[type=text]{background:#fff;color:#222;border:1px solid #bbb;border-radius:4px;padding:4px 6px;width:96px;font:inherit}.desmos input[type=range]{width:100%;accent-color:#2d70b3}
 .desmos button{background:#fff;color:#222;border:1px solid #ccc;border-bottom:1px solid #ccc;border-radius:6px}.desmos button:hover{background:#f3f3f3}.desmos .dot{width:24px;height:24px;border-radius:50%;border:0;padding:0;flex:none;margin-top:2px}.desmos .dot.offc{background:#fff!important;border:2px solid #bbb}
 .badge{display:inline-block;color:#fff;font-weight:600;border-radius:999px;padding:3px 12px;font-size:13px}.desmos .chk{color:#333;margin:4px 0}.desmos .note{color:#888;font-size:12px;margin-top:6px}.desmos .aistatus,.desmos #rlcOut{color:#333}
@@ -74,7 +76,7 @@ body.in-scope #app{opacity:1;transform:none;visibility:visible;
   <div class="card"><b>Circuits &amp; PID</b><span>RLC damping, triggers and a PID lab, all computed in your browser.</span></div></div></main></div>
 <div id="crt"></div>
 <div id="app"><header><button id="exit" title="Back to the intro (Esc)">&larr; Exit</button><b>CALCSCOPE</b><small>f → f′ → ∫f &nbsp;|&nbsp; calculus oscilloscope &amp; PID lab</small>
-<nav><button id="tScope" class="on">SCOPE</button><button id="tPid">PID</button><button id="tRlc">RLC</button><button id="tGraph">GRAPH</button></nav></header>
+<nav><button id="tScope" class="on">SCOPE</button><button id="tPid">PID</button><button id="tRlc">RLC</button><button id="tGraph">GRAPH</button><button id="tLab">CE LAB</button></nav></header>
 
 <div id="scopeTab"><div class="wrap">
  <div class="screen"><canvas id="scope" title="Left-drag: cursor A. Right-drag or Shift-drag: cursor B"></canvas>
@@ -117,16 +119,46 @@ body.in-scope #app{opacity:1;transform:none;visibility:visible;
  <div class="dzoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zhome" title="Fit view">&#8962;</button></div></div></div></div>
 <div id="graphTab" class="hide graphTab"><div class="graphGrid"><aside class="graphSide"><h3>FUNCTION GRAPHER</h3>
  <label for="graphMode">Graph dimension</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="3d">3D · z = f(x,y)</option></select>
- <div id="graph2Controls"><label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Examples: sin(x), x^3-3*x, exp(-x^2), x^2+2*x. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs.</div>
+ <div id="graph2Controls"><label for="graphExample">Guided example</label><select id="graphExample"><option value="sin">Sine</option><option value="square">Square</option><option value="exp">Exponential</option><option value="cubic">Cubic with turning points</option><option value="custom">Custom function</option></select>
+ <label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Choose a guided example for its exact formulas, or enter your own. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs. Drag to pan; scroll to zoom.</div>
  <div class="row"><div><label for="graphXMin">x minimum</label><input id="graphXMin" type="number" value="-6.28" step="any"></div><div><label for="graphXMax">x maximum</label><input id="graphXMax" type="number" value="6.28" step="any"></div></div>
- <label class="chk"><input type="checkbox" id="showGf" checked> Show f(x)</label><label class="chk"><input type="checkbox" id="showGd" checked> Show derivative f′(x)</label><label class="chk"><input type="checkbox" id="showGi" checked> Show integral ∫f(x)dx</label></div>
+ <label class="chk"><input type="checkbox" id="showGf" checked> Show f(x)</label><label class="chk"><input type="checkbox" id="showGd" checked> Show derivative f′(x)</label><label class="chk"><input type="checkbox" id="showGi" checked> Show integral ∫f(x)dx</label>
+ <label class="chk"><input type="checkbox" id="showTangent" checked> Show tangent at cursor</label><label class="chk"><input type="checkbox" id="showRiemann" checked> Show midpoint Riemann rectangles</label>
+ <div class="row"><div><label for="riemannA">Integral start a</label><input id="riemannA" type="number" value="0" step="any"></div><div><label for="riemannB">Integral end b</label><input id="riemannB" type="number" value="3.14159" step="any"></div><div><label for="riemannN">Rectangles</label><input id="riemannN" type="number" min="1" max="200" value="16"></div></div></div>
  <div id="graph3Controls" class="graphHidden"><label for="graphFn3">Surface z = f(x,y)</label><input id="graphFn3" type="text" value="sin(sqrt(x^2+y^2))" spellcheck="false"><div class="graphHint">Use x and y, e.g. x^2-y^2, sin(x)*cos(y), or exp(-(x^2+y^2)/4).</div>
  <div class="row"><div><label for="graphX3Min">x minimum</label><input id="graphX3Min" type="number" value="-3" step="any"></div><div><label for="graphX3Max">x maximum</label><input id="graphX3Max" type="number" value="3" step="any"></div></div>
  <div class="row"><div><label for="graphY3Min">y minimum</label><input id="graphY3Min" type="number" value="-3" step="any"></div><div><label for="graphY3Max">y maximum</label><input id="graphY3Max" type="number" value="3" step="any"></div></div>
- <label for="surfaceMode">Surface to display</label><select id="surfaceMode"><option value="f">f(x,y)</option><option value="dx">Partial derivative ∂f/∂x</option><option value="dy">Partial derivative ∂f/∂y</option></select>
- <div class="graphHint">Drag the 3D plot to rotate it. Partial derivatives are estimated numerically with a centered difference.</div></div>
+ <label for="surfaceMode">Surface to display</label><select id="surfaceMode"><option value="f">f(x,y)</option><option value="dx">Partial derivative ∂f/∂x</option><option value="dy">Partial derivative ∂f/∂y</option><option value="ix">Integral in x: ∫f(t,y)dt</option><option value="iy">Integral in y: ∫f(x,t)dt</option></select>
+ <div class="graphHint">Drag to rotate; scroll to zoom. Derivatives use centered differences. Integral surfaces accumulate from 0 when it is in range, otherwise from the minimum bound.</div></div>
  <div class="row" style="margin-top:12px"><button id="graphPlot">PLOT / UPDATE</button><button id="graphReset">RESET VIEW</button></div><pre id="graphOut" class="graphOut" aria-live="polite">Enter a function and select PLOT / UPDATE.</pre>
  </aside><div class="graphPlot"><canvas id="graph2Cv" aria-label="2D function, derivative and integral plots"></canvas><canvas id="graph3Cv" class="graphHidden" aria-label="3D function surface"></canvas><div class="dzoom" id="graphZoom"><button id="graphZoomIn" title="Zoom in">+</button><button id="graphZoomOut" title="Zoom out">−</button></div></div></div></div>
+<div id="labTab" class="hide labTab"><div class="labModes"><button id="labSpectrumTab" class="on">FFT + BODE</button><button id="labAdcTab">ADC SAMPLING</button><button id="labTimingTab">DIGITAL TIMING</button></div>
+ <div class="labGrid"><aside class="labSide"><h3 id="labTitle">SPECTRUM &amp; FILTERS</h3>
+  <div id="labSpectrumControls">
+   <label for="labWave">Input signal</label><select id="labWave"><option value="sine">Sine</option><option value="square">Square-wave harmonics</option><option value="triangle">Triangle-wave harmonics</option><option value="mixed">Two-tone signal</option></select>
+   <div class="row"><div><label for="labFreq">Fundamental (Hz)</label><input id="labFreq" type="number" min="1" max="1000" value="128"></div><div><label for="labAmp">Amplitude (V)</label><input id="labAmp" type="number" min="0.1" max="10" step="any" value="2"></div></div>
+   <div class="row"><div><label for="labSampleRate">Sample rate (Sa/s)</label><input id="labSampleRate" type="number" min="256" max="65536" value="4096"></div><div><label for="labFftSize">FFT length</label><select id="labFftSize"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div></div>
+   <label for="labWindow">FFT window</label><select id="labWindow"><option value="hann">Hann</option><option value="rect">Rectangular</option></select>
+   <label for="labFilter">RC filter response</label><select id="labFilter"><option value="low">Low-pass RC</option><option value="high">High-pass RC</option></select>
+   <div class="row"><div><label for="labR">R (Ω)</label><input id="labR" type="number" min="1" max="1000000" value="1000"></div><div><label for="labC">C (µF)</label><input id="labC" type="number" min="0.001" max="10000" step="any" value="1"></div></div>
+   <div class="labHint">FFT uses a radix-2 transform. Bode plots show the ideal first-order RC gain and phase.</div>
+  </div>
+  <div id="labAdcControls" class="labHidden">
+   <label for="adcWave">Input signal</label><select id="adcWave"><option value="sine">Sine</option><option value="square">Square-wave harmonics</option><option value="triangle">Triangle-wave harmonics</option><option value="mixed">Two-tone signal</option></select>
+   <div class="row"><div><label for="adcFreq">Signal frequency (Hz)</label><input id="adcFreq" type="number" min="1" max="500" value="100"></div><div><label for="adcAmp">Amplitude (V)</label><input id="adcAmp" type="number" min="0.1" max="20" step="any" value="2"></div></div>
+   <div class="row"><div><label for="adcRate">Sample rate (Sa/s)</label><input id="adcRate" type="number" min="20" max="2000" value="150"></div><div><label for="adcBits">ADC bits</label><input id="adcBits" type="number" min="2" max="16" value="8"></div></div>
+   <label for="adcRange">Full-scale input (±V)</label><input id="adcRange" type="number" min="0.1" max="50" step="any" value="5">
+   <div class="labHint">Compare the analog waveform to quantized sample-and-hold output. Lower sample rates alias; fewer bits increase quantization error.</div>
+  </div>
+  <div id="labTimingControls" class="labHidden">
+   <div class="row"><div><label for="timPeriod">Clock period (ns)</label><input id="timPeriod" type="number" min="2" max="1000" value="10"></div><div><label for="timDelay">Clock-to-Q (ns)</label><input id="timDelay" type="number" min="0" max="100" step="any" value="1"></div></div>
+   <div class="row"><div><label for="timSetup">Setup requirement (ns)</label><input id="timSetup" type="number" min="0" max="100" step="any" value="2"></div><div><label for="timHold">Hold requirement (ns)</label><input id="timHold" type="number" min="0" max="100" step="any" value="1"></div></div>
+   <label for="timOffset">Data transition offset from rising edge (ns)</label><input id="timOffset" type="number" min="-4" max="4" step="any" value="-3">
+   <div class="labHint">Negative offset means data changes before the clock edge; positive means after. Red windows mark setup/hold violations; Q is shown as X when capture is unsafe.</div>
+  </div>
+  <pre id="labOut" class="labOut" aria-live="polite"></pre>
+ </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
+</div>
 </div>
 <script>
 "use strict";
@@ -266,8 +298,8 @@ async function complete(user,signal){if(llm.prov==='local')return localComplete(
  if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json(),raw=a?(j.content&&j.content[0]&&j.content[0].text):(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);
  if(typeof raw!=='string')throw Error('Unexpected response format');return cleanOut(raw)}
 async function ask(data,q,fallback,out,history=null){
- const id=++ticket;if(ctl)ctl.abort();
  try{q=cleanQ(q)}catch(e){setStatus('\u26a0 '+e.message);return null}
+ const id=++ticket;if(ctl)ctl.abort();
  if(llm.offline||(!key&&llm.prov!=='local')){out.textContent=fallback;setStatus('\u25cb Offline: local analysis');return fallback}
  const now=Date.now();while(stamps.length&&now-stamps[0]>6e4)stamps.shift();if(stamps.length>=8){out.textContent=fallback;setStatus('\u25cb Rate limit reached: local analysis');return fallback}stamps.push(now);
  const prior=history&&history.length?'\n<conversation>\n'+history.slice(-12).map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content).join('\n')+'\n</conversation>\n':'';
@@ -358,10 +390,10 @@ $('forget').onclick=()=>{key='';$('key').value='';$('aiMsg').textContent='Key re
 $('tune').onclick=()=>{const g=autoTune($('sp').value/10);$('kp').value=Math.round(g[0]*10);$('ki').value=Math.round(g[1]*10);$('kd').value=Math.round(g[2]*20);pidUpdate()};
 const pidAsk=q=>{pidShowing=true;ask(pidData(pr),q,pidDescribe(pr),$('pidOut'))};
 $('pidExplain').onclick=()=>pidAsk('Explain this PID response: overshoot, settling time, stability, and what to adjust.');$('pq').onkeydown=e=>{if(e.key==='Enter')pidAsk($('pq').value)};
-function tab(name){for(const[k,id,bt]of[['scope','scopeTab','tScope'],['pid','pidTab','tPid'],['rlc','rlcTab','tRlc'],['graph','graphTab','tGraph']]){$(id).classList.toggle('hide',name!==k);$(bt).classList.toggle('on',name===k)}
- if(name==='pid')pidUpdate();else if(name==='rlc'){rlcResize();if(rlc.auto)rlcFit();rlcInv()}else if(name==='graph')graphResize();else resize()}
-$('tScope').onclick=()=>tab('scope');$('tPid').onclick=()=>tab('pid');$('tRlc').onclick=()=>tab('rlc');$('tGraph').onclick=()=>tab('graph');
-window.addEventListener('resize',()=>{if(!$('scopeTab').classList.contains('hide'))resize();else if(!$('rlcTab').classList.contains('hide'))rlcResize();else if(!$('graphTab').classList.contains('hide'))graphResize();else pidDraw()});
+function tab(name){for(const[k,id,bt]of[['scope','scopeTab','tScope'],['pid','pidTab','tPid'],['rlc','rlcTab','tRlc'],['graph','graphTab','tGraph'],['lab','labTab','tLab']]){$(id).classList.toggle('hide',name!==k);$(bt).classList.toggle('on',name===k)}
+ if(name==='pid')pidUpdate();else if(name==='rlc'){rlcResize();if(rlc.auto)rlcFit();rlcInv()}else if(name==='graph')graphResize();else if(name==='lab')labResize();else resize()}
+$('tScope').onclick=()=>tab('scope');$('tPid').onclick=()=>tab('pid');$('tRlc').onclick=()=>tab('rlc');$('tGraph').onclick=()=>tab('graph');$('tLab').onclick=()=>tab('lab');
+window.addEventListener('resize',()=>{if(!$('scopeTab').classList.contains('hide'))resize();else if(!$('rlcTab').classList.contains('hide'))rlcResize();else if(!$('graphTab').classList.contains('hide'))graphResize();else if(!$('labTab').classList.contains('hide'))labResize();else pidDraw()});
 /* ---------- general-purpose function graphing: safe parser, 2D calculus and 3D surfaces ---------- */
 function compileFunction(source,variables){
  const tokens=[];let i=0;const re=/\s*(?:(\d+(?:\.\d*)?(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|(\*\*|[()+\-*/^,]))/iy;
@@ -374,27 +406,216 @@ function compileFunction(source,variables){
  function term(){let a=unary();while(peek()&&(['*','/'].includes(peek().t)||['num','id','('].includes(peek().t))){let op;if(peek().t==='*'||peek().t==='/')op=take().t;else op='*';const b=unary(),prev=a;a=op==='*'?(x,y)=>prev(x,y)*b(x,y):(x,y)=>prev(x,y)/b(x,y)}return a}
  function expr(){let a=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const op=take().t,b=term(),prev=a;a=op==='+'?(x,y)=>prev(x,y)+b(x,y):(x,y)=>prev(x,y)-b(x,y)}return a}
  const f=expr();if(p!==tokens.length)throw Error('Unexpected token: '+tokens[p].v);return(x,y=0)=>{const v=f(x,y);if(!Number.isFinite(v))return NaN;return v}}
-const graph={mode:'2d',fn:null,fn3:null,data:null,baseOut:'',yaw:-.65,pitch:.65,drag:null,hover:null,view:null,raf:0,W:800,H:600,dpr:1};
+const GRAPH_EXAMPLES={
+ sin:{expression:'sin(x)',derivative:'cos(x)',primitive:'1 − cos(x)',df:Math.cos,F:x=>1-Math.cos(x),view:[-6.28,6.28],integral:[0,3.14159]},
+ square:{expression:'x^2',derivative:'2x',primitive:'x^3/3',df:x=>2*x,F:x=>x*x*x/3,view:[-2,2],integral:[0,1]},
+ exp:{expression:'exp(x)',derivative:'exp(x)',primitive:'exp(x) − 1',df:Math.exp,F:x=>Math.exp(x)-1,view:[-3,3],integral:[0,2]},
+ cubic:{expression:'x^3 - 3*x',derivative:'3x^2 − 3',primitive:'x^4/4 − 3x^2/2',df:x=>3*x*x-3,F:x=>x*x*x*x/4-1.5*x*x,view:[-2.5,2.5],integral:[0,2]}
+};
+const graph={mode:'2d',fn:null,fn3:null,data:null,baseOut:'',expression3d:'',volumeIntegral:NaN,yaw:-.65,pitch:.65,zoom:1,drag:null,hover:null,view:null,fitBounds:null,raf:0,W:800,H:600,dpr:1};
 function graphResize(){const is3=$('graphMode').value==='3d',c=is3?$('graph3Cv'):$('graph2Cv'),r=c.parentElement.getBoundingClientRect();graph.dpr=window.devicePixelRatio||1;graph.W=Math.max(320,Math.floor(r.width));graph.H=Math.max(320,Math.floor(r.height));for(const cv of[$('graph2Cv'),$('graph3Cv')]){cv.width=graph.W*graph.dpr;cv.height=graph.H*graph.dpr;cv.style.width=graph.W+'px';cv.style.height=graph.H+'px'}graphDraw()}
-function graphRead(){const mode=$('graphMode').value;graph.mode=mode;$('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graph2Cv').classList.toggle('graphHidden',mode!=='2d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
- if(mode==='2d'){const f=compileFunction($('graphFn').value,['x']),a=Number($('graphXMin').value),b=Number($('graphXMax').value);if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||b-a>1e6)throw Error('Choose finite x bounds with minimum less than maximum.');const n=801,dx=(b-a)/(n-1),x=new Float64Array(n),y=new Float64Array(n);for(let i=0;i<n;i++){x[i]=a+i*dx;y[i]=f(x[i])}const d=E.deriv(y,dx),I=E.cumInt(y,dx);graph.fn=f;graph.data={x,y,d,I,dx,a,b};graph.view=[a,b];$('graphOut').textContent='f(x) = '+$('graphFn').value+'\nDerivative: centered numerical difference, f′(x) ≈ [f(x+h) − f(x−h)]/(2h).\nIntegral: cumulative trapezoid rule, anchored at 0 at x minimum.\nDefinite integral over this interval ≈ '+graphIntegral(y,dx).toPrecision(8)+'\nStep size h = '+dx.toPrecision(5)+'.'}
- else{const f=compileFunction($('graphFn3').value,['x','y']),x0=Number($('graphX3Min').value),x1=Number($('graphX3Max').value),y0=Number($('graphY3Min').value),y1=Number($('graphY3Max').value);if(![x0,x1,y0,y1].every(Number.isFinite)||x0>=x1||y0>=y1||x1-x0>1e4||y1-y0>1e4)throw Error('Choose finite x/y bounds with each minimum less than its maximum.');graph.fn3=f;graph.data={x0,x1,y0,y1};const integral=graphDoubleIntegral(f,x0,x1,y0,y1);$('graphOut').textContent='z = f(x,y) = '+$('graphFn3').value+'\nSurface mode: '+$('surfaceMode').selectedOptions[0].textContent+'\nRectangular double integral over the displayed domain ≈ '+integral.toPrecision(8)+'\nPartial derivatives use centered numerical differences.'}graph.baseOut=$('graphOut').textContent;graphDraw()}
-function graphIntegral(y,dx){let v=0;for(let i=1;i<y.length;i++)v+=(y[i]+y[i-1])*.5*dx;return v}
-function graphDoubleIntegral(f,x0,x1,y0,y1){const n=80,dx=(x1-x0)/n,dy=(y1-y0)/n;let sum=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const z=f(x0+(i+.5)*dx,y0+(j+.5)*dy);if(Number.isFinite(z))sum+=z}return sum*dx*dy}
+function graphRead(resetView=true){
+ const mode=$('graphMode').value;let fn,data,summary,newFitBounds=null;
+ if(mode==='2d'){
+  fn=compileFunction($('graphFn').value,['x']);
+  const a=Number($('graphXMin').value),b=Number($('graphXMax').value);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||b-a>1e6)throw Error('Choose finite x bounds with minimum less than maximum.');
+  const n=801,dx=(b-a)/(n-1),x=new Float64Array(n),y=new Float64Array(n),d=new Float64Array(n);
+  for(let i=0;i<n;i++){x[i]=a+i*dx;y[i]=fn(x[i])}
+  const h=dx;
+  for(let i=0;i<n;i++)d[i]=graphDerivative(fn,x[i],h,i===0?1:i===n-1?-1:0);
+  const integral=graphIntegralValues(y,dx,a),I=integral.values;
+  const selected=GRAPH_EXAMPLES[$('graphExample').value],example=selected&&$('graphFn').value.trim()===selected.expression?selected:null;
+  const ra=Number($('riemannA').value),rb=Number($('riemannB').value),rn=Number($('riemannN').value);
+  if(!Number.isFinite(ra)||!Number.isFinite(rb)||ra>=rb)throw Error('Choose finite integral bounds with a less than b.');
+  if(!Number.isInteger(rn)||rn<1||rn>200)throw Error('Choose between 1 and 200 Riemann rectangles.');
+  const midpoint=graphRiemannApprox(fn,ra,rb,rn),trapezoid=graphTrapezoidApprox(fn,ra,rb,Math.max(800,rn*20));
+  data={x,y,d,I,dx,a,b,example,ra,rb,rn,midpoint,trapezoid,exactIntegral:example?example.F(rb)-example.F(ra):NaN};
+  if(resetView||!graph.fitBounds)newFitBounds=[a,b];
+  const anchor=integral.anchoredAtZero?'x = 0':'x minimum (0 is outside the view)';
+  summary='f(x) = '+$('graphFn').value+'\nDerivative: centered finite difference; the tangent line shows the local slope at the cursor.\nIntegral: cumulative trapezoid rule, anchored at '+anchor+'.\n\nMidpoint Riemann sum on ['+ra+', '+rb+'] ('+rn+' rectangles): '+(Number.isFinite(midpoint)?midpoint.toPrecision(8):'undefined')+'\nTrapezoid estimate on ['+ra+', '+rb+']: '+(Number.isFinite(trapezoid)?trapezoid.toPrecision(8):'undefined')+(example?'\nExact derivative: f′(x) = '+example.derivative+'\nExact antiderivative (F(0)=0): F(x) = '+example.primitive+'\nExact integral on ['+ra+', '+rb+']: '+data.exactIntegral.toPrecision(8):'')+'\n\nDefinite integral over the plot ≈ '+(Number.isFinite(graphIntegral(y,dx))?graphIntegral(y,dx).toPrecision(8):'undefined (function is not finite across the interval)')+'\nStep size h = '+dx.toPrecision(5)+'.';
+ }else{
+  fn=compileFunction($('graphFn3').value,['x','y']);
+  const x0=Number($('graphX3Min').value),x1=Number($('graphX3Max').value),y0=Number($('graphY3Min').value),y1=Number($('graphY3Max').value);
+  if(![x0,x1,y0,y1].every(Number.isFinite)||x0>=x1||y0>=y1||x1-x0>1e4||y1-y0>1e4)throw Error('Choose finite x/y bounds with each minimum less than its maximum.');
+  data={x0,x1,y0,y1};
+  const integral=graphDoubleIntegral(fn,x0,x1,y0,y1);
+  graph.expression3d=$('graphFn3').value;graph.volumeIntegral=integral;
+  summary=graph3DSummary();
+ }
+ if(newFitBounds)graph.fitBounds=newFitBounds;
+ graph.mode=mode;graph.fn=mode==='2d'?fn:graph.fn;graph.fn3=mode==='3d'?fn:graph.fn3;graph.data=data;graph.view=mode==='2d'?[data.a,data.b]:null;graph.hover=null;graph.baseOut=summary;
+ $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graph2Cv').classList.toggle('graphHidden',mode!=='2d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
+ $('graphOut').textContent=summary;graphDraw();
+}
+function graphIntegralValues(y,dx,a){
+ const prefix=new Float64Array(y.length);let finite=true;
+ for(let i=1;i<y.length;i++){if(!Number.isFinite(y[i])||!Number.isFinite(y[i-1]))finite=false;prefix[i]=finite?prefix[i-1]+(y[i]+y[i-1])*.5*dx:NaN}
+ const b=a+(y.length-1)*dx,anchoredAtZero=a<=0&&b>=0;let base=0;
+ if(anchoredAtZero){const pos=(0-a)/dx,k=Math.min(y.length-1,Math.floor(pos)),fraction=pos-k;
+  base=k===y.length-1?prefix[k]:prefix[k]+(y[k]+(y[k]+(y[k+1]-y[k])*fraction))*.5*(fraction*dx)}
+ const values=new Float64Array(y.length);for(let i=0;i<y.length;i++)values[i]=Number.isFinite(prefix[i])?prefix[i]-base:NaN;
+ return{values,anchoredAtZero}
+}
+function graphDerivative(f,x,h,edge=0){return edge>0?(f(x+h)-f(x))/h:edge<0?(f(x)-f(x-h))/h:(f(x+h)-f(x-h))/(2*h)}
+function graphIntegral(y,dx){let v=0;for(let i=1;i<y.length;i++){if(!Number.isFinite(y[i])||!Number.isFinite(y[i-1]))return NaN;v+=(y[i]+y[i-1])*.5*dx}return v}
+function graphRiemannApprox(f,a,b,n){const dx=(b-a)/n;let sum=0;for(let i=0;i<n;i++){const value=f(a+(i+.5)*dx);if(!Number.isFinite(value))return NaN;sum+=value}return sum*dx}
+function graphTrapezoidApprox(f,a,b,n){const dx=(b-a)/n;let first=f(a),last=f(b);if(!Number.isFinite(first)||!Number.isFinite(last))return NaN;let sum=(first+last)*.5;for(let i=1;i<n;i++){const value=f(a+i*dx);if(!Number.isFinite(value))return NaN;sum+=value}return sum*dx}
+function graphDoubleIntegral(f,x0,x1,y0,y1){const n=80,dx=(x1-x0)/n,dy=(y1-y0)/n;let sum=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const z=f(x0+(i+.5)*dx,y0+(j+.5)*dy);if(!Number.isFinite(z))return NaN;sum+=z}return sum*dx*dy}
+function graph3DSummary(){return'z = f(x,y) = '+graph.expression3d+'\nSurface mode: '+$('surfaceMode').selectedOptions[0].textContent+'\nRectangular double integral over the displayed domain ≈ '+(Number.isFinite(graph.volumeIntegral)?graph.volumeIntegral.toPrecision(8):'undefined (function is not finite across the domain)')+'\nPartial derivatives use centered numerical differences; integral surfaces use the trapezoid rule.'}
+function graphSurfaceChanged(){if(graph.mode==='3d'&&graph.data){graph.baseOut=graph3DSummary();$('graphOut').textContent=graph.baseOut;graphDraw3D()}}
+function graphSetXBounds(a,b){$('graphXMin').value=String(Number(a.toPrecision(8)));$('graphXMax').value=String(Number(b.toPrecision(8)));graphRead(false)}
 function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else graphDraw3D()}
-function graphDraw2D(){const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H;g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);const{ x,y,d:der,I,dx,a,b}=graph.data,ml=66,mr=18,mt=20,mb=32,pw=W-ml-mr,ph=(H-mt-mb-36)/3,series=[[y,'#2d70b3','f(x)'],[der,'#c74440','f′(x)'],[I,'#388c46','∫f(x)dx']];
- series.forEach(([arr,col,name],k)=>{const top=mt+k*(ph+18),visible=$('showG'+['f','d','i'][k]).checked;let lo=Infinity,hi=-Infinity;for(const v of arr)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(!Number.isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-10){lo-=1;hi+=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;const X=v=>ml+(v-a)/(b-a)*pw,Y=v=>top+ph-(v-lo)/(hi-lo)*ph;g.fillStyle='#fafafa';g.fillRect(ml,top,pw,ph);g.strokeStyle='#e7e7e7';g.lineWidth=1;for(let j=0;j<=8;j++){const xx=ml+j*pw/8;g.beginPath();g.moveTo(xx,top);g.lineTo(xx,top+ph);g.stroke()}for(let j=0;j<=4;j++){const yy=top+j*ph/4;g.beginPath();g.moveTo(ml,yy);g.lineTo(ml+pw,yy);g.stroke()}if(lo<=0&&hi>=0){g.strokeStyle='#999';g.beginPath();g.moveTo(ml,Y(0));g.lineTo(ml+pw,Y(0));g.stroke()}if(visible){g.save();g.beginPath();g.rect(ml,top,pw,ph);g.clip();g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();for(let i=0;i<arr.length;i++){const xx=X(x[i]),yy=Y(arr[i]);if(i===0)g.moveTo(xx,yy);else g.lineTo(xx,yy)}g.stroke();g.restore()}g.fillStyle=col;g.font='bold 13px system-ui,sans-serif';g.fillText(name,ml+8,top+15);g.fillStyle='#777';g.font='11px system-ui,sans-serif';g.fillText(hi.toPrecision(3),5,top+10);g.fillText(lo.toPrecision(3),5,top+ph);if(k===2){g.textAlign='center';g.fillText(a.toPrecision(3),ml,top+ph+16);g.fillText(b.toPrecision(3),ml+pw,top+ph+16);g.fillText('x',ml+pw/2,top+ph+16);g.textAlign='left'}});
- if(graph.hover!==null){const t=Math.max(a,Math.min(b,graph.hover)),i=Math.max(0,Math.min(x.length-1,Math.round((t-a)/dx)));const xx=ml+(t-a)/(b-a)*pw;g.strokeStyle='#222';g.setLineDash([4,4]);g.beginPath();g.moveTo(xx,mt);g.lineTo(xx,mt+3*(ph+18)-18);g.stroke();g.setLineDash([]);$('graphOut').textContent='x = '+t.toPrecision(6)+'\nf(x) = '+y[i].toPrecision(8)+'\nf′(x) ≈ '+der[i].toPrecision(8)+'\n∫ from xmin to x f(t)dt ≈ '+I[i].toPrecision(8)+'\n\n'+graph.baseOut}}
+function graphDraw2D(){
+ const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const{x,y,d:der,I,dx,a,b,ra,rb,rn,example}=graph.data,ml=66,mr=18,mt=20,mb=32,pw=W-ml-mr,ph=(H-mt-mb-36)/3;
+ const series=[[y,'#2d70b3','f(x)'],[der,'#c74440','f′(x)'],[I,'#388c46','F(x) = ∫f(t)dt']];
+ series.forEach(([arr,col,name],k)=>{
+  const top=mt+k*(ph+18),visible=$('showG'+['f','d','i'][k]).checked;let lo=Infinity,hi=-Infinity;
+  for(const v of arr)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(!Number.isFinite(lo)){lo=-1;hi=1}
+  if(k===0&&$('showRiemann').checked){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  if(hi-lo<1e-10){lo-=1;hi+=1}
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const X=v=>ml+(v-a)/(b-a)*pw,Y=v=>top+ph-(v-lo)/(hi-lo)*ph;
+  g.fillStyle='#fafafa';g.fillRect(ml,top,pw,ph);g.strokeStyle='#e7e7e7';g.lineWidth=1;
+  for(let j=0;j<=8;j++){
+   const xx=ml+j*pw/8,value=a+j*(b-a)/8;g.beginPath();g.moveTo(xx,top);g.lineTo(xx,top+ph);g.stroke();
+   if(k===2){g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='center';g.fillText(Number(value.toPrecision(3)),xx,top+ph+14)}
+  }
+  for(let j=0;j<=4;j++){
+   const value=hi-j*(hi-lo)/4,yy=Y(value);g.beginPath();g.moveTo(ml,yy);g.lineTo(ml+pw,yy);g.stroke();
+   g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='right';g.fillText(Number(value.toPrecision(3)),ml-7,yy+3)
+  }
+  g.save();g.beginPath();g.rect(ml,top,pw,ph);g.clip();
+  if(k===0&&$('showRiemann').checked){
+   const step=(rb-ra)/rn,zero=Y(0);g.fillStyle='rgba(232,155,48,.2)';g.strokeStyle='rgba(185,112,21,.75)';g.lineWidth=1;
+   for(let j=0;j<rn;j++){const left=ra+j*step,right=left+step,value=graph.fn((left+right)/2);if(!Number.isFinite(value))continue;const yv=Y(value);g.fillRect(X(left),Math.min(zero,yv),Math.max(1,X(right)-X(left)),Math.abs(zero-yv));g.strokeRect(X(left),Math.min(zero,yv),Math.max(1,X(right)-X(left)),Math.abs(zero-yv))}
+  }
+  if(lo<=0&&hi>=0){g.strokeStyle='#999';g.beginPath();g.moveTo(ml,Y(0));g.lineTo(ml+pw,Y(0));g.stroke()}
+  if(visible){
+   g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();let drawing=false;
+   for(let i=0;i<arr.length;i++){if(!Number.isFinite(arr[i])){drawing=false;continue}const xx=X(x[i]),yy=Y(arr[i]);if(drawing)g.lineTo(xx,yy);else{g.moveTo(xx,yy);drawing=true}}
+   g.stroke()
+  }
+  if(k===0&&graph.hover!==null&&$('showTangent').checked){
+   const t=Math.max(a,Math.min(b,graph.hover)),pos=(t-a)/dx,i=Math.max(0,Math.min(x.length-2,Math.floor(pos))),fraction=pos-i;
+   const value=y[i]*(1-fraction)+y[i+1]*fraction,slope=der[i]*(1-fraction)+der[i+1]*fraction;
+   if(Number.isFinite(value)&&Number.isFinite(slope)){g.strokeStyle='#8b5a16';g.setLineDash([5,4]);g.beginPath();g.moveTo(X(a),Y(value+slope*(a-t)));g.lineTo(X(b),Y(value+slope*(b-t)));g.stroke();g.setLineDash([]);g.fillStyle='#8b5a16';g.beginPath();g.arc(X(t),Y(value),4,0,TAU);g.fill()}
+  }
+  g.restore();g.fillStyle=col;g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.fillText(name,ml+8,top+15)
+ });
+ if(graph.hover!==null){
+  const t=Math.max(a,Math.min(b,graph.hover)),pos=(t-a)/dx,i=Math.max(0,Math.min(x.length-2,Math.floor(pos))),fraction=pos-i;
+  const sample=arr=>Number.isFinite(arr[i])&&Number.isFinite(arr[i+1])?arr[i]*(1-fraction)+arr[i+1]*fraction:NaN;
+  const anchor=a<=0&&b>=0?0:a,exactF=example?example.F(t)-example.F(anchor):NaN,exactD=example?example.df(t):NaN,xx=ml+(t-a)/(b-a)*pw;
+  g.strokeStyle='#222';g.setLineDash([4,4]);g.beginPath();g.moveTo(xx,mt);g.lineTo(xx,mt+3*(ph+18)-18);g.stroke();g.setLineDash([]);
+  $('graphOut').textContent='x = '+t.toPrecision(6)+'\nf(x) = '+sample(y).toPrecision(8)+'\nf′(x) ≈ '+sample(der).toPrecision(8)+'\nF(x) = ∫f(t)dt ≈ '+sample(I).toPrecision(8)+(example?'\nExact f′(x) = '+exactD.toPrecision(8)+'\nExact F(x) = '+exactF.toPrecision(8):'')+'\n\nMidpoint sum ('+rn+' rectangles) on ['+ra+', '+rb+'] = '+graph.data.midpoint.toPrecision(8)+'\n\n'+graph.baseOut
+ }
+}
+function graphPartialIntegralX(f,x,y,x0,x1){const anchor=x0<=0&&x1>=0?0:x0;if(x===anchor)return 0;const n=40,dx=(x-anchor)/n;let sum=(f(anchor,y)+f(x,y))*.5;for(let i=1;i<n;i++)sum+=f(anchor+i*dx,y);return Number.isFinite(sum)?sum*dx:NaN}
+function graphPartialIntegralY(f,x,y,y0,y1){const anchor=y0<=0&&y1>=0?0:y0;if(y===anchor)return 0;const n=40,dy=(y-anchor)/n;let sum=(f(x,anchor)+f(x,y))*.5;for(let i=1;i<n;i++)sum+=f(x,anchor+i*dy);return Number.isFinite(sum)?sum*dy:NaN}
 function graphDraw3D(){const c=$('graph3Cv'),g=c.getContext('2d'),W=graph.W,H=graph.H,d=graph.dpr||1,{x0,x1,y0,y1}=graph.data,f=graph.fn3,mode=$('surfaceMode').value,G=34,hx=(x1-x0)/1000,hy=(y1-y0)/1000,vals=[];let lo=Infinity,hi=-Infinity;
- const value=(x,y)=>mode==='dx'?(f(x+hx,y)-f(x-hx,y))/(2*hx):mode==='dy'?(f(x,y+hy)-f(x,y-hy))/(2*hy):f(x,y);
- for(let i=0;i<=G;i++){vals[i]=[];for(let j=0;j<=G;j++){const z=value(x0+(x1-x0)*i/G,y0+(y1-y0)*j/G);vals[i][j]=z;if(Number.isFinite(z)){lo=Math.min(lo,z);hi=Math.max(hi,z)}}}if(!Number.isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9)hi=lo+1;g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);const cy=Math.cos(graph.yaw),sy=Math.sin(graph.yaw),cp=Math.cos(graph.pitch),sp=Math.sin(graph.pitch),S=Math.min(W,H)*.31,nz=z=>(z-lo)/(hi-lo)*1.2-.6;
+ const value=(x,y)=>mode==='dx'?(f(x+hx,y)-f(x-hx,y))/(2*hx):mode==='dy'?(f(x,y+hy)-f(x,y-hy))/(2*hy):mode==='ix'?graphPartialIntegralX(f,x,y,x0,x1):mode==='iy'?graphPartialIntegralY(f,x,y,y0,y1):f(x,y);
+ for(let i=0;i<=G;i++){vals[i]=[];for(let j=0;j<=G;j++){const z=value(x0+(x1-x0)*i/G,y0+(y1-y0)*j/G);vals[i][j]=z;if(Number.isFinite(z)){lo=Math.min(lo,z);hi=Math.max(hi,z)}}}if(!Number.isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9)hi=lo+1;g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H); const cy=Math.cos(graph.yaw),sy=Math.sin(graph.yaw),cp=Math.cos(graph.pitch),sp=Math.sin(graph.pitch),S=Math.min(W,H)*.31*graph.zoom,nz=z=>(z-lo)/(hi-lo)*1.2-.6;
  const P=(x,y,z)=>{const xr=x*cy-y*sy,yr=x*sy+y*cy;return[W/2+S*xr,H*.56-S*(z*cp-yr*sp),yr*cp+z*sp]},pt=(i,j)=>P(2*i/G-1,2*j/G-1,nz(vals[i][j])),quads=[];
  for(let i=0;i<G;i++)for(let j=0;j<G;j++){const ps=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],zs=[vals[i][j],vals[i+1][j],vals[i+1][j+1],vals[i][j+1]];if(zs.every(Number.isFinite))quads.push({ps,depth:ps.reduce((v,p)=>v+p[2],0)/4,z:zs.reduce((a,b)=>a+b,0)/4})}quads.sort((a,b)=>a.depth-b.depth);g.lineWidth=.55;g.strokeStyle='rgba(40,50,60,.45)';for(const q of quads){const t=(q.z-lo)/(hi-lo);g.fillStyle='hsl('+(210-190*t)+',65%,'+(70-15*t)+'%)';g.beginPath();q.ps.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.stroke()}
- g.fillStyle='#333';g.font='bold 16px system-ui,sans-serif';g.fillText(mode==='f'?'z = f(x,y)':mode==='dx'?'Surface: ∂f/∂x':'Surface: ∂f/∂y',16,24);g.font='12px system-ui,sans-serif';g.fillText('x: '+x0+' to '+x1+'   y: '+y0+' to '+y1+'   z: '+lo.toPrecision(3)+' to '+hi.toPrecision(3),16,H-16)}
-$('graphMode').onchange=()=>{try{graphRead();graphResize()}catch(e){$('graphOut').textContent=e.message}};$('graphPlot').onclick=()=>{try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};$('graphReset').onclick=()=>{graph.yaw=-.65;graph.pitch=.65;graph.hover=null;if(graph.mode==='2d')graph.view=[graph.data.a,graph.data.b];graphDraw()};$('surfaceMode').onchange=()=>graphDraw();['showGf','showGd','showGi'].forEach(id=>$(id).onchange=graphDraw);
-$('graph2Cv').addEventListener('pointermove',e=>{if(graph.mode!=='2d'||!graph.data)return;const r=e.currentTarget.getBoundingClientRect(),ml=66,pw=graph.W-84;graph.hover=graph.data.a+(e.clientX-r.left-ml)/pw*(graph.data.b-graph.data.a);graphDraw2D()});$('graph2Cv').addEventListener('pointerleave',()=>{graph.hover=null;graphDraw2D()});
-$('graph3Cv').addEventListener('pointerdown',e=>{graph.drag=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId)});$('graph3Cv').addEventListener('pointerup',()=>graph.drag=null);$('graph3Cv').addEventListener('pointermove',e=>{if(!graph.drag)return;graph.yaw+=(e.clientX-graph.drag[0])*.01;graph.pitch=Math.max(.1,Math.min(1.45,graph.pitch+(e.clientY-graph.drag[1])*.01));graph.drag=[e.clientX,e.clientY];graphDraw3D()});
-$('graphZoomIn').onclick=()=>{if(graph.mode==='2d'&&graph.data){const d=graph.data,m=(d.a+d.b)/2,w=(d.b-d.a)*.4;$('graphXMin').value=m-w/2;$('graphXMax').value=m+w/2;graphRead()}};$('graphZoomOut').onclick=()=>{if(graph.mode==='2d'&&graph.data){const d=graph.data,m=(d.a+d.b)/2,w=(d.b-d.a)*1.25;$('graphXMin').value=m-w/2;$('graphXMax').value=m+w/2;graphRead()}};
+ g.fillStyle='#333';g.font='bold 16px system-ui,sans-serif';g.fillText(mode==='f'?'z = f(x,y)':mode==='dx'?'Surface: ∂f/∂x':mode==='dy'?'Surface: ∂f/∂y':mode==='ix'?'Surface: ∫f(t,y)dt':'Surface: ∫f(x,t)dt',16,24);g.font='12px system-ui,sans-serif';g.fillText('x: '+x0+' to '+x1+'   y: '+y0+' to '+y1+'   z: '+lo.toPrecision(3)+' to '+hi.toPrecision(3),16,H-16)}
+$('graphMode').onchange=()=>{try{graphRead();graphResize()}catch(e){$('graphMode').value=graph.mode;$('graphOut').textContent=e.message}};$('graphPlot').onclick=()=>{try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};$('graphReset').onclick=()=>{graph.yaw=-.65;graph.pitch=.65;graph.zoom=1;graph.hover=null;if(graph.mode==='2d'&&graph.fitBounds){try{graphSetXBounds(graph.fitBounds[0],graph.fitBounds[1])}catch(e){$('graphOut').textContent='Function error: '+e.message}}else graphDraw()};$('surfaceMode').onchange=graphSurfaceChanged;
+['showGf','showGd','showGi','showTangent','showRiemann'].forEach(id=>$(id).onchange=graphDraw);
+['riemannA','riemannB','riemannN'].forEach(id=>$(id).onchange=()=>{try{graphRead(false)}catch(e){$('graphOut').textContent='Function error: '+e.message}});
+$('graphExample').onchange=()=>{const example=GRAPH_EXAMPLES[$('graphExample').value];if(example){$('graphFn').value=example.expression;$('graphXMin').value=example.view[0];$('graphXMax').value=example.view[1];$('riemannA').value=example.integral[0];$('riemannB').value=example.integral[1]}try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};
+$('graphFn').oninput=()=>{const example=GRAPH_EXAMPLES[$('graphExample').value];if(!example||$('graphFn').value.trim()!==example.expression)$('graphExample').value='custom'};
+$('graph2Cv').addEventListener('pointerdown',e=>{if(graph.mode!=='2d'||!graph.data)return;e.currentTarget.setPointerCapture(e.pointerId);graph.drag={x:e.clientX,a:graph.data.a,b:graph.data.b,pan:false}});
+$('graph2Cv').addEventListener('pointermove',e=>{if(graph.mode!=='2d'||!graph.data)return;const r=e.currentTarget.getBoundingClientRect(),ml=66,pw=graph.W-84;
+ if(graph.drag&&(e.buttons&1)){const delta=e.clientX-graph.drag.x;if(Math.abs(delta)>3)graph.drag.pan=true;if(graph.drag.pan){const shift=-delta/pw*(graph.drag.b-graph.drag.a);try{graphSetXBounds(graph.drag.a+shift,graph.drag.b+shift)}catch(err){$('graphOut').textContent=err.message}return}}
+ graph.hover=graph.data.a+(e.clientX-r.left-ml)/pw*(graph.data.b-graph.data.a);graphDraw2D()});
+$('graph2Cv').addEventListener('pointerup',()=>graph.drag=null);$('graph2Cv').addEventListener('pointercancel',()=>graph.drag=null);$('graph2Cv').addEventListener('pointerleave',()=>{if(!graph.drag){graph.hover=null;graphDraw2D()}});
+$('graph2Cv').addEventListener('wheel',e=>{if(graph.mode!=='2d'||!graph.data)return;e.preventDefault();const r=e.currentTarget.getBoundingClientRect(),ml=66,pw=graph.W-84,anchor=graph.data.a+Math.max(0,Math.min(1,(e.clientX-r.left-ml)/pw))*(graph.data.b-graph.data.a),factor=Math.exp(e.deltaY*.001),minWidth=1e-8,width=Math.max(minWidth,Math.min(1e6,(graph.data.b-graph.data.a)*factor)),ratio=(anchor-graph.data.a)/(graph.data.b-graph.data.a);try{graphSetXBounds(anchor-ratio*width,anchor+(1-ratio)*width)}catch(err){$('graphOut').textContent=err.message}},{passive:false});
+$('graph3Cv').addEventListener('pointerdown',e=>{graph.drag=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId)});$('graph3Cv').addEventListener('pointerup',()=>graph.drag=null);$('graph3Cv').addEventListener('pointercancel',()=>graph.drag=null);$('graph3Cv').addEventListener('pointermove',e=>{if(!graph.drag)return;graph.yaw+=(e.clientX-graph.drag[0])*.01;graph.pitch=Math.max(.1,Math.min(1.45,graph.pitch+(e.clientY-graph.drag[1])*.01));graph.drag=[e.clientX,e.clientY];graphDraw3D()});
+$('graph3Cv').addEventListener('wheel',e=>{if(graph.mode!=='3d')return;e.preventDefault();graph.zoom=Math.max(.45,Math.min(2.5,graph.zoom*Math.exp(-e.deltaY*.001)));graphDraw3D()},{passive:false});
+$('graphZoomIn').onclick=()=>{if(graph.mode==='2d'&&graph.data){const d=graph.data,m=(d.a+d.b)/2,w=(d.b-d.a)*.4;graphSetXBounds(m-w/2,m+w/2)}};$('graphZoomOut').onclick=()=>{if(graph.mode==='2d'&&graph.data){const d=graph.data,m=(d.a+d.b)/2,w=(d.b-d.a)*1.25;graphSetXBounds(m-w/2,m+w/2)}};
+
+/* ---------- computer-engineering labs: FFT/Bode, ADC sampling, and timing ---------- */
+function fftSpectrum(samples,windowName='hann'){
+ const n=samples.length;if(n<2||(n&(n-1))!==0)throw Error('FFT length must be a power of two.');if(!['hann','rect'].includes(windowName))throw Error('Select a Hann or rectangular FFT window.');
+ const re=new Float64Array(n),im=new Float64Array(n);let weight=0;
+ for(let i=0;i<n;i++){if(!Number.isFinite(samples[i]))throw Error('FFT samples must be finite.');const w=windowName==='hann' ? .5-.5*Math.cos(TAU*i/(n-1)) : 1;re[i]=samples[i]*w;weight+=w}
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){const t=re[i];re[i]=re[j];re[j]=t}}
+ for(let size=2;size<=n;size*=2){const half=size>>1,step=-TAU/size;for(let start=0;start<n;start+=size)for(let k=0;k<half;k++){const a=start+k,b=a+half,angle=step*k,wr=Math.cos(angle),wi=Math.sin(angle),tr=wr*re[b]-wi*im[b],ti=wr*im[b]+wi*re[b],ar=re[a],ai=im[a];re[a]=ar+tr;im[a]=ai+ti;re[b]=ar-tr;im[b]=ai-ti}}
+ const amplitudes=[];for(let k=0;k<=n/2;k++)amplitudes.push(Math.hypot(re[k],im[k])*(k===0||k===n/2?1:2)/weight);
+ return amplitudes
+}
+function labSignalValue(type,amplitude,frequency,time){
+ const phase=TAU*frequency*time;if(type==='square'||type==='triangle'){let value=0;for(let h=1;h<=15;h+=2)value+=(type==='square'?4/Math.PI/h:8/(Math.PI*Math.PI)*((h%4===1)?1:-1)/(h*h))*Math.sin(h*phase);return amplitude*value}
+ if(type==='mixed')return amplitude*(.7*Math.sin(phase)+.3*Math.sin(3*phase+.3));
+ return amplitude*Math.sin(phase)
+}
+function aliasFrequency(frequency,sampleRate){if(!Number.isFinite(frequency)||!Number.isFinite(sampleRate)||frequency<0||sampleRate<=0)throw Error('Frequency and sample rate must be valid positive values.');return Math.abs(frequency-Math.round(frequency/sampleRate)*sampleRate)}
+function adcQuantize(value,bits,fullScale){
+ if(!Number.isFinite(value)||!Number.isInteger(bits)||bits<2||bits>16||!Number.isFinite(fullScale)||!(fullScale>0))throw Error('ADC requires a finite input, 2–16 bits, and a positive full-scale range.');
+ const scale=2**(bits-1),step=fullScale/scale,clipped=value < -fullScale||value >= fullScale,code=Math.max(-scale,Math.min(scale-1,Math.round(value/step)));
+ return{code,value:code*step,step,clipped}
+}
+function analyzeTiming(period,setup,hold,offset,delay,cycles=8){
+ if(![period,setup,hold,offset,delay].every(Number.isFinite)||!(period>0&&setup>=0&&hold>=0&&delay>=0)||Math.abs(offset)>=period||!Number.isInteger(cycles)||cycles<1)throw Error('Timing values must be finite and the data offset must be within one clock period.');
+ const edges=[];for(let i=1;i<=cycles;i++){const edge=i*period,last=offset+Math.floor((edge-offset)/period)*period,next=last+period,setupMargin=edge-last,holdMargin=next-edge;
+  edges.push({time:edge,setupMargin,holdMargin,setupViolation:setupMargin<setup,holdViolation:holdMargin<hold,data:((Math.floor((edge-offset)/period)%2)+2)%2,outputTime:edge+delay})}
+ return{edges,setupViolations:edges.filter(e=>e.setupViolation),holdViolations:edges.filter(e=>e.holdViolation)}
+}
+const lab={mode:'spectrum',W:900,H:760,dpr:1};
+function labNumber(id,min,max){const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max)throw Error($(id).previousElementSibling.textContent+' must be between '+min+' and '+max+'.');return v}
+function labAxes(g,rect,title,xmin,xmax,ymin,ymax,xTicks=4,yTicks=4,xFormat=v=>String(Number(v.toPrecision(3))),yFormat=v=>String(Number(v.toPrecision(3)))){
+ const p={x:rect.x+52,y:rect.y+24,w:rect.w-66,h:rect.h-50};g.fillStyle='#0d1117';g.fillRect(rect.x,rect.y,rect.w,rect.h);g.fillStyle='#e6edf3';g.font='bold 12px ui-monospace,Menlo,Consolas,monospace';g.fillText(title,rect.x+5,rect.y+14);g.strokeStyle='#30363d';g.lineWidth=1;g.fillStyle='#8b949e';g.font='10px ui-monospace,monospace';
+ for(let i=0;i<=xTicks;i++){const x=p.x+p.w*i/xTicks;g.beginPath();g.moveTo(x,p.y);g.lineTo(x,p.y+p.h);g.stroke();g.textAlign='center';g.fillText(xFormat(xmin+(xmax-xmin)*i/xTicks),x,p.y+p.h+13)}
+ for(let i=0;i<=yTicks;i++){const y=p.y+p.h-p.h*i/yTicks;g.beginPath();g.moveTo(p.x,y);g.lineTo(p.x+p.w,y);g.stroke();g.textAlign='right';g.fillText(yFormat(ymin+(ymax-ymin)*i/yTicks),p.x-5,y+3)}
+ g.strokeStyle='#8b949e';g.strokeRect(p.x,p.y,p.w,p.h);return{x:v=>p.x+(v-xmin)/(xmax-xmin)*p.w,y:v=>p.y+p.h-(v-ymin)/(ymax-ymin)*p.h,p}
+}
+function labPath(g,points,xy,color,width=2){g.beginPath();let started=false;for(const point of points){const x=xy.x(point[0]),y=xy.y(point[1]);if(!Number.isFinite(x)||!Number.isFinite(y)){started=false;continue}if(!started){g.moveTo(x,y);started=true}else g.lineTo(x,y)}g.strokeStyle=color;g.lineWidth=width;g.shadowColor=color;g.shadowBlur=4;g.stroke();g.shadowBlur=0}
+function labPrepare(height){const canvas=$('labCv'),rect=canvas.parentElement.getBoundingClientRect();lab.dpr=window.devicePixelRatio||1;lab.W=Math.max(360,Math.floor(rect.width));lab.H=height;canvas.width=Math.round(lab.W*lab.dpr);canvas.height=Math.round(height*lab.dpr);canvas.style.width=lab.W+'px';canvas.style.height=height+'px';const g=canvas.getContext('2d');g.setTransform(lab.dpr,0,0,lab.dpr,0,0);g.fillStyle='#0d1117';g.fillRect(0,0,lab.W,height);return g}
+function labSpectrumDraw(){
+ const f=labNumber('labFreq',1,1000),amp=labNumber('labAmp',.1,10),fs=labNumber('labSampleRate',256,65536),n=Number($('labFftSize').value),type=$('labWave').value,win=$('labWindow').value,R=labNumber('labR',1,1e6),C=labNumber('labC',.001,1e4)*1e-6,g=labPrepare(800),gap=12,top=28,rowH=(lab.H-top-22-gap*3)/4,duration=n/fs;
+ const time=Array.from({length:500},(_,i)=>[i/(499)*duration,labSignalValue(type,amp,f,i/499*duration)]);
+ const timeAxes=labAxes(g,{x:0,y:top,w:lab.W,h:rowH},'Input waveform · '+type+' · '+f+' Hz',0,duration,-amp*1.35,amp*1.35,4,2,v=>(v*1000).toFixed(1),v=>v.toFixed(1));labPath(g,time,timeAxes,'#39c5ff');
+ const bins=fftSpectrum(Array.from({length:n},(_,i)=>labSignalValue(type,amp,f,i/fs)),win),freqs=Array.from(bins,(_,i)=>[i*fs/n,bins[i]]),peakIndex=bins.slice(1).reduce((best,v,i)=>v>bins[best]?i+1:best,1),peakHz=peakIndex*fs/n,peakAmp=bins[peakIndex],maxAmp=Math.max(.1,...bins)*1.15;
+ const specAxes=labAxes(g,{x:0,y:top+(rowH+gap),w:lab.W,h:rowH},'Single-sided amplitude spectrum · '+n+' samples · '+win,0,fs/2,0,maxAmp,4,2,v=>v>=1000?(v/1000).toFixed(1)+'k':v.toFixed(0),v=>v.toFixed(2));labPath(g,freqs,specAxes,'#f0abfc',1.5);
+ const fc=1/(TAU*R*C),minLog=0,maxLog=5,mag=[],phase=[];for(let i=0;i<=240;i++){const hz=10**(minLog+(maxLog-minLog)*i/240),q=TAU*hz*R*C,low=$('labFilter').value==='low';mag.push([Math.log10(hz),20*Math.log10((low?1: q)/Math.sqrt(1+q*q))]);phase.push([Math.log10(hz),(low?-1:1)*Math.atan(1/q)*180/Math.PI])}
+ const bodeMag=labAxes(g,{x:0,y:top+2*(rowH+gap),w:lab.W,h:rowH},($('labFilter').value==='low'?'Low-pass':'High-pass')+' Bode magnitude · fc = '+fc.toPrecision(4)+' Hz',minLog,maxLog,-60,5,5,2,v=>'10^'+v.toFixed(0),v=>v.toFixed(0));labPath(g,mag,bodeMag,'#39ff85');const fcX=bodeMag.x(Math.log10(fc));g.setLineDash([4,3]);g.strokeStyle='#8b949e';g.beginPath();g.moveTo(fcX,bodeMag.p.y);g.lineTo(fcX,bodeMag.p.y+bodeMag.p.h);g.stroke();g.setLineDash([]);
+ const bodePhase=labAxes(g,{x:0,y:top+3*(rowH+gap),w:lab.W,h:rowH},'Bode phase (degrees)',minLog,maxLog,-100,100,5,2,v=>'10^'+v.toFixed(0),v=>v.toFixed(0));labPath(g,phase,bodePhase,'#39c5ff');
+ $('labOut').textContent='FFT peak: '+peakHz.toFixed(2)+' Hz · '+peakAmp.toFixed(3)+' V\nBin spacing: '+(fs/n).toFixed(3)+' Hz · Nyquist: '+(fs/2).toFixed(1)+' Hz\nWindow: '+win+' · RC cutoff: '+fc.toPrecision(4)+' Hz\nAt cutoff: gain ≈ −3.01 dB; phase is ±45°.'
+}
+function labAdcDraw(){
+ const f=labNumber('adcFreq',1,500),amp=labNumber('adcAmp',.1,20),fs=labNumber('adcRate',20,2000),bits=labNumber('adcBits',2,16),range=labNumber('adcRange',.1,50),type=$('adcWave').value,duration=4/f,count=Math.floor(duration*fs)+1,samples=[];
+ for(let i=0;i<count;i++){const t=i/fs;if(t<=duration){const analog=labSignalValue(type,amp,f,t),q=adcQuantize(analog,bits,range);samples.push({t,analog,...q})}}
+ let clipped=0;for(const s0 of samples)if(s0.clipped)clipped++;
+ let error2=0,signal2=0,points=1200;for(let i=0;i<points;i++){const t=duration*i/(points-1),idx=Math.min(samples.length-1,Math.floor(t*fs)),actual=labSignalValue(type,amp,f,t),recon=samples[idx].value;error2+=(actual-recon)**2;signal2+=actual*actual}
+ const rms=Math.sqrt(error2/points),signalRms=Math.sqrt(signal2/points),nyquist=fs/2,alias=aliasFrequency(f,fs),maxY=Math.max(range,amp)*1.15,g=labPrepare(570),axes=labAxes(g,{x:0,y:30,w:lab.W,h:515},'ADC input and reconstructed sample-and-hold · '+bits+' bit',0,duration,-maxY,maxY,4,4,v=>(v*1000).toFixed(1),v=>v.toFixed(1));
+ const analog=Array.from({length:800},(_,i)=>[duration*i/799,labSignalValue(type,amp,f,duration*i/799)]);labPath(g,analog,axes,'#39c5ff',2);
+ g.beginPath();for(let i=0;i<samples.length;i++){const s0=samples[i],x=axes.x(s0.t),y=axes.y(s0.value);if(i===0)g.moveTo(x,y);else{g.lineTo(x,axes.y(samples[i-1].value));g.lineTo(x,y)}const next=i+1<samples.length?samples[i+1].t:duration;g.lineTo(axes.x(next),y)}g.strokeStyle='#f0abfc';g.lineWidth=2;g.stroke();
+ g.fillStyle='#f0abfc';for(const s0 of samples){g.beginPath();g.arc(axes.x(s0.t),axes.y(s0.value),3,0,TAU);g.fill()}
+ g.fillStyle='#39c5ff';g.fillRect(lab.W-175,42,10,3);g.fillStyle='#e6edf3';g.font='11px ui-monospace,monospace';g.fillText('Analog input',lab.W-160,47);g.fillStyle='#f0abfc';g.fillRect(lab.W-175,59,10,3);g.fillStyle='#e6edf3';g.fillText('Quantized output',lab.W-160,64);
+ $('labOut').textContent='Nyquist frequency: '+nyquist.toFixed(2)+' Hz ('+(f<=nyquist?'input below Nyquist':'INPUT ABOVE NYQUIST')+')\nFundamental alias: '+alias.toFixed(2)+' Hz · samples/cycle: '+(fs/f).toFixed(2)+'\nResolution (LSB): '+(range/2**(bits-1)).toPrecision(4)+' V · ideal quantization noise: '+(range/2**(bits-1)/Math.sqrt(12)).toPrecision(4)+' Vrms\nObserved sample-and-hold error: '+rms.toPrecision(4)+' Vrms'+(signalRms>0?' · SNR '+(20*Math.log10(signalRms/rms)).toFixed(2)+' dB':'')+'\nClipped samples: '+clipped+' / '+samples.length
+}
+function labTimingDraw(){
+ const period=labNumber('timPeriod',2,1000),delay=labNumber('timDelay',0,100),setup=labNumber('timSetup',0,100),hold=labNumber('timHold',0,100),offset=labNumber('timOffset',-period*.49,period*.49),result=analyzeTiming(period,setup,hold,offset,delay,8),g=labPrepare(560),left=84,right=lab.W-26,plotW=right-left,duration=period*8,laneTop=[100,225,350],laneNames=['CLK','D','Q'],highY=32,lowY=72,stepX=t=>left+plotW*t/duration;
+ g.fillStyle='#e6edf3';g.font='bold 12px ui-monospace,monospace';g.fillText('Rising-edge register · setup/hold windows',14,25);
+ for(let i=0;i<=8;i++){const x=left+plotW*i/8;g.strokeStyle='#30363d';g.beginPath();g.moveTo(x,70);g.lineTo(x,450);g.stroke();g.fillStyle='#8b949e';g.font='10px ui-monospace,monospace';g.textAlign='center';g.fillText((i*period).toPrecision(3),x,465)}
+ g.fillStyle='#8b949e';g.textAlign='left';g.fillText('time (ns)',left,484);
+ result.edges.forEach(e=>{const x0=stepX(e.time-setup),x1=stepX(e.time+hold);if(e.setupViolation||e.holdViolation){g.fillStyle='rgba(224,74,60,.18)';g.fillRect(x0,76,Math.max(3,x1-x0),370);g.fillStyle='#b42318';g.font='9px system-ui,sans-serif';g.textAlign='center';g.fillText(e.setupViolation?'SETUP!':'HOLD!',stepX(e.time),92)}g.strokeStyle='#b42318';g.setLineDash([3,3]);g.beginPath();g.moveTo(stepX(e.time),72);g.lineTo(stepX(e.time),445);g.stroke();g.setLineDash([])});
+ function digital(name,y,value,color){g.fillStyle='#e6edf3';g.font='bold 12px ui-monospace,monospace';g.textAlign='left';g.fillText(name,15,y+25);g.strokeStyle=color;g.lineWidth=2;g.shadowColor=color;g.shadowBlur=4;g.beginPath();let prev=null;for(let px=left;px<=right;px+=1){const t=(px-left)/plotW*duration,val=value(t);if(px===left)g.moveTo(px,val==='X'?y+20:val?y+highY:y+lowY);else if(val!==prev){const oldY=prev==='X'?y+20:prev?y+highY:y+lowY;g.lineTo(px,oldY);g.lineTo(px,val==='X'?y+20:val?y+highY:y+lowY)}prev=val}g.stroke();g.shadowBlur=0}
+ const dataAt=t=>((Math.floor((t-offset)/period)%2)+2)%2;
+ digital('CLK',laneTop[0],t=>Math.floor(t/(period/2))%2===0?1:0,'#39c5ff');digital('D',laneTop[1],dataAt,'#39ff85');
+ digital('Q',laneTop[2],t=>{let state=0;for(const e of result.edges){if(e.outputTime>t)break;state=e.setupViolation||e.holdViolation?'X':e.data}return state},'#f0abfc');
+ g.fillStyle='#ff8a70';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';result.edges.filter(e=>e.setupViolation||e.holdViolation).forEach(e=>g.fillText('X',stepX(e.outputTime),laneTop[2]+25));
+ const setupBad=result.setupViolations.length,holdBad=result.holdViolations.length,first=result.edges[0];
+ $('labOut').textContent='Setup violations: '+setupBad+' / '+result.edges.length+' · hold violations: '+holdBad+' / '+result.edges.length+'\nAt first edge: setup margin '+first.setupMargin.toFixed(2)+' ns (need '+setup+' ns); hold margin '+first.holdMargin.toFixed(2)+' ns (need '+hold+' ns)\nClock-to-Q delay: '+delay+' ns · data offset: '+offset+' ns\nA violated capture is marked X because metastability cannot be predicted deterministically.'
+}
+function labUpdate(){try{if(lab.mode==='spectrum')labSpectrumDraw();else if(lab.mode==='adc')labAdcDraw();else labTimingDraw()}catch(e){$('labOut').textContent='Input error: '+e.message}}
+function labResize(){labUpdate()}
+function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,label]of[['spectrum','labSpectrumTab','labSpectrumControls','SPECTRUM & FILTERS'],['adc','labAdcTab','labAdcControls','ADC SAMPLING & QUANTIZATION'],['timing','labTimingTab','labTimingControls','DIGITAL TIMING ANALYZER']]){$(btn).classList.toggle('on',mode===k);$(controls).classList.toggle('labHidden',mode!==k);if(mode===k)title=label}$('labTitle').textContent=title;labUpdate()}
+[['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
+['labWave','labFreq','labAmp','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave'].includes(id)?'change':'input',labUpdate));
 
 /* ===== (a) RLCSignal: unit-step response of a series RLC circuit, output = capacitor voltage v(t) =====
  Physics: L*C*v'' + R*C*v' + v = 1 (step input of 1 V).  Two numbers describe everything:
