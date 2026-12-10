@@ -75,5 +75,7 @@ await T('2D graph calculates and plots an independently anchored derivative and 
  const edge=graphIntegralValues([1,1,1],.5,2);ok(!edge.anchoredAtZero,'outside-view anchor');near(edge.values[2],1,1e-12,'edge integral')});
 await T('3D graph supports partial-integral surfaces and rejects incomplete volume integrals',()=>{const f=(x,y)=>x+y;near(graphPartialIntegralX(f,1,2,-2,2),2.5,1e-12,'integral in x');near(graphPartialIntegralY(f,1,2,-2,2),4,1e-12,'integral in y');
  near(graphDoubleIntegral(()=>1,-1,1,-2,2),8,1e-12,'volume');ok(Number.isNaN(graphDoubleIntegral(x=>x<0?NaN:1,-1,1,-1,1)),'undefined region was silently omitted')});
+await T('guided 2D examples compare tangent formulas and Riemann sums with exact integrals',()=>{near(GRAPH_EXAMPLES.sin.df(Math.PI),-1,1e-12,'exact sine derivative');near(GRAPH_EXAMPLES.sin.F(Math.PI/2),1,1e-12,'exact sine primitive');
+ near(graphRiemannApprox(x=>x,0,1,16),.5,1e-12,'midpoint sum');near(graphTrapezoidApprox(Math.sin,0,Math.PI,1000),2,1e-5,'trapezoid estimate');ok(Number.isNaN(graphRiemannApprox(()=>NaN,0,1,8)),'undefined Riemann sample')});
 await T('palette constants match the spec',()=>{ok(COL.join()==='#39ff85,#39c5ff,#f0abfc','trace colors '+COL)});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)})();

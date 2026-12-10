@@ -16,4 +16,4 @@ add another provider by implementing LlmProvider.
 Left-drag: cursor A. Right-drag or Shift-drag: cursor B. Knobs: drag up/down or scroll.
 
 ## Function graphs
-Open the **GRAPH** tab to graph a 2D function with its derivative and accumulated integral, or explore a 3D surface with partial derivatives and integrals along either axis. In 2D, drag to pan and scroll to zoom around the pointer; in 3D, drag to rotate and scroll to zoom. Integral traces use the trapezoid rule and anchor at zero when zero is in view.
+Open the **GRAPH** tab to graph a 2D function with its derivative and accumulated integral, or explore a 3D surface with partial derivatives and integrals along either axis. Guided 2D examples show exact formulas beside numeric results; hover to inspect the slope and tangent, and adjust midpoint Riemann rectangles to see how the area estimate converges. In 2D, drag to pan and scroll to zoom around the pointer; in 3D, drag to rotate and scroll to zoom. Integral traces use the trapezoid rule and anchor at zero when zero is in view.

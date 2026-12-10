@@ -117,9 +117,12 @@ body.in-scope #app{opacity:1;transform:none;visibility:visible;
  <div class="dzoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zhome" title="Fit view">&#8962;</button></div></div></div></div>
 <div id="graphTab" class="hide graphTab"><div class="graphGrid"><aside class="graphSide"><h3>FUNCTION GRAPHER</h3>
  <label for="graphMode">Graph dimension</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="3d">3D · z = f(x,y)</option></select>
- <div id="graph2Controls"><label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Examples: sin(x), x^3-3*x, exp(-x^2), x^2+2*x. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs. Drag to pan; scroll to zoom around the pointer.</div>
+ <div id="graph2Controls"><label for="graphExample">Guided example</label><select id="graphExample"><option value="sin">Sine</option><option value="square">Square</option><option value="exp">Exponential</option><option value="cubic">Cubic with turning points</option><option value="custom">Custom function</option></select>
+ <label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Choose a guided example for its exact formulas, or enter your own. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs. Drag to pan; scroll to zoom.</div>
  <div class="row"><div><label for="graphXMin">x minimum</label><input id="graphXMin" type="number" value="-6.28" step="any"></div><div><label for="graphXMax">x maximum</label><input id="graphXMax" type="number" value="6.28" step="any"></div></div>
- <label class="chk"><input type="checkbox" id="showGf" checked> Show f(x)</label><label class="chk"><input type="checkbox" id="showGd" checked> Show derivative f′(x)</label><label class="chk"><input type="checkbox" id="showGi" checked> Show integral ∫f(x)dx</label></div>
+ <label class="chk"><input type="checkbox" id="showGf" checked> Show f(x)</label><label class="chk"><input type="checkbox" id="showGd" checked> Show derivative f′(x)</label><label class="chk"><input type="checkbox" id="showGi" checked> Show integral ∫f(x)dx</label>
+ <label class="chk"><input type="checkbox" id="showTangent" checked> Show tangent at cursor</label><label class="chk"><input type="checkbox" id="showRiemann" checked> Show midpoint Riemann rectangles</label>
+ <div class="row"><div><label for="riemannA">Integral start a</label><input id="riemannA" type="number" value="0" step="any"></div><div><label for="riemannB">Integral end b</label><input id="riemannB" type="number" value="3.14159" step="any"></div><div><label for="riemannN">Rectangles</label><input id="riemannN" type="number" min="1" max="200" value="16"></div></div></div>
  <div id="graph3Controls" class="graphHidden"><label for="graphFn3">Surface z = f(x,y)</label><input id="graphFn3" type="text" value="sin(sqrt(x^2+y^2))" spellcheck="false"><div class="graphHint">Use x and y, e.g. x^2-y^2, sin(x)*cos(y), or exp(-(x^2+y^2)/4).</div>
  <div class="row"><div><label for="graphX3Min">x minimum</label><input id="graphX3Min" type="number" value="-3" step="any"></div><div><label for="graphX3Max">x maximum</label><input id="graphX3Max" type="number" value="3" step="any"></div></div>
  <div class="row"><div><label for="graphY3Min">y minimum</label><input id="graphY3Min" type="number" value="-3" step="any"></div><div><label for="graphY3Max">y maximum</label><input id="graphY3Max" type="number" value="3" step="any"></div></div>
@@ -374,10 +377,16 @@ function compileFunction(source,variables){
  function term(){let a=unary();while(peek()&&(['*','/'].includes(peek().t)||['num','id','('].includes(peek().t))){let op;if(peek().t==='*'||peek().t==='/')op=take().t;else op='*';const b=unary(),prev=a;a=op==='*'?(x,y)=>prev(x,y)*b(x,y):(x,y)=>prev(x,y)/b(x,y)}return a}
  function expr(){let a=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const op=take().t,b=term(),prev=a;a=op==='+'?(x,y)=>prev(x,y)+b(x,y):(x,y)=>prev(x,y)-b(x,y)}return a}
  const f=expr();if(p!==tokens.length)throw Error('Unexpected token: '+tokens[p].v);return(x,y=0)=>{const v=f(x,y);if(!Number.isFinite(v))return NaN;return v}}
+const GRAPH_EXAMPLES={
+ sin:{expression:'sin(x)',derivative:'cos(x)',primitive:'1 − cos(x)',df:Math.cos,F:x=>1-Math.cos(x),view:[-6.28,6.28],integral:[0,3.14159]},
+ square:{expression:'x^2',derivative:'2x',primitive:'x^3/3',df:x=>2*x,F:x=>x*x*x/3,view:[-2,2],integral:[0,1]},
+ exp:{expression:'exp(x)',derivative:'exp(x)',primitive:'exp(x) − 1',df:Math.exp,F:x=>Math.exp(x)-1,view:[-3,3],integral:[0,2]},
+ cubic:{expression:'x^3 - 3*x',derivative:'3x^2 − 3',primitive:'x^4/4 − 3x^2/2',df:x=>3*x*x-3,F:x=>x*x*x*x/4-1.5*x*x,view:[-2.5,2.5],integral:[0,2]}
+};
 const graph={mode:'2d',fn:null,fn3:null,data:null,baseOut:'',expression3d:'',volumeIntegral:NaN,yaw:-.65,pitch:.65,zoom:1,drag:null,hover:null,view:null,fitBounds:null,raf:0,W:800,H:600,dpr:1};
 function graphResize(){const is3=$('graphMode').value==='3d',c=is3?$('graph3Cv'):$('graph2Cv'),r=c.parentElement.getBoundingClientRect();graph.dpr=window.devicePixelRatio||1;graph.W=Math.max(320,Math.floor(r.width));graph.H=Math.max(320,Math.floor(r.height));for(const cv of[$('graph2Cv'),$('graph3Cv')]){cv.width=graph.W*graph.dpr;cv.height=graph.H*graph.dpr;cv.style.width=graph.W+'px';cv.style.height=graph.H+'px'}graphDraw()}
 function graphRead(resetView=true){
- const mode=$('graphMode').value;let fn,data,summary;
+ const mode=$('graphMode').value;let fn,data,summary,newFitBounds=null;
  if(mode==='2d'){
   fn=compileFunction($('graphFn').value,['x']);
   const a=Number($('graphXMin').value),b=Number($('graphXMax').value);
@@ -387,10 +396,15 @@ function graphRead(resetView=true){
   const h=dx;
   for(let i=0;i<n;i++)d[i]=graphDerivative(fn,x[i],h,i===0?1:i===n-1?-1:0);
   const integral=graphIntegralValues(y,dx,a),I=integral.values;
-  data={x,y,d,I,dx,a,b};
-  if(resetView||!graph.fitBounds)graph.fitBounds=[a,b];
+  const selected=GRAPH_EXAMPLES[$('graphExample').value],example=selected&&$('graphFn').value.trim()===selected.expression?selected:null;
+  const ra=Number($('riemannA').value),rb=Number($('riemannB').value),rn=Number($('riemannN').value);
+  if(!Number.isFinite(ra)||!Number.isFinite(rb)||ra>=rb)throw Error('Choose finite integral bounds with a less than b.');
+  if(!Number.isInteger(rn)||rn<1||rn>200)throw Error('Choose between 1 and 200 Riemann rectangles.');
+  const midpoint=graphRiemannApprox(fn,ra,rb,rn),trapezoid=graphTrapezoidApprox(fn,ra,rb,Math.max(800,rn*20));
+  data={x,y,d,I,dx,a,b,example,ra,rb,rn,midpoint,trapezoid,exactIntegral:example?example.F(rb)-example.F(ra):NaN};
+  if(resetView||!graph.fitBounds)newFitBounds=[a,b];
   const anchor=integral.anchoredAtZero?'x = 0':'x minimum (0 is outside the view)';
-  summary='f(x) = '+$('graphFn').value+'\nDerivative: centered finite difference, f′(x) ≈ [f(x+h) − f(x−h)]/(2h); one-sided at the plot edges.\nIntegral: cumulative trapezoid rule, anchored at '+anchor+'.\nDefinite integral over this interval ≈ '+(Number.isFinite(graphIntegral(y,dx))?graphIntegral(y,dx).toPrecision(8):'undefined (function is not finite across the interval)')+'\nStep size h = '+dx.toPrecision(5)+'.';
+  summary='f(x) = '+$('graphFn').value+'\nDerivative: centered finite difference; the tangent line shows the local slope at the cursor.\nIntegral: cumulative trapezoid rule, anchored at '+anchor+'.\n\nMidpoint Riemann sum on ['+ra+', '+rb+'] ('+rn+' rectangles): '+(Number.isFinite(midpoint)?midpoint.toPrecision(8):'undefined')+'\nTrapezoid estimate on ['+ra+', '+rb+']: '+(Number.isFinite(trapezoid)?trapezoid.toPrecision(8):'undefined')+(example?'\nExact derivative: f′(x) = '+example.derivative+'\nExact antiderivative (F(0)=0): F(x) = '+example.primitive+'\nExact integral on ['+ra+', '+rb+']: '+data.exactIntegral.toPrecision(8):'')+'\n\nDefinite integral over the plot ≈ '+(Number.isFinite(graphIntegral(y,dx))?graphIntegral(y,dx).toPrecision(8):'undefined (function is not finite across the interval)')+'\nStep size h = '+dx.toPrecision(5)+'.';
  }else{
   fn=compileFunction($('graphFn3').value,['x','y']);
   const x0=Number($('graphX3Min').value),x1=Number($('graphX3Max').value),y0=Number($('graphY3Min').value),y1=Number($('graphY3Max').value);
@@ -400,6 +414,7 @@ function graphRead(resetView=true){
   graph.expression3d=$('graphFn3').value;graph.volumeIntegral=integral;
   summary=graph3DSummary();
  }
+ if(newFitBounds)graph.fitBounds=newFitBounds;
  graph.mode=mode;graph.fn=mode==='2d'?fn:graph.fn;graph.fn3=mode==='3d'?fn:graph.fn3;graph.data=data;graph.view=mode==='2d'?[data.a,data.b]:null;graph.hover=null;graph.baseOut=summary;
  $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graph2Cv').classList.toggle('graphHidden',mode!=='2d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
  $('graphOut').textContent=summary;graphDraw();
@@ -415,19 +430,61 @@ function graphIntegralValues(y,dx,a){
 }
 function graphDerivative(f,x,h,edge=0){return edge>0?(f(x+h)-f(x))/h:edge<0?(f(x)-f(x-h))/h:(f(x+h)-f(x-h))/(2*h)}
 function graphIntegral(y,dx){let v=0;for(let i=1;i<y.length;i++){if(!Number.isFinite(y[i])||!Number.isFinite(y[i-1]))return NaN;v+=(y[i]+y[i-1])*.5*dx}return v}
+function graphRiemannApprox(f,a,b,n){const dx=(b-a)/n;let sum=0;for(let i=0;i<n;i++){const value=f(a+(i+.5)*dx);if(!Number.isFinite(value))return NaN;sum+=value}return sum*dx}
+function graphTrapezoidApprox(f,a,b,n){const dx=(b-a)/n;let first=f(a),last=f(b);if(!Number.isFinite(first)||!Number.isFinite(last))return NaN;let sum=(first+last)*.5;for(let i=1;i<n;i++){const value=f(a+i*dx);if(!Number.isFinite(value))return NaN;sum+=value}return sum*dx}
 function graphDoubleIntegral(f,x0,x1,y0,y1){const n=80,dx=(x1-x0)/n,dy=(y1-y0)/n;let sum=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const z=f(x0+(i+.5)*dx,y0+(j+.5)*dy);if(!Number.isFinite(z))return NaN;sum+=z}return sum*dx*dy}
 function graph3DSummary(){return'z = f(x,y) = '+graph.expression3d+'\nSurface mode: '+$('surfaceMode').selectedOptions[0].textContent+'\nRectangular double integral over the displayed domain ≈ '+(Number.isFinite(graph.volumeIntegral)?graph.volumeIntegral.toPrecision(8):'undefined (function is not finite across the domain)')+'\nPartial derivatives use centered numerical differences; integral surfaces use the trapezoid rule.'}
 function graphSurfaceChanged(){if(graph.mode==='3d'&&graph.data){graph.baseOut=graph3DSummary();$('graphOut').textContent=graph.baseOut;graphDraw3D()}}
 function graphSetXBounds(a,b){$('graphXMin').value=String(Number(a.toPrecision(8)));$('graphXMax').value=String(Number(b.toPrecision(8)));graphRead(false)}
 function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else graphDraw3D()}
-function graphDraw2D(){const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H;g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);const{ x,y,d:der,I,dx,a,b}=graph.data,ml=66,mr=18,mt=20,mb=32,pw=W-ml-mr,ph=(H-mt-mb-36)/3,series=[[y,'#2d70b3','f(x)'],[der,'#c74440','f′(x)'],[I,'#388c46','F(x) = ∫f(t)dt']];
- series.forEach(([arr,col,name],k)=>{const top=mt+k*(ph+18),visible=$('showG'+['f','d','i'][k]).checked;let lo=Infinity,hi=-Infinity;for(const v of arr)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(!Number.isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-10){lo-=1;hi+=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;const X=v=>ml+(v-a)/(b-a)*pw,Y=v=>top+ph-(v-lo)/(hi-lo)*ph;g.fillStyle='#fafafa';g.fillRect(ml,top,pw,ph);g.strokeStyle='#e7e7e7';g.lineWidth=1;
-  for(let j=0;j<=8;j++){const xx=ml+j*pw/8,value=a+j*(b-a)/8;g.beginPath();g.moveTo(xx,top);g.lineTo(xx,top+ph);g.stroke();if(k===2){g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='center';g.fillText(Number(value.toPrecision(3)),xx,top+ph+14)}}
-  for(let j=0;j<=4;j++){const value=hi-j*(hi-lo)/4,yy=Y(value);g.beginPath();g.moveTo(ml,yy);g.lineTo(ml+pw,yy);g.stroke();g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='right';g.fillText(Number(value.toPrecision(3)),ml-7,yy+3)}
+function graphDraw2D(){
+ const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const{x,y,d:der,I,dx,a,b,ra,rb,rn,example}=graph.data,ml=66,mr=18,mt=20,mb=32,pw=W-ml-mr,ph=(H-mt-mb-36)/3;
+ const series=[[y,'#2d70b3','f(x)'],[der,'#c74440','f′(x)'],[I,'#388c46','F(x) = ∫f(t)dt']];
+ series.forEach(([arr,col,name],k)=>{
+  const top=mt+k*(ph+18),visible=$('showG'+['f','d','i'][k]).checked;let lo=Infinity,hi=-Infinity;
+  for(const v of arr)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(!Number.isFinite(lo)){lo=-1;hi=1}
+  if(k===0&&$('showRiemann').checked){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  if(hi-lo<1e-10){lo-=1;hi+=1}
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const X=v=>ml+(v-a)/(b-a)*pw,Y=v=>top+ph-(v-lo)/(hi-lo)*ph;
+  g.fillStyle='#fafafa';g.fillRect(ml,top,pw,ph);g.strokeStyle='#e7e7e7';g.lineWidth=1;
+  for(let j=0;j<=8;j++){
+   const xx=ml+j*pw/8,value=a+j*(b-a)/8;g.beginPath();g.moveTo(xx,top);g.lineTo(xx,top+ph);g.stroke();
+   if(k===2){g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='center';g.fillText(Number(value.toPrecision(3)),xx,top+ph+14)}
+  }
+  for(let j=0;j<=4;j++){
+   const value=hi-j*(hi-lo)/4,yy=Y(value);g.beginPath();g.moveTo(ml,yy);g.lineTo(ml+pw,yy);g.stroke();
+   g.fillStyle='#777';g.font='10px system-ui,sans-serif';g.textAlign='right';g.fillText(Number(value.toPrecision(3)),ml-7,yy+3)
+  }
+  g.save();g.beginPath();g.rect(ml,top,pw,ph);g.clip();
+  if(k===0&&$('showRiemann').checked){
+   const step=(rb-ra)/rn,zero=Y(0);g.fillStyle='rgba(232,155,48,.2)';g.strokeStyle='rgba(185,112,21,.75)';g.lineWidth=1;
+   for(let j=0;j<rn;j++){const left=ra+j*step,right=left+step,value=graph.fn((left+right)/2);if(!Number.isFinite(value))continue;const yv=Y(value);g.fillRect(X(left),Math.min(zero,yv),Math.max(1,X(right)-X(left)),Math.abs(zero-yv));g.strokeRect(X(left),Math.min(zero,yv),Math.max(1,X(right)-X(left)),Math.abs(zero-yv))}
+  }
   if(lo<=0&&hi>=0){g.strokeStyle='#999';g.beginPath();g.moveTo(ml,Y(0));g.lineTo(ml+pw,Y(0));g.stroke()}
-  if(visible){g.save();g.beginPath();g.rect(ml,top,pw,ph);g.clip();g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();let drawing=false;for(let i=0;i<arr.length;i++){if(!Number.isFinite(arr[i])){drawing=false;continue}const xx=X(x[i]),yy=Y(arr[i]);if(drawing)g.lineTo(xx,yy);else{g.moveTo(xx,yy);drawing=true}}g.stroke();g.restore()}
-  g.fillStyle=col;g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.fillText(name,ml+8,top+15)});
- if(graph.hover!==null){const t=Math.max(a,Math.min(b,graph.hover)),pos=(t-a)/dx,i=Math.max(0,Math.min(x.length-2,Math.floor(pos))),fraction=pos-i,sample=arr=>Number.isFinite(arr[i])&&Number.isFinite(arr[i+1])?arr[i]*(1-fraction)+arr[i+1]*fraction:NaN,xx=ml+(t-a)/(b-a)*pw;g.strokeStyle='#222';g.setLineDash([4,4]);g.beginPath();g.moveTo(xx,mt);g.lineTo(xx,mt+3*(ph+18)-18);g.stroke();g.setLineDash([]);$('graphOut').textContent='x = '+t.toPrecision(6)+'\nf(x) = '+sample(y).toPrecision(8)+'\nf′(x) ≈ '+sample(der).toPrecision(8)+'\nF(x) = ∫f(t)dt ≈ '+sample(I).toPrecision(8)+'\n\n'+graph.baseOut}}
+  if(visible){
+   g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();let drawing=false;
+   for(let i=0;i<arr.length;i++){if(!Number.isFinite(arr[i])){drawing=false;continue}const xx=X(x[i]),yy=Y(arr[i]);if(drawing)g.lineTo(xx,yy);else{g.moveTo(xx,yy);drawing=true}}
+   g.stroke()
+  }
+  if(k===0&&graph.hover!==null&&$('showTangent').checked){
+   const t=Math.max(a,Math.min(b,graph.hover)),pos=(t-a)/dx,i=Math.max(0,Math.min(x.length-2,Math.floor(pos))),fraction=pos-i;
+   const value=y[i]*(1-fraction)+y[i+1]*fraction,slope=der[i]*(1-fraction)+der[i+1]*fraction;
+   if(Number.isFinite(value)&&Number.isFinite(slope)){g.strokeStyle='#8b5a16';g.setLineDash([5,4]);g.beginPath();g.moveTo(X(a),Y(value+slope*(a-t)));g.lineTo(X(b),Y(value+slope*(b-t)));g.stroke();g.setLineDash([]);g.fillStyle='#8b5a16';g.beginPath();g.arc(X(t),Y(value),4,0,TAU);g.fill()}
+  }
+  g.restore();g.fillStyle=col;g.font='bold 13px system-ui,sans-serif';g.textAlign='left';g.fillText(name,ml+8,top+15)
+ });
+ if(graph.hover!==null){
+  const t=Math.max(a,Math.min(b,graph.hover)),pos=(t-a)/dx,i=Math.max(0,Math.min(x.length-2,Math.floor(pos))),fraction=pos-i;
+  const sample=arr=>Number.isFinite(arr[i])&&Number.isFinite(arr[i+1])?arr[i]*(1-fraction)+arr[i+1]*fraction:NaN;
+  const anchor=a<=0&&b>=0?0:a,exactF=example?example.F(t)-example.F(anchor):NaN,exactD=example?example.df(t):NaN,xx=ml+(t-a)/(b-a)*pw;
+  g.strokeStyle='#222';g.setLineDash([4,4]);g.beginPath();g.moveTo(xx,mt);g.lineTo(xx,mt+3*(ph+18)-18);g.stroke();g.setLineDash([]);
+  $('graphOut').textContent='x = '+t.toPrecision(6)+'\nf(x) = '+sample(y).toPrecision(8)+'\nf′(x) ≈ '+sample(der).toPrecision(8)+'\nF(x) = ∫f(t)dt ≈ '+sample(I).toPrecision(8)+(example?'\nExact f′(x) = '+exactD.toPrecision(8)+'\nExact F(x) = '+exactF.toPrecision(8):'')+'\n\nMidpoint sum ('+rn+' rectangles) on ['+ra+', '+rb+'] = '+graph.data.midpoint.toPrecision(8)+'\n\n'+graph.baseOut
+ }
+}
 function graphPartialIntegralX(f,x,y,x0,x1){const anchor=x0<=0&&x1>=0?0:x0;if(x===anchor)return 0;const n=40,dx=(x-anchor)/n;let sum=(f(anchor,y)+f(x,y))*.5;for(let i=1;i<n;i++)sum+=f(anchor+i*dx,y);return Number.isFinite(sum)?sum*dx:NaN}
 function graphPartialIntegralY(f,x,y,y0,y1){const anchor=y0<=0&&y1>=0?0:y0;if(y===anchor)return 0;const n=40,dy=(y-anchor)/n;let sum=(f(x,anchor)+f(x,y))*.5;for(let i=1;i<n;i++)sum+=f(x,anchor+i*dy);return Number.isFinite(sum)?sum*dy:NaN}
 function graphDraw3D(){const c=$('graph3Cv'),g=c.getContext('2d'),W=graph.W,H=graph.H,d=graph.dpr||1,{x0,x1,y0,y1}=graph.data,f=graph.fn3,mode=$('surfaceMode').value,G=34,hx=(x1-x0)/1000,hy=(y1-y0)/1000,vals=[];let lo=Infinity,hi=-Infinity;
@@ -436,7 +493,11 @@ function graphDraw3D(){const c=$('graph3Cv'),g=c.getContext('2d'),W=graph.W,H=gr
  const P=(x,y,z)=>{const xr=x*cy-y*sy,yr=x*sy+y*cy;return[W/2+S*xr,H*.56-S*(z*cp-yr*sp),yr*cp+z*sp]},pt=(i,j)=>P(2*i/G-1,2*j/G-1,nz(vals[i][j])),quads=[];
  for(let i=0;i<G;i++)for(let j=0;j<G;j++){const ps=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],zs=[vals[i][j],vals[i+1][j],vals[i+1][j+1],vals[i][j+1]];if(zs.every(Number.isFinite))quads.push({ps,depth:ps.reduce((v,p)=>v+p[2],0)/4,z:zs.reduce((a,b)=>a+b,0)/4})}quads.sort((a,b)=>a.depth-b.depth);g.lineWidth=.55;g.strokeStyle='rgba(40,50,60,.45)';for(const q of quads){const t=(q.z-lo)/(hi-lo);g.fillStyle='hsl('+(210-190*t)+',65%,'+(70-15*t)+'%)';g.beginPath();q.ps.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.stroke()}
  g.fillStyle='#333';g.font='bold 16px system-ui,sans-serif';g.fillText(mode==='f'?'z = f(x,y)':mode==='dx'?'Surface: ∂f/∂x':mode==='dy'?'Surface: ∂f/∂y':mode==='ix'?'Surface: ∫f(t,y)dt':'Surface: ∫f(x,t)dt',16,24);g.font='12px system-ui,sans-serif';g.fillText('x: '+x0+' to '+x1+'   y: '+y0+' to '+y1+'   z: '+lo.toPrecision(3)+' to '+hi.toPrecision(3),16,H-16)}
-$('graphMode').onchange=()=>{try{graphRead();graphResize()}catch(e){$('graphMode').value=graph.mode;$('graphOut').textContent=e.message}};$('graphPlot').onclick=()=>{try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};$('graphReset').onclick=()=>{graph.yaw=-.65;graph.pitch=.65;graph.zoom=1;graph.hover=null;if(graph.mode==='2d'&&graph.fitBounds){try{graphSetXBounds(graph.fitBounds[0],graph.fitBounds[1])}catch(e){$('graphOut').textContent='Function error: '+e.message}}else graphDraw()};$('surfaceMode').onchange=graphSurfaceChanged;['showGf','showGd','showGi'].forEach(id=>$(id).onchange=graphDraw);
+$('graphMode').onchange=()=>{try{graphRead();graphResize()}catch(e){$('graphMode').value=graph.mode;$('graphOut').textContent=e.message}};$('graphPlot').onclick=()=>{try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};$('graphReset').onclick=()=>{graph.yaw=-.65;graph.pitch=.65;graph.zoom=1;graph.hover=null;if(graph.mode==='2d'&&graph.fitBounds){try{graphSetXBounds(graph.fitBounds[0],graph.fitBounds[1])}catch(e){$('graphOut').textContent='Function error: '+e.message}}else graphDraw()};$('surfaceMode').onchange=graphSurfaceChanged;
+['showGf','showGd','showGi','showTangent','showRiemann'].forEach(id=>$(id).onchange=graphDraw);
+['riemannA','riemannB','riemannN'].forEach(id=>$(id).onchange=()=>{try{graphRead(false)}catch(e){$('graphOut').textContent='Function error: '+e.message}});
+$('graphExample').onchange=()=>{const example=GRAPH_EXAMPLES[$('graphExample').value];if(example){$('graphFn').value=example.expression;$('graphXMin').value=example.view[0];$('graphXMax').value=example.view[1];$('riemannA').value=example.integral[0];$('riemannB').value=example.integral[1]}try{graphRead()}catch(e){$('graphOut').textContent='Function error: '+e.message}};
+$('graphFn').oninput=()=>{const example=GRAPH_EXAMPLES[$('graphExample').value];if(!example||$('graphFn').value.trim()!==example.expression)$('graphExample').value='custom'};
 $('graph2Cv').addEventListener('pointerdown',e=>{if(graph.mode!=='2d'||!graph.data)return;e.currentTarget.setPointerCapture(e.pointerId);graph.drag={x:e.clientX,a:graph.data.a,b:graph.data.b,pan:false}});
 $('graph2Cv').addEventListener('pointermove',e=>{if(graph.mode!=='2d'||!graph.data)return;const r=e.currentTarget.getBoundingClientRect(),ml=66,pw=graph.W-84;
  if(graph.drag&&(e.buttons&1)){const delta=e.clientX-graph.drag.x;if(Math.abs(delta)>3)graph.drag.pan=true;if(graph.drag.pan){const shift=-delta/pw*(graph.drag.b-graph.drag.a);try{graphSetXBounds(graph.drag.a+shift,graph.drag.b+shift)}catch(err){$('graphOut').textContent=err.message}return}}
