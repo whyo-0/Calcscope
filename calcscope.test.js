@@ -31,6 +31,8 @@ await T('LLM success: parsed, sanitised, key only in header, data+question in pr
 await T('LLM HTTP 500 falls back without leaking key',async()=>{stamps.length=0;mock(()=>resp(500,{}));await ask('D','q','LOCAL',out);ok(out.textContent==='LOCAL'&&!out.textContent.includes('sk-test'),'fallback')});
 await T('LLM timeout/abort and malformed reply fall back',async()=>{stamps.length=0;mock(()=>resp(200,{weird:1}));await ask('D','q','LOCAL',out);ok(out.textContent==='LOCAL','malformed');
  stamps.length=0;mock((u,o)=>new Promise((_,rej)=>o.signal.addEventListener('abort',()=>rej(Object.assign(Error('x'),{name:'AbortError'})))));const p=ask('D','q','LOCAL',out);ctl.abort();await p;ok(true)});
+await T('blank chat input does not cancel an in-flight LLM answer',async()=>{stamps.length=0;let finish;mock((u,o)=>new Promise((resolve,reject)=>{finish=()=>resolve(resp(200,{content:[{text:'answer still arrives'}]}));o.signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})))}));
+ const pending=ask('D','valid question','LOCAL',out);await ask('D','  ','LOCAL',out);finish();ok(await pending==='answer still arrives','valid answer was cancelled')});
 await T('newer request supersedes older; offline never calls fetch; rate limit after 8',async()=>{
  stamps.length=0;let n=0;mock(()=>{n++;return resp(200,{content:[{text:'ok'}]})});for(let i=0;i<10;i++)await ask('D','q','LOCAL',out);ok(n===8&&out.textContent==='LOCAL','rate limit n='+n);
  stamps.length=0;n=0;llm.offline=true;await ask('D','q','LOCAL',out);ok(n===0&&out.textContent==='LOCAL','offline');llm.offline=false;
@@ -68,5 +70,10 @@ await T('3D surface: overshoot matches exp formula; settling estimate tracks the
 // ---- on-device LLM: graceful fallback when WebGPU is missing (as in most test/headless/old browsers) ----
 await T('on-device provider falls back to local analysis when WebGPU is unavailable, without any network call',async()=>{const o={textContent:''};llm.offline=false;llm.prov='local';llm.model='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';key='';stamps.length=0;let n=0;global.fetch=async()=>{n++;return{ok:true}};
  await ask('D','why?','LOCAL',o);ok(o.textContent==='LOCAL'&&n===0,'fallback n='+n);llm.prov='anthropic';llm.offline=true});
+await T('2D graph calculates and plots an independently anchored derivative and integral',()=>{const h=.01,df=graphDerivative(x=>x*x*x,.5,h),ys=Float64Array.from({length:201},(_,i)=>-1+i*.01),F=graphIntegralValues(ys,.01,-1);
+ near(df,0.75+h*h,1e-12,'centered derivative');near(F.values[0],.5,1e-12,'integral at -1');near(F.values[100],0,1e-12,'integral at zero');near(F.values[200],.5,1e-12,'integral at 1');ok(F.anchoredAtZero,'zero anchor');
+ const edge=graphIntegralValues([1,1,1],.5,2);ok(!edge.anchoredAtZero,'outside-view anchor');near(edge.values[2],1,1e-12,'edge integral')});
+await T('3D graph supports partial-integral surfaces and rejects incomplete volume integrals',()=>{const f=(x,y)=>x+y;near(graphPartialIntegralX(f,1,2,-2,2),2.5,1e-12,'integral in x');near(graphPartialIntegralY(f,1,2,-2,2),4,1e-12,'integral in y');
+ near(graphDoubleIntegral(()=>1,-1,1,-2,2),8,1e-12,'volume');ok(Number.isNaN(graphDoubleIntegral(x=>x<0?NaN:1,-1,1,-1,1)),'undefined region was silently omitted')});
 await T('palette constants match the spec',()=>{ok(COL.join()==='#39ff85,#39c5ff,#f0abfc','trace colors '+COL)});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)})();
