@@ -17,3 +17,7 @@ Left-drag: cursor A. Right-drag or Shift-drag: cursor B. Knobs: drag up/down or 
 
 ## Function graphs
 Open the **GRAPH** tab to graph a 2D function with its derivative and accumulated integral, or explore a 3D surface with partial derivatives and integrals along either axis. Guided 2D examples show exact formulas beside numeric results; hover to inspect the slope and tangent, and adjust midpoint Riemann rectangles to see how the area estimate converges. In 2D, drag to pan and scroll to zoom around the pointer; in 3D, drag to rotate and scroll to zoom. Integral traces use the trapezoid rule and anchor at zero when zero is in view.
+
+## Computer-engineering labs
+
+Open **CE LAB** for three interactive tools: an FFT spectrum analyzer with Hann/rectangular windows and first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
