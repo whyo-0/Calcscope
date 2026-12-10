@@ -1,0 +1,28 @@
+<div id="graphTab" class="hide">
+  <div class="pidwrap" style="grid-template-columns:340px 1fr">
+    <aside>
+      <b style="color:var(--am);font-size:16px">FUNCTION GRAPHER</b>
+      <label>f(x) <input id="gexpr" type="text" value="sin(x)*exp(-0.2*x)" spellcheck="false"></label>
+      <div id="gErr" class="err"></div>
+      <div class="row">
+        <label>x min <input id="gx0" type="text" value="-6" style="width:70px"></label>
+        <label>x max <input id="gx1" type="text" value="6" style="width:70px"></label>
+      </div>
+      <fieldset><legend>TRACES</legend>
+        <label class="chk"><input type="checkbox" id="gf"  checked>f(x)</label>
+        <label class="chk"><input type="checkbox" id="gd"  checked>f&prime;(x)</label>
+        <label class="chk"><input type="checkbox" id="gi"  checked>&int;f dx</label>
+      </fieldset>
+      <fieldset><legend>3D SURFACE</legend>
+        <label class="chk"><input type="checkbox" id="g3d">Show z = f(x)</label>
+        <label class="chk"><input type="checkbox" id="g3dmod" checked>Modulate by sin(y)</label>
+        <p class="note">Drag on the 3D view to rotate; scroll to zoom.</p>
+      </fieldset>
+      <div id="gFacts" class="note" style="white-space:pre-wrap"></div>
+    </aside>
+    <div>
+      <canvas id="g2d" height="360"></canvas>
+      <canvas id="g3d" height="360" style="margin-top:8px"></canvas>
+    </div>
+  </div>
+</div>
