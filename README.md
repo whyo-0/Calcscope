@@ -40,6 +40,16 @@ All laboratory workspaces use the same panel, control, typography, focus, graph,
 
 The interface is reduced-motion aware and includes keyboard focus indicators, labeled controls, responsive panel stacking, and a shared laboratory AI assistant. AI is optional; every laboratory remains usable from local calculations.
 
+## System and machinery designer
+
+Open **DESIGN** to draw baseline circuitry or final product architecture on an interactive node-and-wire canvas.
+
+- Switch between baseline circuitry and final product stages.
+- Start from GPU workstation, robotic controller, IoT node, FPGA audio system or bench power-supply base models.
+- Add CPU, GPU, FPGA, MCU, memory, storage, power, sensor, bus, cooling, actuator and analog components.
+- Drag components, create wire connections, inspect power and thermal estimates, and edit component properties.
+- Save designs locally or export editable JSON and PNG views.
+
 ## Browser development
 
 No runtime packages are required:

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added an interactive system and machinery designer with baseline/product stages.
+- Added GPU, robotics, IoT, FPGA and bench power-supply base models.
+- Added component dragging, wire creation, property editing, power/thermal estimates and JSON/PNG export.
+
 - Added unified browser design system, command palette and shared laboratory AI controls.
 - Added DSP, communication, analog, digital, project, export and share workspaces.
 - Added local feedback JSON export.

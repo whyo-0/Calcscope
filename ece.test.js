@@ -72,5 +72,20 @@ test('browser build and Java build scripts are present', () => {
   ok(fs.existsSync(__dirname + '/package.json'), 'package manifest');
 });
 
+test('system designer includes baseline, product and base-model workflows', () => {
+  for (const id of ['tDesign', 'designStage', 'designModel', 'designCanvas', 'designPalette', 'designInspector']) {
+    ok(html.includes('id="' + id + '"'), 'missing system designer control ' + id);
+  }
+  for (const model of ['gpu', 'robot', 'iot', 'fpga', 'power']) {
+    ok(html.includes('value="' + model + '"'), 'missing base model ' + model);
+  }
+});
+
+test('system designer exports and save/load controls are present', () => {
+  for (const id of ['designSave', 'designLoad', 'designJson', 'designPng', 'designLoadModel']) {
+    ok(html.includes('id="' + id + '"'), 'missing designer action ' + id);
+  }
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

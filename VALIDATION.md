@@ -21,6 +21,7 @@
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views | Experimental | Sinusoidal/noise model checks | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
 | Op-amp | Ideal gain, saturation and deterministic tolerance draws | Experimental | Ideal inverting/non-inverting reference gains | No nonlinear transistor, rail recovery, GBW or noise model |
+| System/machinery designer | Node-and-wire architecture editor with base models | Partial | Component inventory, wire, save/load and export checks | Node editor is an architecture/ideas tool, not SPICE, PCB layout or manufacturing design |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
 | Java Swing desktop | Existing Java source | Unsupported until source audit is complete | `javac` currently fails because referenced classes and methods are absent | Browser is the verified desktop/runtime target |
 
