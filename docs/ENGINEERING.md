@@ -17,6 +17,7 @@ Laboratories use the following flow:
 
 ## Numerical methods
 
+- Analog schematic DC: modified nodal analysis with ideal voltage-source/inductor branches, conductance stamps for resistors, ideal current-source injections, capacitors removed as DC opens, and partial-pivot Gaussian elimination. The solver rejects floating/singular networks and invalid passive values.
 - Derivatives: centered finite differences; one-sided differences at boundaries.
 - Integrals: cumulative and composite trapezoidal integration.
 - RLC: closed-form responses for underdamped, critically damped and overdamped roots.
@@ -33,6 +34,14 @@ All major parameter fields use finite-number checks and laboratory-specific rang
 ## Graphing
 
 Canvas rendering is separated from numerical calculation. Graph functions support time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Canvas pixels are not used as source data.
+
+## Analog schematic editor
+
+The **DESIGN → ANALOG SCHEMATIC** workspace stores components and terminal-to-terminal wires separately from the product-architecture diagram. `circuit.js` is the pure calculation module; the page owns canvas rendering, part editing, local save/load and export.
+
+The DC solver constructs electrical nets from wires, treats all ground symbols as the reference node, then stamps the MNA matrix. Resistors contribute conductance; DC voltage sources and ideal inductors add branch-current unknowns; independent current sources contribute node injections. Ideal capacitors are open circuits in DC steady state. A partial-pivot linear solve produces node voltages and signed component branch current, voltage and power.
+
+This model assumes lumped, linear ideal components and a DC operating point. It does not calculate startup transients, AC impedance/frequency response, parasitics, nonlinear semiconductor behavior or thermal effects. Singular/floating networks are reported as errors rather than assigned invented values. Reference divider, RC-open and RL-short cases are tested against independent Ohm's-law/KCL results in `calcscope.test.js`.
 
 ## LLM integration
 

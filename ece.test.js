@@ -87,5 +87,15 @@ test('system designer exports and save/load controls are present', () => {
   }
 });
 
+test('analog schematic workspace has a dedicated catalog, canvas and DC analysis workflow', () => {
+  for (const id of ['designModeCircuit', 'designModeArchitecture', 'circuitCanvas', 'circuitPalette', 'circuitRun', 'circuitProperties', 'circuitResults']) {
+    ok(html.includes('id="' + id + '"'), 'missing analog schematic control ' + id);
+  }
+  for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground']) {
+    ok(html.includes(type + ':{name:') || html.includes(type + ':{symbol:'), 'missing circuit catalog type ' + type);
+  }
+  ok(fs.existsSync(__dirname + '/circuit.js'), 'DC circuit solver module');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

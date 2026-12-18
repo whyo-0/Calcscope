@@ -13,7 +13,9 @@
 - [ ] Move browser laboratory calculations into a dedicated tested module.
 - [ ] Add unit-based input validation and explicit SI conversion.
 - [ ] Add phase margin, gain margin and pole-zero reference tests.
-- [ ] Add circuit netlists for RC/RL/RLC and basic op-amps.
+- [x] Add an analog schematic canvas and ideal DC netlist solver for R/C/L, independent sources and ground.
+- [ ] Extend the schematic solver to transient RC/RL/RLC analysis, then AC/Bode response and basic op-amp models.
+- [ ] Add a trusted external reference comparison for schematic simulation.
 
 ## P2 — user workflow
 

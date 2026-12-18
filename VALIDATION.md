@@ -11,6 +11,7 @@
 |---|---|---|---|---|
 | RC transient | Closed-form `vC(t) = V(1-exp(-t/RC))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no parasitics |
 | RL transient | Closed-form `i(t) = V/R(1-exp(-Rt/L))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no winding resistance |
+| Analog schematic DC | Modified nodal analysis in `circuit.js` | Verified for supported ideal DC networks | Independent 5 V resistor-divider KCL/Ohm's-law reference; RC open-circuit and RL short-circuit limiting cases | No transient or AC analysis; ideal components only; floating/singular networks are rejected |
 | Series RLC transient | Analytic under/critical/overdamped response | Verified | Independent differential-equation residual, initial conditions, regime and overshoot tests | Ideal linear components |
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
@@ -21,7 +22,8 @@
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views | Experimental | Sinusoidal/noise model checks | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
 | Op-amp | Ideal gain, saturation and deterministic tolerance draws | Experimental | Ideal inverting/non-inverting reference gains | No nonlinear transistor, rail recovery, GBW or noise model |
-| System/machinery designer | Node-and-wire architecture editor with base models | Partial | Component inventory, wire, save/load and export checks | Node editor is an architecture/ideas tool, not SPICE, PCB layout or manufacturing design |
+| Analog schematic editor | Component-level R/C/L/source/ground editor with terminal wiring and DC solve | Verified for supported ideal DC networks | `calcscope.test.js` divider, open-capacitor and shorted-inductor reference cases | Not a transient solver, AC/Bode solver, nonlinear SPICE engine, PCB layout or manufacturing tool |
+| Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
 | Java Swing desktop | Existing Java source | Unsupported until source audit is complete | `javac` currently fails because referenced classes and methods are absent | Browser is the verified desktop/runtime target |
 
@@ -39,8 +41,8 @@
 
 Current automated evidence:
 
-- Browser/core suite: 46 passed, 0 failed.
-- ECE feature checks: 8 passed, 0 failed.
+- Browser/core suite: 49 passed, 0 failed.
+- ECE feature checks: 11 passed, 0 failed.
 
 ## Failure policy
 

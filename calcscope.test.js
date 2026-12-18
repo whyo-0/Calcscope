@@ -2,6 +2,7 @@
 const vm=require('vm'),fs=require('fs');
 const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k==='length'?0:P(),apply:()=>P(),set:()=>true,construct:()=>P()});
 global.document=P();global.window=P();global.Path2D=function(){return P()};global.requestAnimationFrame=()=>1;
+vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -58,6 +59,26 @@ await T('pan/zoom changes view and turns auto-fit off; fit restores it',()=>{rlc
 await T('RLC snapshot carries app-computed numbers',()=>{rlcRefresh();const s=rlcData();ok(/zeta: 0\.500/.test(s)&&/regime: UNDERDAMPED/.test(s)&&/overshoot_measured_percent/.test(s)&&/settling_time_2pct/.test(s),s)});
 await T('RC analytical response: tau, 63.2% point and steady-state',()=>{const R=1000,C=1e-3,tau=R*C,V=5;near(rcResponse(R,C,tau,V),V*(1-Math.exp(-1)),1e-10,'at one tau');near(rcResponse(R,C,10*tau,V),V*(1-Math.exp(-10)),1e-10,'at 10 tau');near(rcResponse(R,C,0,V),0,1e-12,'initial value')});
 await T('RL analytical response: tau, final current and inductor voltage',()=>{const R=100,L=.1,V=10,tau=L/R;near(rlResponse(R,L,tau,V),V/R*(1-Math.exp(-1)),1e-10,'at one tau');near(rlResponse(R,L,10*tau,V),V/R*(1-Math.exp(-10)),1e-10,'steady approach');near(rlResponse(R,L,0,V),0,1e-12,'initial current')});
+await T('analog DC solver: resistor-divider node voltage and branch current match KCL',()=>{
+ const parts=[{id:'v',type:'vsource',value:5},{id:'r1',type:'resistor',value:1000},{id:'r2',type:'resistor',value:1000},{id:'g',type:'ground'}];
+ const wires=[['v',0,'r1',0],['r1',1,'r2',0],['r2',1,'g',0],['v',1,'g',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const result=CalcScopeCircuit.solveDc({components:parts,wires});
+ near(result.components.r1.voltage,2.5,1e-10,'R1 voltage');near(result.components.r1.current,.0025,1e-10,'R1 current');
+ near(result.components.r2.voltage,2.5,1e-10,'R2 voltage');near(result.components.v.current,-.0025,1e-10,'source current sign');
+});
+await T('analog DC solver models an un-loaded RC node as zero current and a charged capacitor',()=>{
+ const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const wires=[['v',0,'r',0],['r',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const result=CalcScopeCircuit.solveDc({components:parts,wires});near(result.components.r.current,0,1e-12,'open-cap steady current');near(result.components.c.voltage,5,1e-10,'steady capacitor voltage');
+});
+await T('analog DC solver treats an ideal inductor as a short and rejects ungrounded networks',()=>{
+ const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'l',type:'inductor',value:.01},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const wires=[['v',0,'r',0],['r',1,'l',0],['l',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const result=CalcScopeCircuit.solveDc({components:parts,wires});near(result.components.l.voltage,0,1e-12,'inductor DC voltage');near(result.components.l.current,.005,1e-10,'inductor current');
+ let rejected=false;try{CalcScopeCircuit.solveDc({components:[{id:'r',type:'resistor',value:1000}],wires:[]})}catch(error){rejected=/ground/.test(error.message)}ok(rejected,'ungrounded circuit accepted');
+ rejected=false;try{CalcScopeCircuit.solveDc({components:[{id:'v',type:'vsource',value:5},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}],wires:[{from:{component:'v',pin:1},to:{component:'g1',pin:0}},{from:{component:'c',pin:1},to:{component:'g2',pin:0}}]})}catch(error){rejected=/singular or floating/.test(error.message)}ok(rejected,'floating capacitor node accepted');
+ rejected=false;try{CalcScopeCircuit.validateSchematic({components:[{id:'r',type:'resistor',value:0}],wires:[]})}catch(error){rejected=/greater than zero/.test(error.message)}ok(rejected,'zero-ohm passive accepted');
+});
 // ---- RLCSignal class (a) ----
 await T('RLCSignal: zeta=(R/2)sqrt(C/L), w0=1/sqrt(LC), regime strings, roots',()=>{const s=new RLCSignal(10,.01,1e-4);near(s.zeta,.5,1e-12,'zeta');near(s.w0,1000,1e-9,'w0');near(s.wd,1000*Math.sqrt(.75),1e-9,'wd');ok(s.regime==='Underdamped','regime');
  ok(new RLCSignal(20,.01,1e-4).regime==='Critically damped'&&new RLCSignal(100,.01,1e-4).regime==='Overdamped','others');const o=new RLCSignal(100,.01,1e-4),[s1,s2]=o.roots;near(s1*s2,o.w0*o.w0,1e-3,'s1*s2=w0^2');ok(s1<0&&s2<0,'stable roots')});

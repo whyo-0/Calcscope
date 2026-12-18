@@ -23,6 +23,7 @@
     "files": [
       "electron/**/*",
       "index.html",
+      "circuit.js",
       "LICENSE"
     ],
     "win": {

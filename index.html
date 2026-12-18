@@ -194,6 +194,26 @@ label{letter-spacing:.02em}
 @media(max-width:1000px){.commandTrigger{display:none}}
 /* ---------- machinery and circuit designer ---------- */
 .designTab{height:calc(100vh - 54px);min-height:620px;background:var(--bg);color:var(--tx)}
+.designModes{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;border-bottom:var(--cs-border);background:var(--cs-panel)}
+#circuitWorkspace,#architectureWorkspace{height:calc(100% - 46px)}
+.designModes button{min-height:32px}
+.designModes button.on{border-color:var(--cs-info)!important;color:var(--cs-info)}
+.circuitToolbar{height:52px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:var(--cs-border);background:var(--cs-panel);overflow-x:auto}
+.circuitToolbar button{min-height:34px}
+.circuitToolbar .labHint{white-space:nowrap;margin:0}
+.circuitGrid{display:grid;grid-template-columns:220px minmax(420px,1fr) 280px;height:calc(100% - 52px)}
+.circuitPalette,.circuitInspector{background:var(--cs-panel);overflow:auto;padding:12px}
+.circuitPalette{border-right:var(--cs-border)}
+.circuitInspector{border-left:var(--cs-border)}
+.circuitPalette h3,.circuitInspector h3{margin:2px 0 10px;color:var(--cs-info)}
+.circuitCanvasWrap{position:relative;min-width:0;background:#0a0f14;overflow:hidden}
+#circuitCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#circuitCanvas.tool-wire{cursor:crosshair}
+.circuitInspector label{display:block;margin-top:8px}
+.circuitInspector input,.circuitInspector select{width:100%}
+.circuitResults{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;border:var(--cs-border);border-radius:8px;padding:9px;background:var(--cs-panel-strong);font-size:11px;line-height:1.55}
+.circuitNote{font-size:11px;color:var(--mut);line-height:1.55}
+.circuitPinHint{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));padding:8px 10px;border:var(--cs-border);border-radius:8px;background:rgba(16,22,29,.94);font-size:11px;color:var(--mut);pointer-events:none}
 .designToolbar{height:52px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:var(--cs-border);background:var(--cs-panel);overflow-x:auto}
 .designToolbar select,.designToolbar input{width:auto}
 .designToolbar button{min-height:34px}
@@ -219,12 +239,16 @@ label{letter-spacing:.02em}
 .designMetric b{display:block;color:var(--cs-success);margin-top:3px}
 .designWarning{border-left:3px solid var(--cs-warning);padding:7px 8px;margin-top:8px;color:#ffd6a0;font-size:11px;background:rgba(255,180,84,.06)}
 .designClear{border-left:3px solid var(--cs-success);padding:7px 8px;margin-top:8px;color:#caffd9;font-size:11px;background:rgba(57,255,133,.05)}
-@media(max-width:1050px){.designGrid{grid-template-columns:190px minmax(360px,1fr) 230px}}
+@media(max-width:1050px){.designGrid{grid-template-columns:190px minmax(360px,1fr) 230px}.circuitGrid{grid-template-columns:190px minmax(360px,1fr) 250px}}
 @media(max-width:850px){
  .designTab{height:auto}
+ #circuitWorkspace,#architectureWorkspace{height:auto}
  .designGrid{grid-template-columns:1fr;grid-template-rows:auto 540px auto;height:auto}
  .designPalette{border-right:0;border-bottom:var(--cs-border)}
  .designInspector{border-left:0;border-top:var(--cs-border)}
+ .circuitGrid{grid-template-columns:1fr;grid-template-rows:auto 540px auto;height:auto}
+ .circuitPalette{border-right:0;border-bottom:var(--cs-border)}
+ .circuitInspector{border-left:0;border-top:var(--cs-border)}
 }
 @media print{
  header,.labModes,.eceToolbar button,#exit,nav{display:none!important}
@@ -299,8 +323,21 @@ label{letter-spacing:.02em}
  <div class="row" style="margin-top:12px"><button id="graphPlot">PLOT / UPDATE</button><button id="graphReset">RESET VIEW</button></div><pre id="graphOut" class="graphOut" aria-live="polite">Enter a function and select PLOT / UPDATE.</pre>
  </aside><div class="graphPlot"><canvas id="graph2Cv" aria-label="2D function, derivative and integral plots"></canvas><canvas id="graph3Cv" class="graphHidden" aria-label="3D function surface"></canvas><div class="dzoom" id="graphZoom"><button id="graphZoomIn" title="Zoom in">+</button><button id="graphZoomOut" title="Zoom out">−</button></div></div></div></div>
  <div id="designTab" class="hide designTab">
+  <div class="designModes" role="tablist" aria-label="Design workspaces"><button id="designModeCircuit" class="on" role="tab" aria-selected="true">ANALOG SCHEMATIC</button><button id="designModeArchitecture" role="tab" aria-selected="false">PRODUCT ARCHITECTURE</button><span class="labHint">Build an electrical circuit from parts, or switch to product-level block diagrams.</span></div>
+  <div id="circuitWorkspace">
+   <div class="circuitToolbar">
+    <label for="circuitModel" class="chk">Starter circuit <select id="circuitModel"><option value="blank">Blank schematic</option><option value="divider">Resistor divider · 5 V</option><option value="rc">RC low-pass · DC equivalent</option><option value="rl">RL load · DC steady state</option></select></label>
+    <button id="circuitLoadModel">LOAD STARTER</button><button id="circuitToolSelect" class="on">SELECT</button><button id="circuitToolWire">WIRE</button><button id="circuitRotate">ROTATE</button><button id="circuitDelete">DELETE</button><button id="circuitClearWires">CLEAR WIRES</button><button id="circuitFit">FIT</button><button id="circuitRun">SIMULATE DC</button><button id="circuitSave">SAVE</button><button id="circuitLoad">LOAD</button><button id="circuitJson">EXPORT JSON</button><button id="circuitPng">EXPORT PNG</button>
+   </div>
+   <div class="circuitGrid">
+    <aside class="circuitPalette"><h3>ANALOG PARTS</h3><div id="circuitPalette" class="componentList"></div><p class="circuitNote">Choose a part to place it. Select and drag to move; rotate components from the inspector or toolbar. Use WIRE, then click two terminals to connect them.</p></aside>
+    <div class="circuitCanvasWrap"><canvas id="circuitCanvas" aria-label="Analog circuit schematic editor. Components have clickable electrical terminals."></canvas><div id="circuitStatus" class="circuitPinHint" role="status">Place parts from the catalog, wire their terminals, then run DC analysis.</div></div>
+    <aside class="circuitInspector"><h3>PART INSPECTOR</h3><div id="circuitProperties"><div class="labHint">Select a part to edit its value and label.</div></div><h3 style="margin-top:16px">DC ANALYSIS</h3><pre id="circuitResults" class="circuitResults" aria-live="polite">No analysis run. This solver uses ideal DC models; it does not simulate transient or AC behavior.</pre></aside>
+   </div>
+  </div>
+  <div id="architectureWorkspace" class="hide">
   <div class="designToolbar">
-   <label for="designStage" class="chk">Stage <select id="designStage"><option value="baseline">Baseline circuitry</option><option value="product">Final product architecture</option></select></label>
+   <label for="designStage" class="chk">Stage <select id="designStage"><option value="baseline">Baseline system architecture</option><option value="product">Final product architecture</option></select></label>
    <label for="designModel" class="chk">Base model <select id="designModel"><option value="blank">Blank project</option><option value="gpu">GPU workstation</option><option value="robot">Robotic controller</option><option value="iot">IoT sensor node</option><option value="fpga">FPGA audio system</option><option value="power">Bench power supply</option></select></label>
    <button id="designLoadModel">LOAD BASE MODEL</button>
    <button id="designToolSelect" class="on">SELECT</button><button id="designToolWire">WIRE</button>
@@ -317,6 +354,7 @@ label{letter-spacing:.02em}
     <div id="designProperties"><div class="labHint">Select a component to edit its label and electrical or thermal parameters.</div></div>
     <div id="designChecks"></div>
    </aside>
+  </div>
   </div>
  </div>
 <div id="labTab" class="hide labTab"><div class="labModes" role="tablist" aria-label="ECE laboratory modes"><button id="labSpectrumTab" class="on" role="tab" aria-selected="true">FFT + BODE</button><button id="labAdcTab" role="tab">ADC SAMPLING</button><button id="labTimingTab" role="tab">DIGITAL TIMING</button><button id="labAnalogTab" role="tab">ANALOG</button><button id="labDspTab" role="tab">DSP</button><button id="labCommTab" role="tab">COMMUNICATIONS</button><button id="labDigitalTab" role="tab">DIGITAL DESIGN</button><button id="labProjectTab" role="tab">PROJECTS</button></div>
@@ -392,7 +430,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script>
+<script src="circuit.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -938,6 +976,7 @@ const design={
  W:900,H:600,dpr:1,drag:null,raf:0,
  stages:{baseline:{nodes:[],wires:[]},product:{nodes:[],wires:[]}}
 };
+let designWorkspace='circuit';
 let designId=1;
 function designNode(type,x,y,label){
  const d=designComponentTypes[type]||designComponentTypes.mcu;
@@ -965,6 +1004,7 @@ function designTemplate(name,stage='baseline'){
 }
 function designCurrent(){return design.stages[design.stage]}
 function designResize(){
+ if(designWorkspace==='circuit'){circuitResize();return}
  const c=$('designCanvas');if(!c)return;const r=c.parentElement.getBoundingClientRect();design.dpr=window.devicePixelRatio||1;design.W=Math.max(420,Math.floor(r.width));design.H=Math.max(420,Math.floor(r.height));c.width=Math.round(design.W*design.dpr);c.height=Math.round(design.H*design.dpr);c.style.width=design.W+'px';c.style.height=design.H+'px';designDraw()
 }
 function designWorld(e){const c=$('designCanvas'),r=c.getBoundingClientRect();return{x:(e.clientX-r.left-design.offset.x)/design.zoom,y:(e.clientY-r.top-design.offset.y)/design.zoom}}
@@ -1037,13 +1077,229 @@ function designCanvasSetup(){
  c.addEventListener('dblclick',e=>{const p=designWorld(e),n=[...designCurrent().nodes].reverse().find(x=>p.x>=x.x&&p.x<=x.x+x.w&&p.y>=x.y&&p.y<=x.y+x.h);if(n){design.selected=n.id;designPropertiesRefresh();$('dnLabel')?.select()}});
 }
 designPaletteBuild();designCanvasSetup();
-$('designStage').onchange=e=>{const c=designCurrent();design.stage=e.target.value;design.selected=null;design.wireFrom=null;designRefresh();designFit();designStatus(design.stage==='baseline'?'Editing baseline circuitry.':'Editing final product architecture.')};
+$('designStage').onchange=e=>{const c=designCurrent();design.stage=e.target.value;design.selected=null;design.wireFrom=null;designRefresh();designFit();designStatus(design.stage==='baseline'?'Editing baseline system architecture.':'Editing final product architecture.')};
 $('designModel').onchange=()=>{};
 $('designLoadModel').onclick=()=>{const m=$('designModel').value;if(m==='blank'){design.stages[design.stage]={nodes:[],wires:[]}}else{const t=designTemplate(m,design.stage);design.stages[design.stage]={nodes:t.nodes,wires:t.wires}}design.selected=null;design.wireFrom=null;designRefresh();designFit();designStatus(m==='blank'?'Blank '+design.stage+' canvas ready.':$('designModel').selectedOptions[0].textContent+' base model loaded.')};
 $('designToolSelect').onclick=()=>{design.tool='select';$('designCanvas').className='';$('designToolSelect').classList.add('on');$('designToolWire').classList.remove('on');designStatus('Select and move components.')};
 $('designToolWire').onclick=()=>{design.tool='wire';$('designCanvas').className='tool-wire';$('designToolWire').classList.add('on');$('designToolSelect').classList.remove('on');design.wireFrom=null;designStatus('Select a green output port, then a blue input port.')};
 $('designDelete').onclick=designDeleteSelected;$('designFit').onclick=()=>{designFit();designStatus('View fitted to the design.')};
 $('designSave').onclick=designSave;$('designLoad').onclick=designLoad;$('designJson').onclick=designJson;$('designPng').onclick=designPng;
+/* ---------- analog schematic capture and ideal DC circuit analysis ---------- */
+const circuitTypes={
+ resistor:{name:'Resistor',symbol:'R',category:'Passive',unit:'Ω',value:1000,color:'#d9a066'},
+ capacitor:{name:'Capacitor',symbol:'C',category:'Passive',unit:'F',value:1e-6,color:'#74d3d0'},
+ inductor:{name:'Inductor',symbol:'L',category:'Passive',unit:'H',value:.01,color:'#c792ea'},
+ vsource:{name:'DC voltage source',symbol:'VDC',category:'Source',unit:'V',value:5,color:'#ffb454'},
+ isource:{name:'DC current source',symbol:'IDC',category:'Source',unit:'A',value:.001,color:'#ff8a70'},
+ ground:{name:'Ground',symbol:'GND',category:'Reference',unit:'',value:0,color:'#8b949e'}
+};
+const circuit={components:[],wires:[],selected:null,tool:'select',wireFrom:null,zoom:1,offset:{x:0,y:0},W:900,H:600,dpr:1,drag:null,hover:null,lastResults:null,invalidEdit:false};
+let circuitId=1,circuitWireId=1;
+function circuitMakePart(type,x,y,label){
+ const def=circuitTypes[type];if(!def)throw Error('Unsupported schematic part.');
+ const count=circuit.components.filter(part=>part.type===type).length+1;
+ return{id:'c'+circuitId++,type,x,y,rotation:0,value:def.value,label:label||def.symbol+count};
+}
+function circuitAdd(type,x,y){
+ const part=circuitMakePart(type,x,y);circuit.components.push(part);circuit.selected=part.id;circuit.lastResults=null;circuitRefresh();circuitStatus('Placed '+part.label+'. Drag to position, wire its terminals, and set its value in the inspector.');return part;
+}
+function circuitStatus(text){$('circuitStatus').textContent=text}
+function circuitPartPins(part){
+ const def=circuitTypes[part.type],local=part.type==='ground'?[{x:0,y:-29}]:[{x:-43,y:0},{x:43,y:0}],angle=((part.rotation||0)%4)*Math.PI/2;
+ return local.map(p=>({x:part.x+p.x*Math.cos(angle)-p.y*Math.sin(angle),y:part.y+p.x*Math.sin(angle)+p.y*Math.cos(angle)}));
+}
+function circuitPinAt(point){
+ for(const part of [...circuit.components].reverse()){
+  const pins=circuitPartPins(part);
+  for(let pin=pins.length-1;pin>=0;pin--)if(Math.hypot(point.x-pins[pin].x,point.y-pins[pin].y)<12/circuit.zoom)return{component:part.id,pin};
+ }
+ return null;
+}
+function circuitCanvasPoint(e){
+ const rect=$('circuitCanvas').getBoundingClientRect();
+ return{x:(e.clientX-rect.left-circuit.offset.x)/circuit.zoom,y:(e.clientY-rect.top-circuit.offset.y)/circuit.zoom};
+}
+function circuitResize(){
+ const canvas=$('circuitCanvas');if(!canvas)return;const rect=canvas.parentElement.getBoundingClientRect();
+ circuit.dpr=window.devicePixelRatio||1;circuit.W=Math.max(420,Math.floor(rect.width));circuit.H=Math.max(420,Math.floor(rect.height));
+ canvas.width=Math.round(circuit.W*circuit.dpr);canvas.height=Math.round(circuit.H*circuit.dpr);canvas.style.width=circuit.W+'px';canvas.style.height=circuit.H+'px';circuitDraw();
+}
+function circuitDraw(){
+ const canvas=$('circuitCanvas');if(!canvas)return;const g=canvas.getContext('2d'),d=circuit.dpr||1;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#0a0f14';g.fillRect(0,0,circuit.W,circuit.H);g.save();g.translate(circuit.offset.x,circuit.offset.y);g.scale(circuit.zoom,circuit.zoom);
+ const grid=24,ox=-circuit.offset.x/circuit.zoom,oy=-circuit.offset.y/circuit.zoom;
+ g.strokeStyle='rgba(139,148,158,.10)';g.lineWidth=1;
+ for(let x=-((ox%grid+grid)%grid);x<circuit.W/circuit.zoom;x+=grid){g.beginPath();g.moveTo(x,oy);g.lineTo(x,oy+circuit.H/circuit.zoom);g.stroke()}
+ for(let y=-((oy%grid+grid)%grid);y<circuit.H/circuit.zoom;y+=grid){g.beginPath();g.moveTo(ox,y);g.lineTo(ox+circuit.W/circuit.zoom,y);g.stroke()}
+ const byId=new Map(circuit.components.map(part=>[part.id,part]));
+ for(const wire of circuit.wires){
+  const a=byId.get(wire.from.component),b=byId.get(wire.to.component);if(!a||!b)continue;
+  const p=circuitPartPins(a)[wire.from.pin],q=circuitPartPins(b)[wire.to.pin],mx=(p.x+q.x)/2;
+  g.strokeStyle='#75b7d8';g.lineWidth=2;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(mx,p.y);g.lineTo(mx,q.y);g.lineTo(q.x,q.y);g.stroke();
+  g.fillStyle='#75b7d8';g.beginPath();g.arc(q.x,q.y,3,0,TAU);g.fill();
+ }
+ if(circuit.wireFrom&&circuit.hover){
+  const part=byId.get(circuit.wireFrom.component);if(part){const p=circuitPartPins(part)[circuit.wireFrom.pin];g.strokeStyle='#ffb454';g.setLineDash([5,4]);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(circuit.hover.x,circuit.hover.y);g.stroke();g.setLineDash([])}
+ }
+ for(const part of circuit.components){
+  const def=circuitTypes[part.type],selected=part.id===circuit.selected;
+  g.save();g.translate(part.x,part.y);g.rotate(((part.rotation||0)%4)*Math.PI/2);
+  g.strokeStyle=def.color;g.fillStyle='#0a0f14';g.lineWidth=2.3;g.lineCap='round';g.lineJoin='round';
+  if(part.type==='resistor'){
+   g.beginPath();g.moveTo(-43,0);g.lineTo(-27,0);g.lineTo(-21,-9);g.lineTo(-13,9);g.lineTo(-5,-9);g.lineTo(3,9);g.lineTo(11,-9);g.lineTo(19,9);g.lineTo(27,0);g.lineTo(43,0);g.stroke();
+  }else if(part.type==='capacitor'){
+   g.beginPath();g.moveTo(-43,0);g.lineTo(-8,0);g.moveTo(-8,-14);g.lineTo(-8,14);g.moveTo(8,-14);g.lineTo(8,14);g.moveTo(8,0);g.lineTo(43,0);g.stroke();
+  }else if(part.type==='inductor'){
+   g.beginPath();g.moveTo(-43,0);g.lineTo(-24,0);for(let i=0;i<4;i++)g.arc(-18+i*12,0,6,Math.PI,0,false);g.lineTo(43,0);g.stroke();
+  }else if(part.type==='vsource'||part.type==='isource'){
+   g.beginPath();g.moveTo(-43,0);g.lineTo(-17,0);g.moveTo(17,0);g.lineTo(43,0);g.arc(0,0,17,0,TAU);g.stroke();
+   g.strokeStyle=def.color;g.lineWidth=1.7;
+   if(part.type==='vsource'){g.beginPath();g.moveTo(-5,-6);g.lineTo(5,-6);g.moveTo(0,-11);g.lineTo(0,-1);g.moveTo(-5,7);g.lineTo(5,7);g.stroke()}
+   else{g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.moveTo(7,0);g.lineTo(2,-5);g.moveTo(7,0);g.lineTo(2,5);g.stroke()}
+  }else{
+   g.beginPath();g.moveTo(0,-29);g.lineTo(0,-13);g.moveTo(-14,-13);g.lineTo(14,-13);g.moveTo(-9,-7);g.lineTo(9,-7);g.moveTo(-4,-1);g.lineTo(4,-1);g.stroke();
+  }
+  g.restore();
+  if(selected){g.strokeStyle='#f0abfc';g.lineWidth=1;g.setLineDash([3,3]);g.strokeRect(part.x-54,part.y-27,108,58);g.setLineDash([])}
+  const pins=circuitPartPins(part);g.fillStyle='#c9d1d9';for(const pin of pins){g.beginPath();g.arc(pin.x,pin.y,3.3,0,TAU);g.fill()}
+  g.fillStyle=def.color;g.font='600 12px Segoe UI,system-ui,sans-serif';g.textAlign='center';g.fillText(part.label,part.x,part.y+39);
+  if(part.type!=='ground'){const unit=def.unit==='Ω'?' Ω':def.unit==='F'?' F':def.unit==='H'?' H':' '+def.unit;g.fillStyle='#bdc6cf';g.font='11px Segoe UI,system-ui,sans-serif';g.fillText(String(part.value)+unit,part.x,part.y+54)}
+ }
+ g.restore();
+}
+function circuitRefresh(){circuitDraw();circuitPropertiesRefresh()}
+function circuitPropertiesRefresh(){
+ const part=circuit.components.find(item=>item.id===circuit.selected),box=$('circuitProperties');
+ if(!part){box.innerHTML='<div class="labHint">Select a part to edit its value and label. Ground symbols share the same reference node.</div>';return}
+ const def=circuitTypes[part.type],valueField=part.type==='ground'?'':'<label>Value ('+escapeHtml(def.unit)+') <input id="circuitValue" type="number" step="any" value="'+escapeHtml(String(part.value))+'"></label>';
+ box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>';
+ $('circuitLabel').oninput=e=>{part.label=e.target.value.slice(0,40)||def.symbol;circuit.lastResults=null;circuitDraw()};
+ if(part.type!=='ground')$('circuitValue').oninput=e=>{
+  if(e.target.value.trim()===''){circuit.invalidEdit=true;circuitStatus('Enter a finite '+def.unit+' value before running the solver.');return}
+  const value=Number(e.target.value);if(!Number.isFinite(value)||(['resistor','capacitor','inductor'].includes(part.type)&&value<=0)){circuit.invalidEdit=true;circuitStatus('Passive component values must be finite and greater than zero.');return}
+  part.value=value;circuit.invalidEdit=false;circuit.lastResults=null;circuitDraw();circuitStatus('Part value updated. Run DC analysis again to calculate the circuit.');
+ };
+ $('circuitRotatePart').onclick=circuitRotate;
+}
+function circuitPaletteBuild(){
+ const box=$('circuitPalette');box.textContent='';
+ for(const[type,def]of Object.entries(circuitTypes)){const button=document.createElement('button');button.type='button';button.className='componentButton';button.innerHTML='<b>'+escapeHtml(def.symbol+' · '+def.name)+'</b><span>'+escapeHtml(def.category)+'</span>';button.onclick=()=>circuitAdd(type,160+(circuit.components.length%4)*120,120+Math.floor(circuit.components.length/4)*96);box.appendChild(button)}
+}
+function circuitFit(){
+ if(!circuit.components.length){circuit.zoom=1;circuit.offset={x:0,y:0};circuitDraw();return}
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const part of circuit.components){minX=Math.min(minX,part.x-58);maxX=Math.max(maxX,part.x+58);minY=Math.min(minY,part.y-38);maxY=Math.max(maxY,part.y+60)}
+ const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY),pad=65;
+ circuit.zoom=Math.max(.35,Math.min(1.7,(circuit.W-pad*2)/width,(circuit.H-pad*2)/height));
+ circuit.offset={x:(circuit.W-width*circuit.zoom)/2-minX*circuit.zoom,y:(circuit.H-height*circuit.zoom)/2-minY*circuit.zoom};circuitDraw();
+}
+function circuitRun(){
+ try{
+  if(circuit.invalidEdit)throw Error('Finish the current component value before simulating.');
+  const results=globalThis.CalcScopeCircuit.solveDc({components:circuit.components,wires:circuit.wires});circuit.lastResults=results;
+  const lines=['IDEAL DC OPERATING POINT','Node voltages:'];
+  for(const[name,value]of Object.entries(results.nodeVoltages))lines.push('  '+name+' = '+value.toPrecision(6)+' V');
+  lines.push('','Component results:');
+  for(const part of circuit.components){if(part.type==='ground')continue;const r=results.components[part.id];lines.push('  '+part.label+' ('+circuitTypes[part.type].name+'): V = '+r.voltage.toPrecision(6)+' V, I = '+r.current.toPrecision(6)+' A, P = '+r.power.toPrecision(6)+' W')}
+  lines.push('','Model: capacitors are open circuits and inductors are ideal shorts at DC steady state. No transient or AC solution is calculated.');
+  $('circuitResults').textContent=lines.join('\n');circuitStatus('DC operating point solved for '+circuit.components.length+' placed parts.');
+ }catch(error){circuit.lastResults=null;$('circuitResults').textContent='DC analysis failed: '+error.message;circuitStatus(error.message)}
+}
+function circuitStarter(name){
+ const c={components:[],wires:[]},add=(type,x,y,label)=>{const part=circuitMakePart(type,x,y,label);c.components.push(part);return part};
+ const wire=(a,pa,b,pb)=>c.wires.push({id:'cw'+(circuitWireId++),from:{component:a.id,pin:pa},to:{component:b.id,pin:pb}});
+ const source=add('vsource',100,260,'V1'),g0=add('ground',100,320,'GND1');
+ wire(source,1,g0,0);
+ if(name==='divider'){
+  const r1=add('resistor',270,210,'R1'),r2=add('resistor',450,310,'R2'),g1=add('ground',570,350,'GND2');
+  wire(source,0,r1,0);wire(r1,1,r2,0);wire(r2,1,g1,0);
+ }else if(name==='rc'){
+  const r=add('resistor',270,210,'R1'),cap=add('capacitor',450,210,'C1'),g1=add('ground',450,280,'GND2');
+  wire(source,0,r,0);wire(r,1,cap,0);wire(cap,1,g1,0);
+ }else if(name==='rl'){
+  const r=add('resistor',270,210,'R1'),inductor=add('inductor',450,210,'L1'),g1=add('ground',570,280,'GND2');
+  wire(source,0,r,0);wire(r,1,inductor,0);wire(inductor,1,g1,0);
+ }else{c.components=[];c.wires=[]}
+ circuit.components=c.components;circuit.wires=c.wires;circuit.selected=null;circuit.lastResults=null;circuit.invalidEdit=false;circuitRefresh();circuitFit();
+ $('circuitResults').textContent='Starter schematic loaded. Run DC analysis to calculate its operating point. Capacitors are open and inductors are shorted in this solver.';
+ circuitStatus(name==='blank'?'Blank analog schematic ready.':'Starter circuit loaded: '+$('circuitModel').selectedOptions[0].textContent+'.');
+}
+function circuitSave(){
+ const config={version:1,components:circuit.components,wires:circuit.wires};
+ try{localStorage.setItem('calcscope.analog-schematic',JSON.stringify(config));circuitStatus('Analog schematic saved locally on this device.')}catch(error){circuitStatus('Could not save schematic: '+error.message)}
+}
+function circuitLoad(){
+ try{
+  const raw=localStorage.getItem('calcscope.analog-schematic');if(!raw)throw Error('No saved analog schematic found.');
+  const config=JSON.parse(raw);if(config.version!==1||!Array.isArray(config.components)||!Array.isArray(config.wires)||config.components.length>500||config.wires.length>2000)throw Error('Saved schematic has an unsupported or invalid format.');
+  globalThis.CalcScopeCircuit.validateSchematic({components:config.components,wires:config.wires});
+  if(config.components.some(part=>!Number.isFinite(Number(part.x))||!Number.isFinite(Number(part.y))||typeof part.label!=='string'))throw Error('Saved schematic has invalid component positions or labels.');
+  circuit.components=config.components;circuit.wires=config.wires;circuit.selected=null;circuit.invalidEdit=false;circuit.lastResults=null;
+  circuitRefresh();circuitFit();$('circuitResults').textContent='Saved schematic loaded. Run DC analysis to calculate its operating point.';circuitStatus('Saved analog schematic loaded.');
+ }catch(error){circuitStatus(error.message)}
+}
+function circuitExportJson(){
+ const config={version:1,name:$('projectName').value||'Analog schematic',components:circuit.components,wires:circuit.wires,createdAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(config,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(config.name.replace(/[^a-z0-9_-]+/gi,'-')||'analog-schematic')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);circuitStatus('Exported editable schematic JSON.');
+}
+function circuitDelete(){
+ const index=circuit.components.findIndex(part=>part.id===circuit.selected);if(index<0)return;
+ const [removed]=circuit.components.splice(index,1);circuit.wires=circuit.wires.filter(wire=>wire.from.component!==removed.id&&wire.to.component!==removed.id);
+ circuit.selected=null;circuit.lastResults=null;circuitRefresh();circuitStatus(removed.label+' and its connected wires deleted.');
+}
+function circuitRotate(){
+ const part=circuit.components.find(item=>item.id===circuit.selected);if(!part)return;
+ part.rotation=((part.rotation||0)+1)%4;circuit.lastResults=null;circuitRefresh();circuitStatus(part.label+' rotated 90 degrees.');
+}
+function circuitCanvasSetup(){
+ const canvas=$('circuitCanvas');
+ canvas.addEventListener('pointerdown',event=>{
+  canvas.setPointerCapture(event.pointerId);const point=circuitCanvasPoint(event);
+  if(circuit.tool==='wire'){
+   const pin=circuitPinAt(point);if(!pin){circuitStatus('Click a component terminal to start or finish a wire.');return}
+   if(!circuit.wireFrom){circuit.wireFrom=pin;circuit.hover=point;circuitDraw();circuitStatus('Starting terminal selected. Click another terminal to complete the wire.');return}
+   if(circuit.wireFrom.component===pin.component&&circuit.wireFrom.pin===pin.pin){circuitStatus('Choose a different terminal to complete this wire.');return}
+   const exists=circuit.wires.some(wire=>(wire.from.component===circuit.wireFrom.component&&wire.from.pin===circuit.wireFrom.pin&&wire.to.component===pin.component&&wire.to.pin===pin.pin)||(wire.to.component===circuit.wireFrom.component&&wire.to.pin===circuit.wireFrom.pin&&wire.from.component===pin.component&&wire.from.pin===pin.pin));
+   if(!exists)circuit.wires.push({id:'cw'+(circuitWireId++),from:circuit.wireFrom,to:pin});
+   circuit.wireFrom=null;circuit.lastResults=null;circuitDraw();circuitStatus(exists?'Those terminals are already wired.':'Wire connected.');
+   return;
+  }
+  const hit=[...circuit.components].reverse().find(part=>Math.abs(point.x-part.x)<=55&&Math.abs(point.y-part.y)<=37);
+  if(hit){circuit.selected=hit.id;circuit.drag={part:hit,dx:point.x-hit.x,dy:point.y-hit.y};circuitPropertiesRefresh();circuitStatus(hit.label+' selected. Drag to move or edit its value.')}
+  else{circuit.selected=null;circuitPropertiesRefresh()}
+  circuitDraw();
+ });
+ canvas.addEventListener('pointermove',event=>{
+  const point=circuitCanvasPoint(event);circuit.hover=point;
+  if(circuit.drag){const part=circuit.drag.part;part.x=Math.round((point.x-circuit.drag.dx)/12)*12;part.y=Math.round((point.y-circuit.drag.dy)/12)*12;circuit.lastResults=null;circuitDraw()}
+  else if(circuit.wireFrom)circuitDraw();
+ });
+ canvas.addEventListener('pointerup',()=>{circuit.drag=null});
+ canvas.addEventListener('pointercancel',()=>{circuit.drag=null});
+ canvas.addEventListener('pointerleave',()=>{if(!circuit.drag){circuit.hover=null;if(circuit.wireFrom)circuitDraw()}});
+ canvas.addEventListener('wheel',event=>{
+  event.preventDefault();const rect=canvas.getBoundingClientRect(),sx=event.clientX-rect.left,sy=event.clientY-rect.top,world=circuitCanvasPoint(event),factor=Math.exp(-event.deltaY*.001),old=circuit.zoom;
+  circuit.zoom=Math.max(.35,Math.min(2.5,old*factor));circuit.offset.x=sx-world.x*circuit.zoom;circuit.offset.y=sy-world.y*circuit.zoom;circuitDraw();
+ },{passive:false});
+}
+circuitPaletteBuild();circuitCanvasSetup();circuitRefresh();
+function designSetWorkspace(workspace){
+ designWorkspace=workspace;const isCircuit=workspace==='circuit';
+ $('circuitWorkspace').classList.toggle('hide',!isCircuit);$('architectureWorkspace').classList.toggle('hide',isCircuit);
+ $('designModeCircuit').classList.toggle('on',isCircuit);$('designModeCircuit').setAttribute('aria-selected',String(isCircuit));
+ $('designModeArchitecture').classList.toggle('on',!isCircuit);$('designModeArchitecture').setAttribute('aria-selected',String(!isCircuit));
+ if(isCircuit){circuitResize();circuitFit();circuitStatus('Analog schematic editor · ideal DC operating-point analysis.')}
+ else{designResize();designFit();designStatus('Product architecture editor · block-level power and thermal estimates.')}
+}
+$('designModeCircuit').onclick=()=>designSetWorkspace('circuit');$('designModeArchitecture').onclick=()=>designSetWorkspace('architecture');
+$('circuitLoadModel').onclick=()=>circuitStarter($('circuitModel').value);
+$('circuitToolSelect').onclick=()=>{circuit.tool='select';circuit.wireFrom=null;$('circuitCanvas').className='';$('circuitToolSelect').classList.add('on');$('circuitToolWire').classList.remove('on');circuitStatus('Select and move parts.')};
+$('circuitToolWire').onclick=()=>{circuit.tool='wire';circuit.wireFrom=null;$('circuitCanvas').className='tool-wire';$('circuitToolWire').classList.add('on');$('circuitToolSelect').classList.remove('on');circuitStatus('Click one part terminal, then a second terminal to wire them.')};
+$('circuitRotate').onclick=circuitRotate;$('circuitDelete').onclick=circuitDelete;$('circuitFit').onclick=()=>{circuitFit();circuitStatus('View fitted to the schematic.')};
+$('circuitClearWires').onclick=()=>{circuit.wires=[];circuit.wireFrom=null;circuit.lastResults=null;circuitDraw();circuitStatus('All schematic wires cleared.')};
+$('circuitRun').onclick=circuitRun;$('circuitSave').onclick=circuitSave;$('circuitLoad').onclick=circuitLoad;$('circuitJson').onclick=circuitExportJson;
+$('circuitPng').onclick=()=>{const a=document.createElement('a');a.download='analog-schematic.png';a.href=$('circuitCanvas').toDataURL('image/png');a.click();circuitStatus('Exported schematic canvas as PNG.')};
 function labNumberRange(id,min,max,label){const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max)throw Error(label+' must be between '+min+' and '+max+'.');return v}
 function labSeeded(seed){let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return(x/4294967296)*2-1}}
 function labAnalogDraw(){

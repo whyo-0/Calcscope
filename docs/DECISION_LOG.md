@@ -16,6 +16,14 @@
 
 **Tradeoff:** component nonlinearities and parasitics are not modeled.
 
+## Analog schematic DC solver
+
+**Decision:** begin schematic simulation with a separate, dependency-free modified-nodal-analysis DC solver for ideal R/C/L components and independent DC sources.
+
+**Reason:** terminal-level schematic capture and a mathematically verifiable DC operating point deliver a useful first circuit-design workflow without implying that the existing block-diagram editor is SPICE.
+
+**Tradeoff:** this is a DC-only model: capacitors are open circuits, inductors are ideal shorts, and transient, AC, nonlinear, parasitic and PCB analyses remain unsupported.
+
 ## Independent verification
 
 **Decision:** tests use known analytical and reference cases separate from the main implementation.

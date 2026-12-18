@@ -42,13 +42,15 @@ The interface is reduced-motion aware and includes keyboard focus indicators, la
 
 ## System and machinery designer
 
-Open **DESIGN** to draw baseline circuitry or final product architecture on an interactive node-and-wire canvas.
+Open **DESIGN**. It opens the **ANALOG SCHEMATIC** workspace, which is the component-level circuit editor; choose **PRODUCT ARCHITECTURE** for the separate machinery and product block-diagram editor.
 
-- Switch between baseline circuitry and final product stages.
-- Start from GPU workstation, robotic controller, IoT node, FPGA audio system or bench power-supply base models.
-- Add CPU, GPU, FPGA, MCU, memory, storage, power, sensor, bus, cooling, actuator and analog components.
-- Drag components, create wire connections, inspect power and thermal estimates, and edit component properties.
-- Save designs locally or export editable JSON and PNG views.
+- Place and move resistors, capacitors, inductors, DC voltage/current sources and ground symbols; edit component values, rotate parts, and wire individual terminals.
+- Load resistor-divider, RC low-pass or RL steady-state starter circuits. Run **SIMULATE DC** for node voltages, branch currents and power.
+- DC analysis uses ideal lumped components: capacitors are open circuits and inductors are shorts at steady state. It is not a transient solver, AC/Bode solver, SPICE engine, PCB editor or manufacturable design tool.
+- Save schematics locally; export editable JSON and a PNG canvas image.
+- Product architecture retains GPU workstation, robotic controller, IoT node, FPGA audio system and bench power-supply base models. Its power/thermal figures are estimates, not circuit simulation.
+
+The DC solver is a separate, dependency-free modified-nodal-analysis module (`circuit.js`). Its analytical verification cases are listed in `VALIDATION.md`.
 
 ## Browser development
 
