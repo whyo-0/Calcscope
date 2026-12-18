@@ -97,5 +97,15 @@ test('analog schematic workspace has a dedicated catalog, canvas and DC analysis
   ok(fs.existsSync(__dirname + '/circuit.js'), 'DC circuit solver module');
 });
 
+test('component catalog workspace supports search, category filtering and family details', () => {
+  for (const id of ['designModeCatalog', 'catalogSearch', 'catalogCategory', 'catalogItems', 'catalogDetails']) {
+    ok(html.includes('id="' + id + '"'), 'missing catalog control ' + id);
+  }
+  ok(fs.existsSync(__dirname + '/component-catalog.js'), 'component catalog data module');
+  ok(html.includes('catalogDetailFields') && html.includes('ADD IDEAL '), 'catalog-to-schematic action');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('component-catalog.js'), 'browser build must include catalog module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"component-catalog.js"'), 'desktop package must include catalog module');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -24,6 +24,14 @@
 
 **Tradeoff:** this is a DC-only model: capacitors are open circuits, inductors are ideal shorts, and transient, AC, nonlinear, parasitic and PCB analyses remain unsupported.
 
+## Family-level component catalog
+
+**Decision:** index every supplied component family in a searchable catalog with reusable family-level engineering guidance, but require exact manufacturer part numbers and primary datasheets for numeric limits, exact pinouts and vendor simulation models.
+
+**Reason:** family names do not identify a unique package, rating or electrical model; presenting invented part-specific values would undermine engineering credibility.
+
+**Tradeoff:** some catalog fields explicitly remain part-specific or unsupported until verified sources and selected MPNs are supplied. Passive families that do have a simplified model are labeled as ideal R/C/L and not as full manufacturer models.
+
 ## Independent verification
 
 **Decision:** tests use known analytical and reference cases separate from the main implementation.

@@ -3,6 +3,7 @@ const vm=require('vm'),fs=require('fs');
 const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k==='length'?0:P(),apply:()=>P(),set:()=>true,construct:()=>P()});
 global.document=P();global.window=P();global.Path2D=function(){return P()};global.requestAnimationFrame=()=>1;
 vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -78,6 +79,19 @@ await T('analog DC solver treats an ideal inductor as a short and rejects ungrou
  let rejected=false;try{CalcScopeCircuit.solveDc({components:[{id:'r',type:'resistor',value:1000}],wires:[]})}catch(error){rejected=/ground/.test(error.message)}ok(rejected,'ungrounded circuit accepted');
  rejected=false;try{CalcScopeCircuit.solveDc({components:[{id:'v',type:'vsource',value:5},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}],wires:[{from:{component:'v',pin:1},to:{component:'g1',pin:0}},{from:{component:'c',pin:1},to:{component:'g2',pin:0}}]})}catch(error){rejected=/singular or floating/.test(error.message)}ok(rejected,'floating capacitor node accepted');
  rejected=false;try{CalcScopeCircuit.validateSchematic({components:[{id:'r',type:'resistor',value:0}],wires:[]})}catch(error){rejected=/greater than zero/.test(error.message)}ok(rejected,'zero-ohm passive accepted');
+});
+await T('component catalog covers the listed device families and all 19 engineering-reference fields',()=>{
+ const names=new Set(CalcScopeCatalog.entries.map(item=>item.name));
+ for(const name of ['Fixed resistors','Thermistors (NTC and PTC)','Ceramic capacitors (C0G, X7R, X5R, Y5V)','Toroidal inductors','Power transformers','Zener diodes','Bipolar junction transistor (NPN)','SCR','Operational amplifiers','DDR SDRAM','Buck converters','Barometric sensors','LiDAR sensors','Isolation amplifiers','Photointerrupters','Brushless DC motors','TVS diodes','Phase-locked loops','E-paper displays','USB connectors','FinFETs'])ok(names.has(name),'missing catalog family '+name);
+ const keys=['classification','electricalSymbol','physicalAppearance','schematicSymbol','pinConfiguration','operatingPrinciple','equations','equivalentCircuit','electricalCharacteristics','frequencyResponse','voltageCurrentLimits','powerDissipation','simulationModel','spiceImplementation','applications','failureModes','exampleCircuits','practicalCalculations','datasheetSpecifications'];
+ const expected={'Resistors':24,'Capacitors':18,'Inductors':14,'Transformers':11,'Diodes':18,'Transistors':13,'Thyristors':7,'Analog ICs':13,'Digital ICs':20,'Processing ICs':12,'Memory ICs':13,'Power Electronics':22,'Environmental Sensors':10,'Motion and Position Sensors':12,'Electrical Sensors':7,'Optical Sensors':7,'Electromechanical Components':20,'Protection and Safety':16,'Communication and RF':22,'Timing and Frequency':12,'Display and Human Interface':14,'PCB and Interconnection':20,'Semiconductor Fabrication and Device Structures':18};
+ ok(CalcScopeCatalog.entries.length===343,'catalog family count '+CalcScopeCatalog.entries.length);
+ ok(CalcScopeCatalog.categories.length===23,'catalog category count '+CalcScopeCatalog.categories.length);
+ for(const category of CalcScopeCatalog.categories)ok(category.count===expected[category.name],'incorrect count for '+category.name+': '+category.count);
+ for(const item of CalcScopeCatalog.entries)for(const key of keys)ok(typeof item[key]==='string'&&item[key].length>0,item.name+' missing '+key);
+ ok(CalcScopeCatalog.search('NTC').some(item=>item.name.includes('Thermistor')),'search by family subtype');
+ ok(CalcScopeCatalog.search('USB','PCB and Interconnection').some(item=>item.name==='USB connectors'),'category filter');
+ ok(!CalcScopeCatalog.entries.find(item=>item.name==='Zero-ohm resistors').idealType,'zero-ohm part must not be inserted into a solver that rejects zero resistance');
 });
 // ---- RLCSignal class (a) ----
 await T('RLCSignal: zeta=(R/2)sqrt(C/L), w0=1/sqrt(LC), regime strings, roots',()=>{const s=new RLCSignal(10,.01,1e-4);near(s.zeta,.5,1e-12,'zeta');near(s.w0,1000,1e-9,'w0');near(s.wd,1000*Math.sqrt(.75),1e-9,'wd');ok(s.regime==='Underdamped','regime');

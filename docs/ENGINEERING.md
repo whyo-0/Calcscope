@@ -43,6 +43,12 @@ The DC solver constructs electrical nets from wires, treats all ground symbols a
 
 This model assumes lumped, linear ideal components and a DC operating point. It does not calculate startup transients, AC impedance/frequency response, parasitics, nonlinear semiconductor behavior or thermal effects. Singular/floating networks are reported as errors rather than assigned invented values. Reference divider, RC-open and RL-short cases are tested against independent Ohm's-law/KCL results in `calcscope.test.js`.
 
+## Component family catalog
+
+`component-catalog.js` contains 343 searchable family entries across 23 categories, based on the user-supplied inventory. Each entry follows a 19-field schema: classification, symbols, physical/pin notes, operating principle, equations, equivalent circuit, characteristics, frequency response, limits, power, simulation/SPICE status, applications, failure modes, example circuits, practical calculations and datasheet specifications.
+
+The catalog deliberately distinguishes family-level education from exact-part data. Ratings, package appearance, pin numbering, failure limits and manufacturer SPICE models are not universal properties of a family; they are marked as requiring a manufacturer part number and primary datasheet instead of being guessed. A subset of resistor, capacitor and inductor families may be inserted into the schematic as ideal elements; those entries explicitly retain the DC solver's simplified-model limitations.
+
 ## LLM integration
 
 LLM calls receive app-computed text snapshots. API keys remain in browser memory, provider endpoints are validated, requests are timeout-limited and credentials are not serialized into projects or share URLs. The offline/local result remains available if AI is disabled or unavailable.

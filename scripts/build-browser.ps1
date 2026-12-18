@@ -4,6 +4,7 @@ $dist = Join-Path $root "dist\browser"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 Copy-Item (Join-Path $root "index.html") (Join-Path $dist "index.html") -Force
 Copy-Item (Join-Path $root "circuit.js") (Join-Path $dist "circuit.js") -Force
+Copy-Item (Join-Path $root "component-catalog.js") (Join-Path $dist "component-catalog.js") -Force
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $dist "LICENSE") -Force
 @"
 CalcScope browser build

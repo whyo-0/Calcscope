@@ -194,8 +194,8 @@ label{letter-spacing:.02em}
 @media(max-width:1000px){.commandTrigger{display:none}}
 /* ---------- machinery and circuit designer ---------- */
 .designTab{height:calc(100vh - 54px);min-height:620px;background:var(--bg);color:var(--tx)}
-.designModes{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;border-bottom:var(--cs-border);background:var(--cs-panel)}
-#circuitWorkspace,#architectureWorkspace{height:calc(100% - 46px)}
+.designModes{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;border-bottom:var(--cs-border);background:var(--cs-panel);overflow-x:auto}
+#circuitWorkspace,#architectureWorkspace,#catalogWorkspace{height:calc(100% - 46px)}
 .designModes button{min-height:32px}
 .designModes button.on{border-color:var(--cs-info)!important;color:var(--cs-info)}
 .circuitToolbar{height:52px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:var(--cs-border);background:var(--cs-panel);overflow-x:auto}
@@ -214,6 +214,28 @@ label{letter-spacing:.02em}
 .circuitResults{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;border:var(--cs-border);border-radius:8px;padding:9px;background:var(--cs-panel-strong);font-size:11px;line-height:1.55}
 .circuitNote{font-size:11px;color:var(--mut);line-height:1.55}
 .circuitPinHint{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));padding:8px 10px;border:var(--cs-border);border-radius:8px;background:rgba(16,22,29,.94);font-size:11px;color:var(--mut);pointer-events:none}
+.catalogToolbar{height:52px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:var(--cs-border);background:var(--cs-panel)}
+.catalogToolbar input{flex:1;min-width:140px}
+.catalogToolbar select{width:auto;min-width:190px}
+.catalogGrid{display:grid;grid-template-columns:310px minmax(0,1fr);height:calc(100% - 52px)}
+.catalogList{overflow:auto;padding:10px;border-right:var(--cs-border);background:var(--cs-panel)}
+.catalogCount{color:var(--mut);font-size:11px;padding:5px 3px 9px}
+.catalogItem{display:block;width:100%;text-align:left;padding:8px 9px;margin:0 0 5px;border:1px solid var(--ln)!important;border-bottom-width:1px!important;background:var(--cs-panel-strong)!important}
+.catalogItem.selected{border-color:var(--cs-info)!important}
+.catalogItem b,.catalogItem span{display:block}
+.catalogItem b{font-size:11px;color:var(--tx)}
+.catalogItem span{margin-top:3px;color:var(--mut);font-size:10px}
+.catalogDetails{overflow:auto;padding:18px 22px;background:var(--bg)}
+.catalogHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:var(--cs-border);padding-bottom:12px;margin-bottom:12px}
+.catalogHeading h2{margin:0 0 5px;font-size:20px}
+.catalogHeading p{margin:0;color:var(--mut);font-size:12px}
+.catalogBadge{border:var(--cs-border);border-radius:5px;padding:5px 8px;color:var(--cs-warning);font-size:10px;white-space:nowrap}
+.catalogBadge.modelable{color:var(--cs-success)}
+.catalogFacts{display:grid;grid-template-columns:minmax(145px,210px) minmax(0,1fr);gap:0 12px}
+.catalogFacts dt,.catalogFacts dd{margin:0;padding:9px 5px;border-bottom:1px solid var(--ln);font-size:12px;line-height:1.55}
+.catalogFacts dt{font-weight:600;color:var(--cs-info)}
+.catalogFacts dd{color:var(--tx)}
+.catalogEmpty{padding:16px;color:var(--mut);font-size:12px}
 .designToolbar{height:52px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:var(--cs-border);background:var(--cs-panel);overflow-x:auto}
 .designToolbar select,.designToolbar input{width:auto}
 .designToolbar button{min-height:34px}
@@ -242,13 +264,19 @@ label{letter-spacing:.02em}
 @media(max-width:1050px){.designGrid{grid-template-columns:190px minmax(360px,1fr) 230px}.circuitGrid{grid-template-columns:190px minmax(360px,1fr) 250px}}
 @media(max-width:850px){
  .designTab{height:auto}
- #circuitWorkspace,#architectureWorkspace{height:auto}
+ #circuitWorkspace,#architectureWorkspace,#catalogWorkspace{height:auto}
  .designGrid{grid-template-columns:1fr;grid-template-rows:auto 540px auto;height:auto}
  .designPalette{border-right:0;border-bottom:var(--cs-border)}
  .designInspector{border-left:0;border-top:var(--cs-border)}
  .circuitGrid{grid-template-columns:1fr;grid-template-rows:auto 540px auto;height:auto}
  .circuitPalette{border-right:0;border-bottom:var(--cs-border)}
  .circuitInspector{border-left:0;border-top:var(--cs-border)}
+ .catalogGrid{grid-template-columns:1fr;grid-template-rows:320px auto;height:auto}
+ .catalogList{border-right:0;border-bottom:var(--cs-border)}
+ .catalogDetails{min-height:500px;padding:14px}
+ .catalogFacts{grid-template-columns:1fr;gap:0}
+ .catalogFacts dt{border-bottom:0;padding-bottom:0}
+ .catalogFacts dd{padding-top:3px}
 }
 @media print{
  header,.labModes,.eceToolbar button,#exit,nav{display:none!important}
@@ -323,7 +351,7 @@ label{letter-spacing:.02em}
  <div class="row" style="margin-top:12px"><button id="graphPlot">PLOT / UPDATE</button><button id="graphReset">RESET VIEW</button></div><pre id="graphOut" class="graphOut" aria-live="polite">Enter a function and select PLOT / UPDATE.</pre>
  </aside><div class="graphPlot"><canvas id="graph2Cv" aria-label="2D function, derivative and integral plots"></canvas><canvas id="graph3Cv" class="graphHidden" aria-label="3D function surface"></canvas><div class="dzoom" id="graphZoom"><button id="graphZoomIn" title="Zoom in">+</button><button id="graphZoomOut" title="Zoom out">−</button></div></div></div></div>
  <div id="designTab" class="hide designTab">
-  <div class="designModes" role="tablist" aria-label="Design workspaces"><button id="designModeCircuit" class="on" role="tab" aria-selected="true">ANALOG SCHEMATIC</button><button id="designModeArchitecture" role="tab" aria-selected="false">PRODUCT ARCHITECTURE</button><span class="labHint">Build an electrical circuit from parts, or switch to product-level block diagrams.</span></div>
+  <div class="designModes" role="tablist" aria-label="Design workspaces"><button id="designModeCircuit" class="on" role="tab" aria-selected="true">ANALOG SCHEMATIC</button><button id="designModeCatalog" role="tab" aria-selected="false">COMPONENT CATALOG</button><button id="designModeArchitecture" role="tab" aria-selected="false">PRODUCT ARCHITECTURE</button><span class="labHint">Build an electrical circuit, browse component families, or design product-level blocks.</span></div>
   <div id="circuitWorkspace">
    <div class="circuitToolbar">
     <label for="circuitModel" class="chk">Starter circuit <select id="circuitModel"><option value="blank">Blank schematic</option><option value="divider">Resistor divider · 5 V</option><option value="rc">RC low-pass · DC equivalent</option><option value="rl">RL load · DC steady state</option></select></label>
@@ -334,6 +362,10 @@ label{letter-spacing:.02em}
     <div class="circuitCanvasWrap"><canvas id="circuitCanvas" aria-label="Analog circuit schematic editor. Components have clickable electrical terminals."></canvas><div id="circuitStatus" class="circuitPinHint" role="status">Place parts from the catalog, wire their terminals, then run DC analysis.</div></div>
     <aside class="circuitInspector"><h3>PART INSPECTOR</h3><div id="circuitProperties"><div class="labHint">Select a part to edit its value and label.</div></div><h3 style="margin-top:16px">DC ANALYSIS</h3><pre id="circuitResults" class="circuitResults" aria-live="polite">No analysis run. This solver uses ideal DC models; it does not simulate transient or AC behavior.</pre></aside>
    </div>
+  </div>
+  <div id="catalogWorkspace" class="hide">
+   <div class="catalogToolbar"><label for="catalogSearch" class="chk">Find a component</label><input id="catalogSearch" type="search" placeholder="Search names and families…" autocomplete="off"><label for="catalogCategory" class="chk">Category <select id="catalogCategory"><option value="">All categories</option></select></label></div>
+   <div class="catalogGrid"><aside class="catalogList" aria-label="Component family results"><div id="catalogCount" class="catalogCount"></div><div id="catalogItems"></div></aside><article id="catalogDetails" class="catalogDetails" aria-live="polite"><div class="catalogEmpty">Choose a component family to view its engineering reference.</div></article></div>
   </div>
   <div id="architectureWorkspace" class="hide">
   <div class="designToolbar">
@@ -430,7 +462,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script src="circuit.js"></script><script>
+<script src="circuit.js"></script><script src="component-catalog.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -1172,7 +1204,7 @@ function circuitPropertiesRefresh(){
  const part=circuit.components.find(item=>item.id===circuit.selected),box=$('circuitProperties');
  if(!part){box.innerHTML='<div class="labHint">Select a part to edit its value and label. Ground symbols share the same reference node.</div>';return}
  const def=circuitTypes[part.type],valueField=part.type==='ground'?'':'<label>Value ('+escapeHtml(def.unit)+') <input id="circuitValue" type="number" step="any" value="'+escapeHtml(String(part.value))+'"></label>';
- box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>';
+ box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>'+(part.catalogFamily?'<div class="circuitNote">Catalog family: '+escapeHtml(part.catalogFamily)+'. Simulated as an ideal '+escapeHtml(def.name.toLowerCase())+'; family-specific behavior is not modeled.</div>':'');
  $('circuitLabel').oninput=e=>{part.label=e.target.value.slice(0,40)||def.symbol;circuit.lastResults=null;circuitDraw()};
  if(part.type!=='ground')$('circuitValue').oninput=e=>{
   if(e.target.value.trim()===''){circuit.invalidEdit=true;circuitStatus('Enter a finite '+def.unit+' value before running the solver.');return}
@@ -1284,15 +1316,80 @@ function circuitCanvasSetup(){
  },{passive:false});
 }
 circuitPaletteBuild();circuitCanvasSetup();circuitRefresh();
+let catalogSelectedKey='';
+const catalogDetailFields=[
+ ['Name and classification',item=>item.classification],
+ ['Electrical symbol',item=>item.electricalSymbol],
+ ['Physical appearance',item=>item.physicalAppearance],
+ ['Schematic symbol',item=>item.schematicSymbol],
+ ['Pin configuration',item=>item.pinConfiguration],
+ ['Operating principle',item=>item.operatingPrinciple],
+ ['Mathematical equations',item=>item.equations],
+ ['Equivalent circuit',item=>item.equivalentCircuit],
+ ['Electrical characteristics',item=>item.electricalCharacteristics],
+ ['Frequency response',item=>item.frequencyResponse],
+ ['Voltage/current limits',item=>item.voltageCurrentLimits],
+ ['Power dissipation',item=>item.powerDissipation],
+ ['Simulation model',item=>item.simulationModel],
+ ['SPICE implementation',item=>item.spiceImplementation],
+ ['Common applications',item=>item.applications],
+ ['Common failure modes',item=>item.failureModes],
+ ['Example circuits',item=>item.exampleCircuits],
+ ['Practical calculations',item=>item.practicalCalculations],
+ ['Datasheet specifications',item=>item.datasheetSpecifications]
+];
+function catalogKey(item){return item.category+'|'+item.name}
+function catalogRenderDetails(item){
+ const box=$('catalogDetails');box.textContent='';
+ if(!item){box.innerHTML='<div class="catalogEmpty">No matching component family. Try a broader search.</div>';return}
+ const heading=document.createElement('div');heading.className='catalogHeading';
+ const title=document.createElement('div'),h2=document.createElement('h2'),category=document.createElement('p'),badge=document.createElement('span');
+ h2.textContent=item.name;category.textContent=item.category;title.appendChild(h2);title.appendChild(category);
+ badge.className='catalogBadge'+(item.idealType?' modelable':'');badge.textContent=item.idealType?'Ideal '+item.idealType+' · DC only':'Reference entry · no simulation model';
+ heading.appendChild(title);heading.appendChild(badge);box.appendChild(heading);
+ const dl=document.createElement('dl');dl.className='catalogFacts';
+ for(const[label,getValue]of catalogDetailFields){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=getValue(item);dl.appendChild(dt);dl.appendChild(dd)}
+ box.appendChild(dl);
+ if(item.idealType){
+  const add=document.createElement('button');add.type='button';add.textContent='ADD IDEAL '+item.idealType.toUpperCase()+' TO SCHEMATIC';add.style.marginTop='14px';
+  add.onclick=()=>catalogAddToSchematic(item);box.appendChild(add);
+ }
+}
+function catalogRender(){
+ const results=globalThis.CalcScopeCatalog.search($('catalogSearch').value,$('catalogCategory').value),container=$('catalogItems'),fragment=document.createDocumentFragment();
+ $('catalogCount').textContent=results.length+' of '+globalThis.CalcScopeCatalog.entries.length+' component families';
+ if(!results.some(item=>catalogKey(item)===catalogSelectedKey))catalogSelectedKey=results.length?catalogKey(results[0]):'';
+ for(const item of results){
+  const button=document.createElement('button');button.type='button';button.className='catalogItem'+(catalogKey(item)===catalogSelectedKey?' selected':'');button.setAttribute('aria-pressed',String(catalogKey(item)===catalogSelectedKey));
+  const name=document.createElement('b'),category=document.createElement('span');name.textContent=item.name;category.textContent=item.category+(item.idealType?' · ideal '+item.idealType:' · reference only');
+  button.appendChild(name);button.appendChild(category);button.onclick=()=>{catalogSelectedKey=catalogKey(item);catalogRender()};
+  fragment.appendChild(button);
+ }
+ container.textContent='';container.appendChild(fragment);
+ catalogRenderDetails(results.find(item=>catalogKey(item)===catalogSelectedKey));
+}
+function catalogBuild(){
+ const select=$('catalogCategory');
+ for(const category of globalThis.CalcScopeCatalog.categories){const option=document.createElement('option');option.value=category.name;option.textContent=category.name+' ('+category.count+')';select.appendChild(option)}
+ $('catalogSearch').oninput=catalogRender;select.onchange=catalogRender;catalogRender();
+}
+function catalogAddToSchematic(item){
+ if(!item.idealType)return;
+ designSetWorkspace('circuit');
+ const part=circuitAdd(item.idealType,160+(circuit.components.length%4)*120,120+Math.floor(circuit.components.length/4)*96);
+ part.catalogFamily=item.name;part.catalogCategory=item.category;circuitPropertiesRefresh();
+ circuitStatus(item.name+' added as an ideal '+item.idealType+'; verify manufacturer-specific values before relying on it.');
+}
+catalogBuild();
 function designSetWorkspace(workspace){
- designWorkspace=workspace;const isCircuit=workspace==='circuit';
- $('circuitWorkspace').classList.toggle('hide',!isCircuit);$('architectureWorkspace').classList.toggle('hide',isCircuit);
- $('designModeCircuit').classList.toggle('on',isCircuit);$('designModeCircuit').setAttribute('aria-selected',String(isCircuit));
- $('designModeArchitecture').classList.toggle('on',!isCircuit);$('designModeArchitecture').setAttribute('aria-selected',String(!isCircuit));
+ designWorkspace=workspace;const isCircuit=workspace==='circuit',isCatalog=workspace==='catalog';
+ $('circuitWorkspace').classList.toggle('hide',!isCircuit);$('catalogWorkspace').classList.toggle('hide',!isCatalog);$('architectureWorkspace').classList.toggle('hide',isCircuit||isCatalog);
+ for(const[id,active]of[['designModeCircuit',isCircuit],['designModeCatalog',isCatalog],['designModeArchitecture',!isCircuit&&!isCatalog]]){$(id).classList.toggle('on',active);$(id).setAttribute('aria-selected',String(active))}
  if(isCircuit){circuitResize();circuitFit();circuitStatus('Analog schematic editor · ideal DC operating-point analysis.')}
+ else if(isCatalog){catalogRender();$('catalogSearch').focus()}
  else{designResize();designFit();designStatus('Product architecture editor · block-level power and thermal estimates.')}
 }
-$('designModeCircuit').onclick=()=>designSetWorkspace('circuit');$('designModeArchitecture').onclick=()=>designSetWorkspace('architecture');
+$('designModeCircuit').onclick=()=>designSetWorkspace('circuit');$('designModeCatalog').onclick=()=>designSetWorkspace('catalog');$('designModeArchitecture').onclick=()=>designSetWorkspace('architecture');
 $('circuitLoadModel').onclick=()=>circuitStarter($('circuitModel').value);
 $('circuitToolSelect').onclick=()=>{circuit.tool='select';circuit.wireFrom=null;$('circuitCanvas').className='';$('circuitToolSelect').classList.add('on');$('circuitToolWire').classList.remove('on');circuitStatus('Select and move parts.')};
 $('circuitToolWire').onclick=()=>{circuit.tool='wire';circuit.wireFrom=null;$('circuitCanvas').className='tool-wire';$('circuitToolWire').classList.add('on');$('circuitToolSelect').classList.remove('on');circuitStatus('Click one part terminal, then a second terminal to wire them.')};

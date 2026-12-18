@@ -12,6 +12,7 @@
 | RC transient | Closed-form `vC(t) = V(1-exp(-t/RC))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no parasitics |
 | RL transient | Closed-form `i(t) = V/R(1-exp(-Rt/L))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no winding resistance |
 | Analog schematic DC | Modified nodal analysis in `circuit.js` | Verified for supported ideal DC networks | Independent 5 V resistor-divider KCL/Ohm's-law reference; RC open-circuit and RL short-circuit limiting cases | No transient or AC analysis; ideal components only; floating/singular networks are rejected |
+| Component family catalog | Searchable data module with 343 entries and a 19-field family schema | Partial | Automated coverage checks verify all 23 categories, key families and non-empty reference fields | Family-level guidance only; exact pinouts, ratings, failure limits, datasheets and vendor SPICE models require an exact part number and primary source |
 | Series RLC transient | Analytic under/critical/overdamped response | Verified | Independent differential-equation residual, initial conditions, regime and overshoot tests | Ideal linear components |
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
@@ -41,8 +42,8 @@
 
 Current automated evidence:
 
-- Browser/core suite: 49 passed, 0 failed.
-- ECE feature checks: 11 passed, 0 failed.
+- Browser/core suite: 50 passed, 0 failed.
+- ECE feature checks: 12 passed, 0 failed.
 
 ## Failure policy
 

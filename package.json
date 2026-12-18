@@ -24,6 +24,7 @@
       "electron/**/*",
       "index.html",
       "circuit.js",
+      "component-catalog.js",
       "LICENSE"
     ],
     "win": {
