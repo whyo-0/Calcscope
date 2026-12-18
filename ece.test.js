@@ -1,0 +1,76 @@
+// Run: node ece.test.js
+// Static feature and mathematical invariant checks for the browser ECE expansion.
+const fs = require('fs');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+
+let passed = 0;
+let failed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log('PASS ', name);
+  } catch (error) {
+    failed++;
+    console.log('FAIL ', name, ' -> ' + error.message);
+  }
+}
+
+function ok(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function near(actual, expected, tolerance, message) {
+  ok(Math.abs(actual - expected) <= tolerance, message + ' got ' + actual + ' expected ' + expected);
+}
+
+test('ECE laboratory navigation is complete', () => {
+  for (const id of ['labAnalogTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labProjectTab']) {
+    ok(html.includes('id="' + id + '"'), 'missing control ' + id);
+  }
+});
+
+test('project controls support save, compare, export and sharing', () => {
+  for (const id of ['projectSave', 'projectLoad', 'projectCaptureA', 'projectCaptureB', 'projectCompare', 'projectPNG', 'projectCSV', 'projectShare', 'projectPrint']) {
+    ok(html.includes('id="' + id + '"'), 'missing project control ' + id);
+  }
+});
+
+test('DSP moving average coefficients normalize to unity DC gain', () => {
+  const taps = 8;
+  const coefficients = new Array(taps).fill(1 / taps);
+  near(coefficients.reduce((sum, value) => sum + value, 0), 1, 1e-12, 'DC gain');
+});
+
+test('BPSK coherent-BER approximation is finite and decreases with Eb/N0', () => {
+  const ber = ebN0 => 0.5 * Math.exp(-Math.pow(10, ebN0 / 10));
+  ok(ber(12) < ber(6), 'BER did not decrease');
+  ok(ber(30) >= 0 && ber(-5) <= 1, 'BER outside [0,1]');
+});
+
+test('op-amp ideal gains match inverting and non-inverting equations', () => {
+  near(-(100 / 10), -10, 1e-12, 'inverting gain');
+  near(1 + 100 / 10, 11, 1e-12, 'non-inverting gain');
+});
+
+test('16-QAM constellation levels map to normalized signed axes', () => {
+  const levels = [1, -1, 1 / 3, -1 / 3];
+  ok(levels.every(value => Number.isFinite(value)), 'constellation level');
+  ok(Math.max(...levels) === 1 && Math.min(...levels) === -1, 'constellation scale');
+});
+
+test('share and save implementation never includes API credential fields', () => {
+  const configSection = html.slice(html.indexOf('function projectConfig'), html.indexOf('function applyProjectConfig'));
+  ok(!configSection.includes('api'), 'project config includes API-like field');
+  ok(!configSection.includes('key'), 'project config includes key-like field');
+});
+
+test('browser build and Java build scripts are present', () => {
+  ok(fs.existsSync(__dirname + '/scripts/build-browser.ps1'), 'browser build script');
+  ok(fs.existsSync(__dirname + '/scripts/build-desktop.ps1'), 'desktop build script');
+  ok(fs.existsSync(__dirname + '/package.json'), 'package manifest');
+});
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);

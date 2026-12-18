@@ -56,6 +56,8 @@ await T('slider/number input is clamped and the page survives extreme parameters
  RLC.R=10;RLC.L=10;RLC.C=100;rlcRefresh()});
 await T('pan/zoom changes view and turns auto-fit off; fit restores it',()=>{rlc.auto=true;rlcRefresh();const v0=rlc.view.slice();rlcView(.5,v0[1]/2,0,1,1);ok(!rlc.auto&&rlc.view[1]-rlc.view[0]<(v0[1]-v0[0])*.51,'zoom');rlcFit();rlc.auto=true;near(rlc.view[1],v0[1],1e-12,'refit')});
 await T('RLC snapshot carries app-computed numbers',()=>{rlcRefresh();const s=rlcData();ok(/zeta: 0\.500/.test(s)&&/regime: UNDERDAMPED/.test(s)&&/overshoot_measured_percent/.test(s)&&/settling_time_2pct/.test(s),s)});
+await T('RC analytical response: tau, 63.2% point and steady-state',()=>{const R=1000,C=1e-3,tau=R*C,V=5;near(rcResponse(R,C,tau,V),V*(1-Math.exp(-1)),1e-10,'at one tau');near(rcResponse(R,C,10*tau,V),V*(1-Math.exp(-10)),1e-10,'at 10 tau');near(rcResponse(R,C,0,V),0,1e-12,'initial value')});
+await T('RL analytical response: tau, final current and inductor voltage',()=>{const R=100,L=.1,V=10,tau=L/R;near(rlResponse(R,L,tau,V),V/R*(1-Math.exp(-1)),1e-10,'at one tau');near(rlResponse(R,L,10*tau,V),V/R*(1-Math.exp(-10)),1e-10,'steady approach');near(rlResponse(R,L,0,V),0,1e-12,'initial current')});
 // ---- RLCSignal class (a) ----
 await T('RLCSignal: zeta=(R/2)sqrt(C/L), w0=1/sqrt(LC), regime strings, roots',()=>{const s=new RLCSignal(10,.01,1e-4);near(s.zeta,.5,1e-12,'zeta');near(s.w0,1000,1e-9,'w0');near(s.wd,1000*Math.sqrt(.75),1e-9,'wd');ok(s.regime==='Underdamped','regime');
  ok(new RLCSignal(20,.01,1e-4).regime==='Critically damped'&&new RLCSignal(100,.01,1e-4).regime==='Overdamped','others');const o=new RLCSignal(100,.01,1e-4),[s1,s2]=o.roots;near(s1*s2,o.w0*o.w0,1e-3,'s1*s2=w0^2');ok(s1<0&&s2<0,'stable roots')});

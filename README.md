@@ -21,3 +21,55 @@ Open the **GRAPH** tab to graph a 2D function with its derivative and accumulate
 ## Computer-engineering labs
 
 Open **CE LAB** for three interactive tools: an FFT spectrum analyzer with Hann/rectangular windows and first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
+
+## Advanced ECE labs
+
+The browser app now includes dedicated analog, DSP, communications, digital design, and project workspaces under **ECE LABS**:
+
+- Analog op-amp circuits, saturation, tolerance sweeps, and deterministic Monte Carlo estimates.
+- FIR/IIR filtering, convolution kernels, spectra, and a conceptual coefficient/pole-zero view.
+- ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
+- Logic truth tables, counters, finite-state traces, and setup/hold timing.
+- Local saved experiments, preset scenarios, PNG/CSV exports, comparison snapshots, printable output, and validated share URLs.
+
+These are educational numerical models. HDL execution and Monte Carlo sampling are intentionally scoped demonstrations rather than general SPICE or HDL synthesis engines.
+
+## Unified interface
+
+All laboratory workspaces use the same panel, control, typography, focus, graph, result, export, and notification conventions. The header provides global laboratory navigation and a `Ctrl/Cmd+K` command palette. `Alt+1` through `Alt+5` switch the primary workstation views. Print output uses a clean, ink-conscious layout.
+
+The interface is reduced-motion aware and includes keyboard focus indicators, labeled controls, responsive panel stacking, and a shared laboratory AI assistant. AI is optional; every laboratory remains usable from local calculations.
+
+## Browser development
+
+No runtime packages are required:
+
+    powershell -ExecutionPolicy Bypass -File scripts/serve.ps1
+
+Open `http://localhost:8080/`.
+
+Build the browser distribution:
+
+    powershell -ExecutionPolicy Bypass -File scripts/build-browser.ps1
+
+## Desktop development
+
+Build the existing Java Swing application:
+
+    javac *.java
+    java CalcScope
+
+Package the desktop JAR with JDK 17+:
+
+    powershell -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
+    java -jar dist\desktop\CalcScope.jar
+
+## Electron desktop wrapper
+
+The browser application can also run as a packaged desktop window:
+
+    npm install
+    npm run desktop
+    npm run package:desktop
+
+The portable Windows executable is produced in `dist\win-unpacked` or `dist\CalcScope.exe`, depending on electron-builder output.

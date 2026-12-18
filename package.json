@@ -1,0 +1,32 @@
+{
+  "name": "calcscope",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser and Java desktop ECE simulation platform",
+  "scripts": {
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-browser.ps1",
+    "serve": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/serve.ps1",
+    "desktop": "electron electron/main.js",
+    "package:desktop": "electron-builder --win portable",
+    "test:browser": "node calcscope.test.js",
+    "test:ece": "node ece.test.js",
+    "test:java": "javac *.java && java -Djava.awt.headless=true TestSuite",
+    "test": "npm run test:browser && npm run test:ece && npm run test:java"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.calcscope.app",
+    "productName": "CalcScope",
+    "files": [
+      "electron/**/*",
+      "index.html",
+      "LICENSE"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}

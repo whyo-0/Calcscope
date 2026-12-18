@@ -1,0 +1,18 @@
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$dist = Join-Path $root "dist\browser"
+New-Item -ItemType Directory -Force -Path $dist | Out-Null
+Copy-Item (Join-Path $root "index.html") (Join-Path $dist "index.html") -Force
+Copy-Item (Join-Path $root "LICENSE") (Join-Path $dist "LICENSE") -Force
+@"
+CalcScope browser build
+========================
+Serve this directory over a local HTTP server:
+
+  python -m http.server 8080 --directory dist/browser
+
+Open http://localhost:8080/
+
+This build has no runtime JavaScript dependencies.
+"@ | Set-Content (Join-Path $dist "README.txt") -Encoding ASCII
+Write-Output "Browser build created at $dist"
