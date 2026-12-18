@@ -86,7 +86,51 @@ body.in-scope #app{opacity:1;transform:none;visibility:visible;
  --cs-panel:#161b22;--cs-panel-strong:#10161d;--cs-surface:#fff;
  --cs-font:13px 'JetBrains Mono','Fira Code',ui-monospace,Menlo,Consolas,monospace;
 }
-body{font:var(--cs-font)}
+/* Readability and restrained industrial styling */
+:root{
+ --cs-panel:#171a1f;
+ --cs-panel-strong:#111419;
+ --cs-border:#343a44;
+ --cs-shadow:0 2px 8px rgba(0,0,0,.16);
+ --cs-success:#57d68d;
+ --cs-info:#75b7d8;
+ --cs-warning:#d9a14a;
+ --cs-danger:#d36b60;
+ --tx:#f2f5f7;
+ --mut:#bdc6cf;
+}
+body{font:14px/1.45 'Segoe UI',system-ui,-apple-system,sans-serif}
+button,select,input[type=text],input[type=password],input[type=number],input[type=range]{font-size:13px}
+button{font-weight:600;letter-spacing:.01em}
+header b{font-size:21px}
+header small{font-size:12px;color:#c4ccd4}
+header nav button{font-family:'Segoe UI',system-ui,sans-serif;font-size:12px}
+aside,.labSide,.graphSide,.dside,.eceCard,.panel,fieldset{border-radius:8px;box-shadow:var(--cs-shadow)}
+.labSide label,.graphSide label,.dside label,.labHint,.note,.graphHint{font-size:12px;color:#c4ccd4}
+.labHint,.note,.graphHint{line-height:1.6}
+.labOut,.graphOut,#pidOut,#out{font:13px/1.55 'Segoe UI',system-ui,sans-serif}
+.labModes button{font-family:'Segoe UI',system-ui,sans-serif}
+button.on{background:#2e4036!important;border-color:#57d68d!important}
+button:hover{box-shadow:none}
+.componentButton b{font-size:12px;color:#75b7d8}
+.componentButton span{font-size:11px;color:#c4ccd4}
+.designStatus{font:12px/1.45 'Segoe UI',system-ui,sans-serif;color:#c4ccd4}
+.designMetric span{font-size:11px;color:#c4ccd4}
+.designMetric b{font-size:14px;color:#f2f5f7}
+.designWarning,.designClear{font-size:12px}
+/* Reduce decorative sci-fi treatment; favor conventional engineering software */
+#slide{background:#0d1117}
+.scan{display:none}
+.bezel{border:1px solid #30363d;border-radius:10px;background:#11151a;box-shadow:none}
+.hero h1{color:#f2f5f7;text-shadow:none;letter-spacing:.02em}
+.tag{color:#bdc6cf}
+.cta{background:#57d68d;color:#0b1911;box-shadow:none;animation:none;border-radius:7px}
+.cta:hover{background:#67dc9a;box-shadow:none;transform:none}
+.cards{gap:10px}
+.card{background:#171a1f;border:1px solid #343a44;border-radius:8px;transition:border-color .16s ease}
+.card:hover{border-color:#4a535f;transform:none}
+.card b{color:#75b7d8}
+.card span{color:#bdc6cf}
 header{position:sticky;top:0;z-index:20;min-height:54px;background:rgba(13,17,23,.96);backdrop-filter:blur(10px)}
 header nav{gap:var(--cs-space-2)}
 header nav button{border-radius:var(--cs-radius-md);min-height:38px;padding:8px 12px}
@@ -935,15 +979,15 @@ function designDraw(){
  for(let y=-((gy%grid+grid)%grid);y<design.H/design.zoom;y+=grid){g.beginPath();g.moveTo(gx,y);g.lineTo(gx+design.W/design.zoom,y);g.stroke()}
  const model=designCurrent();
  for(const w of model.wires){const a=model.nodes.find(n=>n.id===w.from),b=model.nodes.find(n=>n.id===w.to);if(!a||!b)continue;const p=designPort(a,'out'),q=designPort(b,'in'),mid=(p.x+q.x)/2;g.strokeStyle='#39c5ff';g.lineWidth=2.2;g.beginPath();g.moveTo(p.x,p.y);g.bezierCurveTo(mid,p.y,mid,q.y,q.x,q.y);g.stroke();
-  g.fillStyle='#39c5ff';g.beginPath();g.arc(q.x,q.y,4,0,TAU);g.fill();if(w.label){g.fillStyle='#8b949e';g.font='10px ui-monospace,monospace';g.fillText(w.label,(p.x+q.x)/2,p.y+(q.y-p.y)*.45-8)}
+  g.fillStyle='#75b7d8';g.beginPath();g.arc(q.x,q.y,4,0,TAU);g.fill();if(w.label){g.fillStyle='#bdc6cf';g.font='11px Segoe UI,system-ui,sans-serif';g.fillText(w.label,(p.x+q.x)/2,p.y+(q.y-p.y)*.45-8)}
  }
  if(design.wireFrom){const n=model.nodes.find(x=>x.id===design.wireFrom);if(n){const p=designPort(n,'out');g.strokeStyle='#ffb454';g.setLineDash([6,5]);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(design.hoverWorld?.x||p.x,design.hoverWorld?.y||p.y);g.stroke();g.setLineDash([])}}
  for(const n of model.nodes){const d=designComponentTypes[n.type],selected=n.id===design.selected;
-  g.shadowColor=selected?'#39c5ff':'rgba(57,255,133,.08)';g.shadowBlur=selected?14:4;g.fillStyle='#161b22';g.fillRect(n.x,n.y,n.w,n.h);g.shadowBlur=0;
-  g.strokeStyle=selected?'#39c5ff':d.color;g.lineWidth=selected?2:1.2;g.strokeRect(n.x+.5,n.y+.5,n.w-1,n.h-1);
-  g.fillStyle=d.color;g.fillRect(n.x,n.y,5,n.h);g.fillStyle='#e6edf3';g.font='bold 12px ui-monospace,monospace';g.fillText(n.label.slice(0,19),n.x+12,n.y+23);
-  g.fillStyle='#8b949e';g.font='10px ui-monospace,monospace';g.fillText(d.name+' · '+n.voltage+' V',n.x+12,n.y+43);g.fillText(n.power+' W',n.x+12,n.y+58);
-  g.fillStyle='#39ff85';g.beginPath();g.arc(n.x,n.y+n.h/2,5,0,TAU);g.fill();g.fillStyle='#39c5ff';g.beginPath();g.arc(n.x+n.w,n.y+n.h/2,5,0,TAU);g.fill();
+  g.fillStyle='#171a1f';g.fillRect(n.x,n.y,n.w,n.h);
+  g.strokeStyle=selected?'#75b7d8':d.color;g.lineWidth=selected?2:1.2;g.strokeRect(n.x+.5,n.y+.5,n.w-1,n.h-1);
+  g.fillStyle=d.color;g.fillRect(n.x,n.y,5,n.h);g.fillStyle='#f2f5f7';g.font='600 14px Segoe UI,system-ui,sans-serif';g.fillText(n.label.slice(0,19),n.x+12,n.y+24);
+  g.fillStyle='#bdc6cf';g.font='12px Segoe UI,system-ui,sans-serif';g.fillText(d.name+' · '+n.voltage+' V',n.x+12,n.y+43);g.fillText(n.power+' W',n.x+12,n.y+58);
+  g.fillStyle='#57d68d';g.beginPath();g.arc(n.x,n.y+n.h/2,5,0,TAU);g.fill();g.fillStyle='#75b7d8';g.beginPath();g.arc(n.x+n.w,n.y+n.h/2,5,0,TAU);g.fill();
  }
  g.restore();
 }
