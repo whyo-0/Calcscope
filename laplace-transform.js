@@ -15,9 +15,9 @@
       throw new Error('Choose a nonnegative real s range with s minimum less than maximum and s maximum at most 100.');
     }
     if (!Number.isInteger(timeSamples) || timeSamples < 20 || timeSamples > 2000 ||
-        !Number.isInteger(sPoints) || sPoints < 10 || sPoints > 500 ||
+        !Number.isInteger(sPoints) || sPoints < 10 || sPoints > 1000 ||
         timeSamples * sPoints > 1000000) {
-      throw new Error('Choose 20–2000 time samples and 10–500 s points, with at most 1,000,000 sample operations.');
+      throw new Error('Choose 20–2000 time samples and 10–1000 s points, with at most 1,000,000 sample operations.');
     }
     const timeStep = timeMax / timeSamples, signal = new Float64Array(timeSamples + 1);
     for (let i = 0; i <= timeSamples; i++) {

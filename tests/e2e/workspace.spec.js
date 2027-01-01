@@ -386,6 +386,7 @@ test('math workspace computes a finite-window Laplace transform from a custom si
   await page.getByRole('button', { name: 'GRAPH' }).click();
   await page.locator('#graphMode').selectOption('laplace');
   await page.locator('#laplaceFn').fill('exp(-t)');
+  await page.locator('#laplaceTimeSamples').fill('1600');
   await page.locator('#graphPlot').click();
   await expect(page.locator('#graphOut')).toContainText('One-sided finite-window Laplace transform');
   await expect(page.locator('#graphOut')).toContainText('F(0.00000)');

@@ -348,7 +348,7 @@ await T('finite-window Laplace transform matches constant and exponential analyt
  const exponential=CalcScopeLaplace.transform(t=>Math.exp(-2*t),{timeMax:5,sMin:0,sMax:2,timeSamples:1000,sPoints:3});
  near(exponential.values[0],(1-Math.exp(-10))/2,1e-6,'decay at s=0');near(exponential.values[2],(1-Math.exp(-20))/4,1e-6,'decay at s=2');
  let rejected=false;try{CalcScopeLaplace.transform(()=>NaN,{timeMax:5,sMin:0,sMax:2,timeSamples:100,sPoints:10})}catch{rejected=true}ok(rejected,'non-finite signal accepted');
- rejected=false;try{CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:500})}catch{rejected=true}ok(rejected,'workload limit was not enforced');
+ rejected=false;try{CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:1000})}catch{rejected=true}ok(rejected,'workload limit was not enforced');
 });
 await T('ODE solver matches exponential and logistic analytical references and compares methods',()=>{
  const options={model:'exponential',method:'euler',initialValue:1,rate:1,duration:1,steps:10},euler=CalcScopeODE.solve(options),midpoint=CalcScopeODE.solve({...options,method:'midpoint'}),rk4=CalcScopeODE.solve({...options,method:'rk4'});
