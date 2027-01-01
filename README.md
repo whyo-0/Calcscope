@@ -1,6 +1,6 @@
 # CalcScope
 
-Calculus oscilloscope + PID lab. Java 17+ (tested on 21), no external dependencies.
+Calculus oscilloscope + PID lab. Java 17+ (tested on 21), no external dependencies. The desktop scope supports trigger-aligned traces, user-editable polynomial signals, and an interactive PID response lab using a two-lag educational plant with stability checks and auto-tuning. Its optional AI provider uses encrypted local credential storage and falls back to local explanations when offline.
 
     javac *.java
     java CalcScope                                   # run the app

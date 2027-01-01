@@ -16,20 +16,28 @@ public class ScopePanel extends JPanel {
     private int sx, sy, sw, sh;
     private double divW, divH;
     private final double[] vdiv = new double[3], zero = new double[3];
+    private final javax.swing.Timer qualitySettle = new javax.swing.Timer(120, e -> settleQuality());
+    private boolean highQuality = true;
+    public double lastSceneMs;
 
     public ScopePanel(ScopeModel m) {
         this.m = m;
         setPreferredSize(new Dimension(820, 620));
         setBackground(new Color(24, 26, 28));
+        qualitySettle.setRepeats(false);
         MouseAdapter ma = new MouseAdapter() {
             public void mousePressed(MouseEvent e) { move(e); }
             public void mouseDragged(MouseEvent e) { move(e); }
+            public void mouseReleased(MouseEvent e) { settleQuality(); }
         };
         addMouseListener(ma); addMouseMotionListener(ma);
     }
     public void setOnChange(Runnable r) { onChange = r; }
+    public void settleQuality() { highQuality = true; qualitySettle.stop(); repaint(); }
 
     private void move(MouseEvent e) {
+        highQuality = false;
+        qualitySettle.restart();
         double fr = Math.max(0, Math.min(1, (e.getX() - sx) / (double) sw));
         if (SwingUtilities.isRightMouseButton(e) || e.isShiftDown()) m.cursorB = fr; else m.cursorA = fr;
         repaint(); onChange.run();
@@ -49,10 +57,12 @@ public class ScopePanel extends JPanel {
     }
 
     @Override protected void paintComponent(Graphics gr) {
+        long started = System.nanoTime();
         super.paintComponent(gr);
         Graphics2D g = (Graphics2D) gr.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, highQuality ? RenderingHints.VALUE_RENDER_QUALITY : RenderingHints.VALUE_RENDER_SPEED);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, highQuality ? RenderingHints.VALUE_ANTIALIAS_ON : RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, highQuality ? RenderingHints.VALUE_TEXT_ANTIALIAS_ON : RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
         sx = 40; sy = 34; sw = getWidth() - sx - 14; sh = getHeight() - sy - 70;
         divW = sw / 10.0; divH = sh / 12.0;
         double[][] ys = { m.f, m.d, m.in };
@@ -124,6 +134,7 @@ public class ScopePanel extends JPanel {
         if (m.measureOn) drawMeasure(g);
         drawReadout(g);
         g.dispose();
+        lastSceneMs = (System.nanoTime() - started) / 1e6;
     }
 
     private void drawCursors(Graphics2D g, double[][] ys) {

@@ -10,6 +10,10 @@ public class ScopeModel {
     public boolean[] show = { true, true, true };
     public double[] f = new double[N], d = new double[N], in = new double[N];
     public ArrayList<double[]> critical = new ArrayList<>();
+    public ArrayList<double[]> inflections = new ArrayList<>();
+    public final TriggerSettings trigger = new TriggerSettings();
+    public double t0;
+    public boolean triggered;
     public boolean tooNoisy = false;
 
     public ScopeModel(Signal s) { signal = s; autoset(); }
@@ -25,12 +29,25 @@ public class ScopeModel {
 
     public void recompute() {
         double dt = dt();
-        for (int i = 0; i < N; i++) f[i] = signal.valueAt(i * dt);
+        double initial = signal.valueAt(0), next = signal.valueAt(dt);
+        double levelTolerance = 1e-12 * Math.max(1, Math.abs(trigger.level));
+        boolean startsAtTrigger = Double.isFinite(initial) && Double.isFinite(next)
+                && Math.abs(initial - trigger.level) <= levelTolerance
+                && (trigger.rising ? next > trigger.level : next < trigger.level);
+        double candidate = startsAtTrigger ? 0 : CalculusEngine.findTrigger(signal::valueAt, 0, span(), N,
+                trigger.level, trigger.rising, trigger.hysteresis);
+        if (Double.isFinite(candidate)) { t0 = candidate; triggered = true; }
+        else if (trigger.mode == TriggerSettings.Mode.AUTO) { t0 = 0; triggered = false; }
+        else triggered = false;
+        for (int i = 0; i < N; i++) f[i] = signal.valueAt(t0 + i * dt);
         if (smooth) f = CalculusEngine.smooth(f, window);
         d = CalculusEngine.derivative(f, dt);
         in = CalculusEngine.cumulativeIntegral(f, dt);
+        double[] second = CalculusEngine.derivative(d, dt);
         critical = CalculusEngine.findCriticalPoints(d, dt);
+        inflections = CalculusEngine.findCriticalPoints(second, dt);
         tooNoisy = (critical == null);
         if (tooNoisy) critical = new ArrayList<>();
+        if (inflections == null) inflections = new ArrayList<>();
     }
 }

@@ -22,7 +22,7 @@ public abstract class Signal {
 
     public static Signal[] library() {
         return new Signal[] { new SineSignal(), new RCChargeSignal(), new RCDischargeSignal(),
-                              new DampedSignal(), new SquareSignal(), new NoisySignal() };
+                              new DampedSignal(), new SquareSignal(), new NoisySignal(), new PolynomialSignal() };
     }
 }
 
@@ -83,6 +83,7 @@ class NoisySignal extends Signal {
         double x = Math.sin(Math.round(t * 1e6) * 12.9898) * 43758.5453;
         return x - Math.floor(x) - 0.5;
     }
+
     public double valueAt(double t) { return amp * Math.sin(2 * Math.PI * rate * t) + 0.08 * amp * noise(t); }
     public double suggestedSpan() { return 4 / rate; }
     public String describe() {

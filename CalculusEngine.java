@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.function.DoubleUnaryOperator;
 
 /** All the numerical calculus, written from scratch. Works on plain arrays, with no graphics code. */
 public class CalculusEngine {
@@ -69,6 +70,40 @@ public class CalculusEngine {
             }
         }
         return found.size() > 40 ? null : found;
+    }
+
+    /** Find the first hysteretic crossing in a sampled time range and refine it by bisection. */
+    public static double findTrigger(DoubleUnaryOperator signal, double start, double span, int samples,
+                                     double level, boolean rising, double hysteresis) {
+        if (signal == null || !Double.isFinite(start) || !Double.isFinite(span) || span <= 0
+                || samples < 2 || !Double.isFinite(level) || !Double.isFinite(hysteresis) || hysteresis < 0)
+            throw new IllegalArgumentException("Trigger range, level and hysteresis must be finite and valid.");
+        double dt = span / (samples - 1), previousTime = start, previous = signal.applyAsDouble(previousTime);
+        if (!Double.isFinite(previous)) return Double.NaN;
+        double initialThreshold = rising ? level - hysteresis : level + hysteresis;
+        boolean armed = rising ? previous < initialThreshold : previous > initialThreshold;
+        for (int i = 1; i < samples; i++) {
+            double time = start + i * dt, value = signal.applyAsDouble(time);
+            if (!Double.isFinite(value)) return Double.NaN;
+            double lower = level - hysteresis, upper = level + hysteresis;
+            double tolerance = 1e-12 * Math.max(1, Math.max(Math.abs(level), Math.max(Math.abs(previous), Math.abs(value))));
+            boolean crossed = rising
+                    ? armed && previous <= level + tolerance && value >= level - tolerance
+                    : armed && previous >= level - tolerance && value <= level + tolerance;
+            if (crossed) {
+                double lo = previousTime, hi = time;
+                for (int iteration = 0; iteration < 48; iteration++) {
+                    double mid = (lo + hi) / 2, delta = signal.applyAsDouble(mid) - level;
+                    if (!Double.isFinite(delta)) return Double.NaN;
+                    if ((delta < 0) == rising) lo = mid; else hi = mid;
+                }
+                return (lo + hi) / 2;
+            }
+            if (rising && value < lower - tolerance) armed = true;
+            else if (!rising && value > upper + tolerance) armed = true;
+            previousTime = time; previous = value;
+        }
+        return Double.NaN;
     }
 
     public static double rms(double[] y) {
