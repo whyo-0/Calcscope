@@ -461,6 +461,7 @@ label{letter-spacing:.02em}
   <div id="labMlControls" class="labHidden">
    <label for="mlTask">Learning task</label><select id="mlTask"><option value="classification">Waveform classification (sine / square / triangle)</option><option value="regression">Engineering regression (noisy gain relationship)</option><option value="anomaly">Signal anomaly detection</option></select>
    <label for="mlSamples">Synthetic samples (30–600)</label><input id="mlSamples" type="number" min="30" max="600" value="180">
+   <label for="mlCsv">Import CSV dataset (local, up to 1 MB)</label><input id="mlCsv" type="file" accept=".csv,text/csv"><div id="mlCsvHint" class="labHint">Classification/anomaly: label plus 24 numeric feature columns. Regression: x,y. Include a header and 30–600 data rows; imported files stay in this browser.</div>
    <div id="mlNetworkControls"><div class="row"><div><label for="mlEpochs">Training epochs (1–200)</label><input id="mlEpochs" type="number" min="1" max="200" value="120"></div><div><label for="mlRate">Learning rate (≤ 0.2)</label><input id="mlRate" type="number" min="0.001" max="0.2" step="0.001" value="0.03"></div></div><label for="mlHidden">Hidden units (2–16)</label><input id="mlHidden" type="number" min="2" max="16" value="8"></div>
    <div id="mlAnomalyControls" class="labHidden"><label for="mlThreshold">Squared z-score threshold (5–500)</label><input id="mlThreshold" type="number" min="5" max="500" value="55"></div>
    <div class="eceToolbar"><button id="mlTrain">GENERATE & TRAIN</button><button id="mlClear">CLEAR RESULTS</button></div>
@@ -966,11 +967,31 @@ function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,la
 [['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing'],['labAnalogTab','analog'],['labDspTab','dsp'],['labCommTab','comm'],['labDigitalTab','digital'],['labMlTab','ml'],['labProjectTab','projects']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
 $('labCompare').addEventListener('change',()=>{$('labChannel2Controls').classList.toggle('labHidden',!$('labCompare').checked);labUpdate()});
 ['labWave','labFreq','labAmp','labPhaseA','labAmpB','labPhaseB','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset','analogMode','analogR1','analogR2','analogC','analogVin','analogFreq','analogTolerance','dspSignal','dspFreq','dspRate','dspFilter','dspWindow','dspAlpha','dspCoeffs','dspView','commMod','commSnr','commSymbols','commDistort','commView','digitalMode','digitalA','digitalB','digitalGate','digitalClock','digitalSkew'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave','analogMode','dspSignal','dspFilter','dspView','commMod','commView','digitalMode','digitalGate','digitalA','digitalB'].includes(id)?'change':'input',labUpdate));
-let mlResult=null,mlNotice='';
-['mlTask','mlSamples','mlEpochs','mlRate','mlHidden','mlThreshold'].forEach(id=>$(id).addEventListener(id==='mlTask'?'change':'input',()=>{mlResult=null;mlNotice='';labUpdate()}));
+let mlResult=null,mlDataset=null,mlNotice='',mlImportRequest=0;
+['mlTask','mlSamples','mlEpochs','mlRate','mlHidden','mlThreshold'].forEach(id=>$(id).addEventListener(id==='mlTask'?'change':'input',()=>{
+ mlResult=null;mlNotice='';
+ if(id==='mlTask'){
+  mlImportRequest++;
+  mlDataset=null;$('mlCsv').value='';
+  $('mlCsvHint').textContent=$('mlTask').value==='regression'
+   ?'Regression CSV: header x,y followed by 30–600 rows of finite numeric values. Imported files stay in this browser.'
+   :'Classification/anomaly CSV: header label plus 24 numeric feature columns, then 30–600 rows. Classification labels: Sine/Square/Triangle or 0/1/2; anomaly labels: Normal/Anomaly or 0/1. Imported files stay in this browser.';
+ }
+ labUpdate()
+}));
+$('mlCsv').addEventListener('change',async()=>{
+ mlResult=null;mlDataset=null;mlNotice='';
+ const request=++mlImportRequest,task=$('mlTask').value;
+ const file=$('mlCsv').files&&$('mlCsv').files[0];
+ if(!file){labUpdate();return}
+ if(file.size>1048576){mlNotice='CSV import failed: file must be no larger than 1 MB.';labUpdate();return}
+ try{const text=await file.text();if(request!==mlImportRequest)return;mlDataset=CalcScopeML.parseCsvDataset(text,task);mlNotice='Loaded '+mlDataset.length+' CSV samples for '+$('mlTask').selectedOptions[0].textContent+'.'}
+ catch(error){if(request!==mlImportRequest)return;mlNotice='CSV import failed: '+error.message}
+ labUpdate()
+});
 function labMlTrain(){
  mlResult=null;mlNotice='';
- try{mlResult=CalcScopeML.train({task:$('mlTask').value,samples:Number($('mlSamples').value),epochs:Number($('mlEpochs').value),learningRate:Number($('mlRate').value),hiddenUnits:Number($('mlHidden').value),threshold:Number($('mlThreshold').value),seed:42})}
+ try{mlResult=CalcScopeML.train({task:$('mlTask').value,samples:mlDataset?mlDataset.length:Number($('mlSamples').value),dataset:mlDataset||undefined,epochs:Number($('mlEpochs').value),learningRate:Number($('mlRate').value),hiddenUnits:Number($('mlHidden').value),threshold:Number($('mlThreshold').value),seed:42})}
  catch(e){mlNotice=e.message}
  labUpdate();
 }
@@ -1738,12 +1759,12 @@ function labMlDraw(){
  const anomaly=$('mlTask').value==='anomaly';
  $('mlNetworkControls').classList.toggle('labHidden',anomaly);
  $('mlAnomalyControls').classList.toggle('labHidden',!anomaly);
- g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Local synthetic-data ML workbench',left,top+15);
+ g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Local machine-learning workbench',left,top+15);
  g.fillStyle='#c9d1d9';g.font='12px ui-monospace,monospace';
  if(!mlResult){
-  g.fillText('Choose a synthetic-data task, adjust bounded controls, then train or fit the detector.',left,top+55);
+  g.fillText('Choose a task, import a compatible CSV or generate bounded synthetic data, then train.',left,top+55);
   g.fillText(anomaly?'The detector fits only normal training samples and scores a held-out set.':'The seeded 80/20 split keeps validation separate from neural-network weight updates.',left,top+80);
-  $('labOut').textContent=mlNotice?'Training error: '+mlNotice:'No model trained. No external dataset or network request is used.';
+  $('labOut').textContent=mlNotice||(mlDataset?'Imported CSV ready; click GENERATE & TRAIN to evaluate a held-out split.':'No model trained. No network request is used.');
   return;
  }
  const result=mlResult,trainLoss=result.trainingLoss||[],valLoss=result.validationLoss||[];
@@ -1785,16 +1806,19 @@ function labMlDraw(){
   result.confusion.forEach((row,r)=>row.forEach((value,c)=>{const x=mx+c*cell,y=my+r*cell;g.fillStyle='rgba(57,255,133,'+(0.08+0.75*value/maxCount)+')';g.fillRect(x,y,cell-2,cell-2);g.fillStyle='#e6edf3';g.textAlign='center';g.fillText(String(value),x+cell/2-1,y+cell/2+4)}));
   g.textAlign='left';g.fillStyle='#c9d1d9';g.fillText('Class order: '+result.classNames.join(', '),mx,my+result.confusion.length*cell+17);
   if(result.task==='classification'){
-  $('labOut').textContent='Waveform classification · '+result.trainCount+' train / '+result.validationCount+' validation samples\nValidation accuracy: '+(result.accuracy*100).toFixed(1)+'% · majority-class baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nFinal cross-entropy: train '+trainLoss[trainLoss.length-1].toFixed(4)+' · validation '+valLoss[valLoss.length-1].toFixed(4)+'\nModel: '+result.inputCount+' features → '+result.hiddenUnits+' tanh units → 3-way softmax\nSeed 42; validation samples were never used for weight updates.';
+  $('labOut').textContent='Waveform classification · '+result.trainCount+' train / '+result.validationCount+' validation samples\nValidation accuracy: '+(result.accuracy*100).toFixed(1)+'% · majority-class baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nFinal cross-entropy: train '+trainLoss[trainLoss.length-1].toFixed(4)+' · validation '+valLoss[valLoss.length-1].toFixed(4)+'\nModel: '+result.inputCount+' features → '+result.hiddenUnits+' tanh units → 3-way softmax\nData source: '+result.dataSource+'; validation samples were never used for weight updates.';
   }else{
-   $('labOut').textContent='Signal anomaly detection · '+result.trainCount+' train / '+result.validationCount+' validation samples\nAccuracy: '+(result.accuracy*100).toFixed(1)+'% · majority baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nPrecision: '+(result.precision*100).toFixed(1)+'% · recall: '+(result.recall*100).toFixed(1)+'% · F1: '+result.f1.toFixed(3)+'\nThreshold: '+result.threshold+' squared z-score · per-feature Gaussian profile fit only on normal training examples\nSynthetic spike anomalies; metrics describe this generated set only.';
+   $('labOut').textContent='Signal anomaly detection · '+result.trainCount+' train / '+result.validationCount+' validation samples\nAccuracy: '+(result.accuracy*100).toFixed(1)+'% · majority baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nPrecision: '+(result.precision*100).toFixed(1)+'% · recall: '+(result.recall*100).toFixed(1)+'% · F1: '+result.f1.toFixed(3)+'\nThreshold: '+result.threshold+' squared z-score · per-feature Gaussian profile fit only on normal training examples\nData source: '+result.dataSource+'; metrics apply only to this dataset.';
   }
  }else{
-  const px=left+48,py=top+550,pw=lab.W-120,ph=135,xMin=-1,xMax=1,yMin=Math.min(-2,...result.observations,...result.predictions),yMax=Math.max(2,...result.observations,...result.predictions);
-  g.fillStyle='#e6edf3';g.fillText('Held-out regression: generated target (green) vs prediction (blue)',left,py-12);g.strokeStyle='#52606d';g.strokeRect(px,py,pw,ph);
+  const px=left+48,py=top+550,pw=lab.W-120,ph=135;
+  let xMin=Math.min(...result.inputs),xMax=Math.max(...result.inputs),yMin=Math.min(...result.observations,...result.predictions),yMax=Math.max(...result.observations,...result.predictions);
+  if(xMin===xMax){const pad=Math.max(Math.abs(xMin)*.1,1);xMin-=pad;xMax+=pad}
+  if(yMin===yMax){const pad=Math.max(Math.abs(yMin)*.1,1);yMin-=pad;yMax+=pad}
+  g.fillStyle='#e6edf3';g.fillText('Held-out regression: observed target (green) vs prediction (blue)',left,py-12);g.strokeStyle='#52606d';g.strokeRect(px,py,pw,ph);
   result.inputs.forEach((x,i)=>{const sx=px+(x-xMin)/(xMax-xMin)*pw,actualY=py+ph-(result.observations[i]-yMin)/(yMax-yMin)*ph,predY=py+ph-(result.predictions[i]-yMin)/(yMax-yMin)*ph;
    g.fillStyle='#39ff85';g.beginPath();g.arc(sx,actualY,2.4,0,Math.PI*2);g.fill();g.fillStyle='#39c5ff';g.beginPath();g.arc(sx,predY,2.4,0,Math.PI*2);g.fill()});
-  $('labOut').textContent='Engineering regression · '+result.trainCount+' train / '+result.validationCount+' validation samples\nHeld-out MSE: '+result.mse.toFixed(5)+' · mean-baseline MSE: '+result.baselineMse.toFixed(5)+'\nHeld-out MAE: '+result.mae.toFixed(5)+' · R²: '+result.r2.toFixed(4)+'\nModel: 1 input → '+result.hiddenUnits+' tanh units → linear output\nSynthetic target: y = 1.8x + 0.35 + Gaussian noise; seed 42.';
+  $('labOut').textContent='Engineering regression · '+result.trainCount+' train / '+result.validationCount+' validation samples\nHeld-out MSE: '+result.mse.toFixed(5)+' · mean-baseline MSE: '+result.baselineMse.toFixed(5)+'\nHeld-out MAE: '+result.mae.toFixed(5)+' · R²: '+result.r2.toFixed(4)+'\nModel: 1 input → '+result.hiddenUnits+' tanh units → linear output\nData source: '+result.dataSource+'; validation samples were never used for weight updates.';
  }
 }
 const digitalCpuProgram=CalcScopeCPU8.assemble([
@@ -1845,7 +1869,7 @@ function projectSnapshot(){
 }
 function labProjectsDraw(){const g=labPrepare(300);g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Project & Experiment Center',44,55);g.fillStyle='#e6edf3';g.font='12px ui-monospace,monospace';g.fillText('Save validated parameters locally, export real traces, or create a share URL.',44,85);g.fillText('API keys and credentials are never serialized.',44,110)}
 function projectConfig(){
- const config={version:1,name:$('projectName').value.trim().slice(0,80)||'Untitled',mode:lab.mode,preset:$('projectPreset').value,RLC:{...RLC},design:{stage:design.stage,stages:design.stages},analog:{mode:$('analogMode').value,r1:$('analogR1').value,r2:$('analogR2').value,c:$('analogC').value,vin:$('analogVin').value,freq:$('analogFreq').value,tolerance:$('analogTolerance').value},dsp:{signal:$('dspSignal').value,frequency:$('dspFreq').value,rate:$('dspRate').value,filter:$('dspFilter').value,window:$('dspWindow').value,alpha:$('dspAlpha').value,coeffs:$('dspCoeffs').value},comm:{mod:$('commMod').value,snr:$('commSnr').value,symbols:$('commSymbols').value,distort:$('commDistort').value,view:$('commView').value},digital:{mode:$('digitalMode').value,A:$('digitalA').checked,B:$('digitalB').checked,gate:$('digitalGate').value,clock:$('digitalClock').value,skew:$('digitalSkew').value},ml:{task:$('mlTask').value,samples:$('mlSamples').value,epochs:$('mlEpochs').value,learningRate:$('mlRate').value,hiddenUnits:$('mlHidden').value,threshold:$('mlThreshold').value,seed:42,trained:!!mlResult}};
+ const config={version:1,name:$('projectName').value.trim().slice(0,80)||'Untitled',mode:lab.mode,preset:$('projectPreset').value,RLC:{...RLC},design:{stage:design.stage,stages:design.stages},analog:{mode:$('analogMode').value,r1:$('analogR1').value,r2:$('analogR2').value,c:$('analogC').value,vin:$('analogVin').value,freq:$('analogFreq').value,tolerance:$('analogTolerance').value},dsp:{signal:$('dspSignal').value,frequency:$('dspFreq').value,rate:$('dspRate').value,filter:$('dspFilter').value,window:$('dspWindow').value,alpha:$('dspAlpha').value,coeffs:$('dspCoeffs').value},comm:{mod:$('commMod').value,snr:$('commSnr').value,symbols:$('commSymbols').value,distort:$('commDistort').value,view:$('commView').value},digital:{mode:$('digitalMode').value,A:$('digitalA').checked,B:$('digitalB').checked,gate:$('digitalGate').value,clock:$('digitalClock').value,skew:$('digitalSkew').value}, ml:{task:$('mlTask').value,samples:$('mlSamples').value,epochs:$('mlEpochs').value,learningRate:$('mlRate').value,hiddenUnits:$('mlHidden').value,threshold:$('mlThreshold').value,seed:42,trained:!!mlResult&&mlResult.dataSource==='Synthetic'}};
  return config
 }
 function applyProjectConfig(c){

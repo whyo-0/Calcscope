@@ -208,3 +208,30 @@ test('ML workbench trains and reports held-out waveform classification and regre
   await expect(page.locator('#labOut')).toContainText('recall:');
   expect(pageErrors).toEqual([]);
 });
+
+test('ML workbench imports a local CSV and trains without a network service', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'ML LAB' }).click();
+  await page.locator('#mlTask').selectOption('regression');
+
+  const rows = ['x,y'];
+  for (let i = 0; i < 60; i++) {
+    const x = -1 + 2 * i / 59;
+    rows.push(`${x},${1.8 * x + 0.35}`);
+  }
+  await page.locator('#mlCsv').setInputFiles({
+    name: 'local-linear.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(rows.join('\n'))
+  });
+  await expect(page.locator('#labOut')).toContainText('Loaded 60 CSV samples');
+  await page.locator('#mlTrain').click();
+
+  await expect(page.locator('#labOut')).toContainText('Data source: Imported CSV');
+  await expect(page.locator('#labOut')).toContainText('48 train / 12 validation samples');
+  expect(pageErrors).toEqual([]);
+});

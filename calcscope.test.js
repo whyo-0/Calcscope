@@ -60,6 +60,30 @@ await T('ML workload and hyperparameter bounds reject unsafe or invalid training
  rejected=false;try{CalcScopeML.train({task:'classification',samples:20,epochs:10,learningRate:.03,hiddenUnits:8})}catch{rejected=true}ok(rejected,'undersized dataset accepted');
  rejected=false;try{CalcScopeML.train({task:'anomaly',samples:100,threshold:2})}catch{rejected=true}ok(rejected,'invalid detector threshold accepted');
 });
+await T('ML CSV import validates task schemas and trains on held-out engineering data',()=>{
+ const lines=['x,y'];for(let i=0;i<30;i++){const x=-1+2*i/29;lines.push((i===0?'"'+x+'"':x)+','+(500000+100000*x))}
+ const dataset=CalcScopeML.parseCsvDataset(lines.join('\n'),'regression');
+ ok(dataset.length===30&&dataset[0].x.length===1,'regression CSV parse');
+ const result=CalcScopeML.train({task:'regression',dataset,epochs:30,learningRate:.03,hiddenUnits:8,seed:42});
+ ok(result.dataSource==='Imported CSV'&&result.trainCount===24&&result.validationCount===6,'imported dataset split/source');
+ ok(result.observations.every(value=>value>=400000&&value<=600000)&&result.predictions.every(Number.isFinite),'regression targets were not restored to input units');
+ const header=['label',...Array.from({length:24},(_,i)=>'f'+i)].join(',');
+ const waveformRows=Array.from({length:30},(_,i)=>[(i%3===0?'Sine':i%3===1?'Square':'Triangle'),...Array(24).fill(String(i%3))].join(','));
+ const waveform=CalcScopeML.parseCsvDataset([header,...waveformRows].join('\n'),'classification');
+ ok(waveform[0].y===0&&waveform[1].y===1&&waveform[2].y===2&&waveform[0].x.length===24,'classification labels/features');
+ const anomalyRows=Array.from({length:30},(_,i)=>[(i%2?'Anomaly':'Normal'),...Array(24).fill(String(i%2))].join(','));
+ const anomaly=CalcScopeML.parseCsvDataset([header,...anomalyRows].join('\n'),'anomaly');
+ ok(anomaly[0].y===0&&anomaly[1].y===1,'anomaly label map');
+});
+await T('ML CSV import rejects malformed headers, rows, numeric values and oversized text',()=>{
+ const header=['label',...Array.from({length:24},(_,i)=>'f'+i)].join(',');
+ const row=['Sine',...Array(24).fill('0.5')].join(',');
+ const emptyLabel=['',...Array(24).fill('0.5')].join(',');
+ for(const [csv,task] of [['x,z\n'+Array.from({length:30},()=> '1,2').join('\n'),'regression'],[header+'\n'+Array.from({length:29},()=>row).join('\n'),'classification'],[header+'\n'+Array.from({length:29},()=>row).join('\n')+'\n'+row.replace(',0.5',',NaN'),'classification'],[header+'\n'+Array.from({length:29},()=>row).join('\n')+'\n'+emptyLabel,'classification']]){
+  let rejected=false;try{CalcScopeML.parseCsvDataset(csv,task)}catch{rejected=true}ok(rejected,'invalid CSV accepted');
+ }
+ let rejected=false;try{CalcScopeML.parseCsvDataset('x'.repeat(1000001),'regression')}catch{rejected=true}ok(rejected,'oversized CSV accepted');
+});
 await T('all 7 signals compute finite data',()=>{for(const k of Object.keys(SIG)){pick(k);for(const v of s.f)ok(isFinite(v),k+' NaN');ok(s.tdiv>0,k)}});
 await T('sine: 10 critical points, first max at 5 ms, inflection at 10 ms',()=>{pick('SINE');ok(s.crit.length===10,'crit '+s.crit.length);near(s.crit[0][0],.005,1e-5,'max');ok(s.crit[0][1]>0,'is max');near(s.infl[0][0],.01,1e-4,'infl')});
 await T('derivative of sin has 2nd-order error',()=>{const n=1000,dt=2*Math.PI/(n-1),y=Float64Array.from({length:n},(_,i)=>Math.sin(i*dt)),d=E.deriv(y,dt);let w=0;for(let i=1;i<n-1;i++)w=Math.max(w,Math.abs(d[i]-Math.cos(i*dt)));ok(w<1e-5,'err '+w)});

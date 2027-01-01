@@ -22,6 +22,7 @@
 - Added a shared signal-processing module with inverse FFT, bounded linear convolution, full cross-correlation, and a generated-signal autocorrelation view.
 - Added a deterministic 8-bit educational CPU with single-step/run/reset controls, arithmetic and logic instructions, byte memory, conditional jumps, flags and output.
 - Added a bounded browser ML workbench with seeded waveform classification and engineering-regression neural-network training plus a one-class Gaussian anomaly detector; it reports held-out metrics and visualizes loss, topology, scores and confusion matrices.
+- Added local CSV import for ML classification, regression and anomaly tasks, with explicit schemas, row/value limits, training-only supervised normalization and no dataset upload or persistence.
 - Added backward-Euler transient analysis and selectable voltage/current traces to the analog schematic editor, with RC/RL/RLC reference cases and local workload bounds.
 - Added a bounded logarithmic AC sweep to the schematic editor with selectable node-voltage Bode magnitude/phase plots and an analytical RC cutoff regression.
 
@@ -31,7 +32,7 @@
 - Added browser build scripts and Electron wrapper configuration.
 - Added RC/RL closed-form first-order response support.
 - Added engineering validation and architecture documentation.
-- Current local regression evidence: 67 browser/core, 17 ECE, 44 Java, 7 mocked Gemini API and 9 Playwright E2E checks pass.
+- Current local regression evidence: 69 browser/core, 17 ECE, 44 Java, 7 mocked Gemini API and 10 Playwright E2E checks pass.
 
 ## 1.0.0
 

@@ -36,6 +36,10 @@ All major parameter fields use finite-number checks and laboratory-specific rang
 
 Canvas rendering is separated from numerical calculation. Graph functions support time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Canvas pixels are not used as source data.
 
+## Machine-learning workbench
+
+The browser ML module uses a seeded synthetic generator or a local CSV import capped at 1 MB and 600 data rows. Classification/anomaly files use a `label` column followed by 24 numeric features; regression files use numeric `x,y` columns. Labels are fixed to Sine/Square/Triangle or Normal/Anomaly (or their documented numeric encodings). An 80/20 seeded split is held out from training. Imported supervised features are standardized using training rows only; imported regression targets are also standardized for fitting and converted back to original target units for reported metrics. Anomaly detection fits per-feature Gaussian means and deviations only on normal training rows. The app does not upload or persist the raw CSV, and CSV import does not make the small educational models evidence of real-world generalization.
+
 ## Analog schematic editor
 
 The **DESIGN → ANALOG SCHEMATIC** workspace stores components and terminal-to-terminal wires separately from the product-architecture diagram. `circuit.js` is the pure calculation module; the page owns canvas rendering, part editing, local save/load and export.
