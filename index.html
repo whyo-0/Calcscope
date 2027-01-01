@@ -1345,6 +1345,8 @@ function circuitRun(){
   for(const[name,value]of Object.entries(results.nodeVoltages))lines.push('  '+name+' = '+value.toPrecision(6)+' V');
   lines.push('','Component results:');
   for(const part of circuit.components){if(part.type==='ground')continue;const r=results.components[part.id];lines.push('  '+part.label+' ('+circuitTypes[part.type].name+'): V = '+r.voltage.toPrecision(6)+' V, I = '+r.current.toPrecision(6)+' A, P = '+r.power.toPrecision(6)+' W')}
+  lines.push('','Internal KCL residuals (sum of currents leaving each node; solver consistency check only):','  Maximum |sum I| = '+results.maxKclResidualA.toExponential(3)+' A');
+  for(const[node,residual]of Object.entries(results.nodeKclResiduals))lines.push('  '+node+' = '+residual.toExponential(3)+' A');
   lines.push('','Model: capacitors are open circuits and inductors are ideal shorts at DC steady state. No transient or AC solution is calculated.');
   $('circuitResults').textContent=lines.join('\n');circuitStatus('DC operating point solved for '+circuit.components.length+' placed parts.');circuitFlowSync();
  }catch(error){circuitInvalidateResults();$('circuitResults').textContent='DC analysis failed: '+error.message;circuitStatus(error.message);circuitDraw()}

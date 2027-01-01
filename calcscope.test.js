@@ -80,6 +80,8 @@ await T('analog DC solver: resistor-divider node voltage and branch current matc
  const result=CalcScopeCircuit.solveDc({components:parts,wires});
  near(result.components.r1.voltage,2.5,1e-10,'R1 voltage');near(result.components.r1.current,.0025,1e-10,'R1 current');
  near(result.components.r2.voltage,2.5,1e-10,'R2 voltage');near(result.components.v.current,-.0025,1e-10,'source current sign');
+ ok(result.maxKclResidualA<1e-12,'divider KCL residual '+result.maxKclResidualA);
+ for(const[node,residual]of Object.entries(result.nodeKclResiduals))near(residual,0,1e-12,node+' KCL residual');
 });
 await T('analog DC solver models an un-loaded RC node as zero current and a charged capacitor',()=>{
  const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];

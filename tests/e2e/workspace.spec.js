@@ -64,6 +64,7 @@ test('DC schematic current-flow indicators honor reduced motion', async ({ page 
   await page.getByRole('button', { name: 'SIMULATE DC' }).click();
 
   await expect(page.locator('#circuitResults')).toContainText('Component results:');
+  await expect(page.locator('#circuitResults')).toContainText('Internal KCL residuals');
   await expect(page.locator('#circuitFlowStatus')).toContainText('Moving particles show conventional current');
   expect(await page.evaluate(() => circuitFlowRaf !== null)).toBe(true);
 

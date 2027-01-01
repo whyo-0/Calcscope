@@ -152,7 +152,24 @@
       } else if (component.type === 'isource') current = Number(component.value);
       results[component.id] = { voltage, current, power: voltage * current, nodePlus: va, nodeMinus: vb };
     }
-    return { nodeVoltages, components: results };
+    const kclSums = new Float64Array(rootToNode.size);
+    let groundKclSum = 0;
+    for (const component of components) {
+      if (component.type === 'ground') continue;
+      const a = nodeOf(component, 0), b = nodeOf(component, 1), current = results[component.id].current;
+      if (a < 0) groundKclSum += current;
+      else kclSums[a] += current;
+      if (b < 0) groundKclSum -= current;
+      else kclSums[b] -= current;
+    }
+    const nodeKclResiduals = { GND: groundKclSum };
+    let maxKclResidualA = Math.abs(groundKclSum);
+    for (let index = 0; index < kclSums.length; index++) {
+      const residual = kclSums[index];
+      nodeKclResiduals['N' + (index + 1)] = residual;
+      maxKclResidualA = Math.max(maxKclResidualA, Math.abs(residual));
+    }
+    return { nodeVoltages, components: results, nodeKclResiduals, maxKclResidualA };
   }
 
   function solveLinear(matrix, rhs) {

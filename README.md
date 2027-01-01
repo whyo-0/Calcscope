@@ -45,7 +45,7 @@ The interface is reduced-motion aware and includes keyboard focus indicators, la
 Open **DESIGN**. It opens the **ANALOG SCHEMATIC** workspace, which is the component-level circuit editor. Choose **COMPONENT CATALOG** to search the listed ECE component families, or **PRODUCT ARCHITECTURE** for the separate machinery and product block-diagram editor.
 
 - Place and move resistors, capacitors, inductors, DC voltage/current sources and ground symbols; edit component values, rotate parts, and wire individual terminals.
-- Load resistor-divider, RC low-pass or RL steady-state starter circuits. Run **SIMULATE DC** for node voltages, branch currents and power.
+- Load resistor-divider, RC low-pass or RL steady-state starter circuits. Run **SIMULATE DC** for node voltages, branch currents, power, and per-node KCL residuals (an internal solver consistency check only). Solved branch currents drive directional canvas particles; reduced-motion preference switches them to static arrows.
 - DC analysis uses ideal lumped components: capacitors are open circuits and inductors are shorts at steady state. It is not a transient solver, AC/Bode solver, SPICE engine, PCB editor or manufacturable design tool.
 - Save schematics locally; export editable JSON and a PNG canvas image.
 - The searchable catalog includes the supplied resistor, capacitor, inductor, transformer, semiconductor, IC, power, sensor, electromechanical, protection, RF, timing, display, interconnect and device-structure families. Family entries include general principles, equations, equivalent-model notes, applications and limitations. Exact pinouts, ratings, failure data, datasheets and SPICE models require a manufacturer part number and are not fabricated.

@@ -17,6 +17,7 @@
 - Added a permanent checklist for all 48 requested UI motion effects and their implementation, data, testing, performance and accessibility requirements.
 - Suspended the landing animation when the engineering workspace or browser tab is hidden, and added a reduced-motion scheduler regression test.
 - Added a dependency-free Node static server and Playwright Chromium smoke tests for navigation, solver-backed current-flow motion, reduced-motion settings, page errors and responsive overflow.
+- Added per-node KCL residuals to ideal DC results, explicitly labeled as an internal solver consistency check.
 
 - Added unified browser design system, command palette and shared laboratory AI controls.
 - Added DSP, communication, analog, digital, project, export and share workspaces.
