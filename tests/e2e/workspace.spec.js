@@ -152,6 +152,23 @@ test('DSP workbench plots autocorrelation from its generated input samples', asy
   expect(pageErrors).toEqual([]);
 });
 
+test('DSP workbench plots FIR and EMA magnitude and phase frequency responses', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DSP', exact: true }).click();
+  await page.locator('#dspFilter').selectOption('custom');
+  await page.locator('#dspCoeffs').fill('0.5,0.5');
+  await page.locator('#dspView').selectOption('response');
+  await expect(page.locator('#labOut')).toContainText('Filter response at DC / Nyquist: 1.0000 / 0.0000');
+  await page.locator('#dspFilter').selectOption('ema');
+  await page.locator('#dspAlpha').fill('0.2');
+  await expect(page.locator('#labOut')).toContainText('Filter response at DC / Nyquist: 1.0000 / 0.1111');
+  expect(pageErrors).toEqual([]);
+});
+
 test('educational CPU steps and runs its program through memory and output', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

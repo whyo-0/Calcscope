@@ -127,6 +127,40 @@
     return { values, lags };
   }
 
+  function frequencyResponse(coefficients, mode = 'fir', points = 256) {
+    const values = Array.from(coefficients || []);
+    if (!values.length || values.length > 32 || values.some(value => !Number.isFinite(value) || Math.abs(value) > 10)) {
+      throw new Error('Frequency-response coefficients must contain 1 to 32 finite values with magnitude at most 10.');
+    }
+    if (mode !== 'fir' && mode !== 'ema') throw new Error('Frequency response supports FIR or EMA filters.');
+    if (mode === 'ema' && (values.length !== 1 || values[0] <= 0 || values[0] > 1)) {
+      throw new Error('EMA frequency response requires one alpha coefficient from 0 to 1.');
+    }
+    if (!Number.isInteger(points) || points < 16 || points > 2048) {
+      throw new Error('Frequency-response points must be an integer from 16 to 2048.');
+    }
+    const frequency = new Float64Array(points), magnitude = new Float64Array(points), phaseDegrees = new Float64Array(points);
+    for (let i = 0; i < points; i++) {
+      const normalized = i / (points - 1), omega = Math.PI * normalized;
+      let real = 0, imaginary = 0;
+      if (mode === 'ema') {
+        const alpha = values[0], pole = 1 - alpha;
+        real = alpha / Math.hypot(1 - pole * Math.cos(omega), pole * Math.sin(omega));
+        imaginary = 0;
+        phaseDegrees[i] = -Math.atan2(pole * Math.sin(omega), 1 - pole * Math.cos(omega)) * 180 / Math.PI;
+      } else {
+        for (let tap = 0; tap < values.length; tap++) {
+          real += values[tap] * Math.cos(omega * tap);
+          imaginary -= values[tap] * Math.sin(omega * tap);
+        }
+        phaseDegrees[i] = Math.atan2(imaginary, real) * 180 / Math.PI;
+      }
+      frequency[i] = normalized;
+      magnitude[i] = Math.hypot(real, imaginary);
+    }
+    return { frequency, magnitude, phaseDegrees };
+  }
+
   function modulateTone(options) {
     const { mode, carrierFrequency, messageFrequency, sampleRate, modulationIndex, samples = 512, amplitude = 1 } = options || {};
     if (mode !== 'am' && mode !== 'fm') throw new Error('Choose amplitude or frequency modulation.');
@@ -166,5 +200,5 @@
     return { mode, time, message, carrier, modulated, carrierFrequency, messageFrequency, sampleRate, modulationIndex, peakDeviation, occupiedBandwidth, highestFrequency };
   }
 
-  return { fft, ifft, fftSpectrum, convolve, correlate, modulateTone };
+  return { fft, ifft, fftSpectrum, convolve, correlate, frequencyResponse, modulateTone };
 });

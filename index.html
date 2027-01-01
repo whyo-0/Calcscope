@@ -467,7 +467,7 @@ label{letter-spacing:.02em}
    <label for="dspFilter">Filter</label><select id="dspFilter"><option value="moving">FIR moving average</option><option value="ema">IIR low-pass</option><option value="custom">Custom coefficients</option></select>
    <div class="row"><div><label for="dspWindow">FIR taps</label><input id="dspWindow" type="number" min="2" max="32" value="8"></div><div><label for="dspAlpha">IIR alpha</label><input id="dspAlpha" type="number" min="0.01" max="0.99" step="0.01" value="0.2"></div></div>
    <label for="dspCoeffs">Custom FIR coefficients (comma separated)</label><input id="dspCoeffs" type="text" value="0.2,0.2,0.2,0.2,0.2">
-   <label for="dspView">View</label><select id="dspView"><option value="time">Time domain + convolution</option><option value="spectrum">Magnitude spectrum</option><option value="correlation">Input autocorrelation</option><option value="poles">Pole-zero concept</option></select>
+   <label for="dspView">View</label><select id="dspView"><option value="time">Time domain + convolution</option><option value="spectrum">Magnitude spectrum</option><option value="correlation">Input autocorrelation</option><option value="response">Digital filter frequency response</option><option value="poles">Pole-zero concept</option></select>
    <div class="labHint">FIR coefficients are normalized to unit DC gain. IIR alpha is the EMA coefficient; higher values retain more low-frequency energy. AM/FM examples show the baseband message, carrier, and resulting sampled waveform when the selected rate satisfies Nyquist.</div>
   </div>
   <div id="labCommControls" class="labHidden">
@@ -1960,7 +1960,8 @@ function dspResult(){
  if(filter==='ema'){const alpha=coefficients[0];y[0]=alpha*x[0];for(let i=1;i<n;i++)y[i]=alpha*x[i]+(1-alpha)*y[i-1]}
  else{const full=globalThis.CalcScopeSignal.convolve(x,coefficients);for(let i=0;i<n;i++)y[i]=full[i]}
  const spectrum=fftSpectrum(Array.from(y).slice(0,256),'hann');
- return{x,y,message,spectrum,dt,coefficients,frequency,rate,type,filter,modulation}
+ const response=globalThis.CalcScopeSignal.frequencyResponse(coefficients,filter==='ema'?'ema':'fir');
+ return{x,y,message,spectrum,dt,coefficients,frequency,rate,type,filter,modulation,response}
 }
 function dspSignalModeChanged(){const modulation=$('dspSignal').value==='am'||$('dspSignal').value==='fm';$('dspModulationControls').classList.toggle('labHidden',!modulation);$('dspFreqLabel').textContent=modulation?'Carrier frequency (Hz)':'Frequency (Hz)'}
 function labDspDraw(){
@@ -1982,6 +1983,12 @@ function labDspDraw(){
   labAxes(g,{x:left,y:top,w,h},'Input autocorrelation (full, unnormalized)',firstLag,lastLag,-bound,bound,5,4,v=>v.toFixed(3)+' s',v=>v.toPrecision(2)+' V^2');
   labPath(g,Array.from(corr.values,(v,i)=>[corr.lags[i]*d.dt,v]),{x:pxLag,y:pyLag},'#f0abfc',1.5);
   correlationInfo='Unnormalized autocorrelation at zero lag: '+corr.values[corr.lags.length-1].toPrecision(5)+' V^2';
+ }else if(view==='response'){
+  const left=44,top=330,w=lab.W-56,h=112,maxMagnitude=Math.max(1,...d.response.magnitude)*1.05;
+  const magAxes=labAxes(g,{x:left,y:top,w,h},'Digital filter magnitude response · normalized frequency / Nyquist',0,1,0,maxMagnitude,4,3,v=>v.toFixed(2),v=>v.toFixed(2));
+  labPath(g,Array.from(d.response.magnitude,(v,i)=>[d.response.frequency[i],v]),magAxes,'#39ff85');
+  const phaseAxes=labAxes(g,{x:left,y:top+122,w,h},'Digital filter phase response (degrees)',0,1,-180,180,4,3,v=>v.toFixed(2),v=>v.toFixed(0));
+  labPath(g,Array.from(d.response.phaseDegrees,(v,i)=>[d.response.frequency[i],v]),phaseAxes,'#39c5ff');
  }else if(view==='poles'){
   const cx=lab.W*.5,cy=470,r=175;g.strokeStyle='#30363d';g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();g.beginPath();g.moveTo(cx-r-20,cy);g.lineTo(cx+r+20,cy);g.moveTo(cx,cy-r-20);g.lineTo(cx,cy+r+20);g.stroke();
   g.fillStyle='#39c5ff';g.beginText=undefined;g.font='12px ui-monospace,monospace';g.fillText('Conceptual pole-zero plane',cx-r,330);g.fillStyle='#39ff85';
@@ -1993,7 +2000,7 @@ function labDspDraw(){
   d.coefficients.forEach((c,i)=>{const x=left+(i+.5)*w/d.coefficients.length,b=py3(c);g.fillStyle=c>=0?'#39ff85':'#ff8a70';g.fillRect(x-7,Math.min(py3(0),b),14,Math.abs(py3(0)-b))});
  }
  labCrosshairs(g,[{x:44,y:30,w:lab.W-56,h:260},{x:44,y:330,w:lab.W-56,h:240}]);
- $('labOut').textContent=(correlationInfo?correlationInfo+'\n':'')+(d.modulation?(d.type.toUpperCase()+' modulation · carrier: '+d.frequency+' Hz · message: '+d.modulation.messageFrequency+' Hz · index: '+d.modulation.modulationIndex+(d.type==='fm'?' · peak deviation: '+d.modulation.peakDeviation.toPrecision(5)+' Hz · Carson bandwidth: '+d.modulation.occupiedBandwidth.toPrecision(5)+' Hz':' · AM bandwidth: '+d.modulation.occupiedBandwidth.toPrecision(5)+' Hz')+'\nMagenta is the baseband message; cyan is the modulated carrier and green is the filtered output.\n'):'')+'Filter: '+d.filter+(d.filter==='moving'?' ('+d.coefficients.length+' taps)':'')+'\nCoefficients: ['+d.coefficients.map(v=>v.toFixed(4)).join(', ')+']\nDC gain approximation: '+d.coefficients.reduce((a,b)=>a+b,0).toFixed(4)+'\nPeak input/output: '+Math.max(...Array.from(d.x,Math.abs)).toFixed(3)+' / '+Math.max(...Array.from(d.y,Math.abs)).toFixed(3)+' V\nSample rate: '+d.rate+' Hz · frame: '+n+' samples';
+ $('labOut').textContent=(correlationInfo?correlationInfo+'\n':'')+(d.modulation?(d.type.toUpperCase()+' modulation · carrier: '+d.frequency+' Hz · message: '+d.modulation.messageFrequency+' Hz · index: '+d.modulation.modulationIndex+(d.type==='fm'?' · peak deviation: '+d.modulation.peakDeviation.toPrecision(5)+' Hz · Carson bandwidth: '+d.modulation.occupiedBandwidth.toPrecision(5)+' Hz':' · AM bandwidth: '+d.modulation.occupiedBandwidth.toPrecision(5)+' Hz')+'\nMagenta is the baseband message; cyan is the modulated carrier and green is the filtered output.\n'):'')+'Filter: '+d.filter+(d.filter==='moving'?' ('+d.coefficients.length+' taps)':'')+'\nCoefficients: ['+d.coefficients.map(v=>v.toFixed(4)).join(', ')+']\nDC gain approximation: '+d.coefficients.reduce((a,b)=>a+b,0).toFixed(4)+'\nFilter response at DC / Nyquist: '+d.response.magnitude[0].toFixed(4)+' / '+d.response.magnitude[d.response.magnitude.length-1].toFixed(4)+'\nPeak input/output: '+Math.max(...Array.from(d.x,Math.abs)).toFixed(3)+' / '+Math.max(...Array.from(d.y,Math.abs)).toFixed(3)+' V\nSample rate: '+d.rate+' Hz · frame: '+n+' samples';
 }
 function commGaussian(seed){let u=1,v=1;for(;u===0;)u=seed();for(;v===0;)v=seed();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
 function commResult(){

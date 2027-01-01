@@ -146,6 +146,7 @@ test('DSP moving average coefficients normalize to unity DC gain', () => {
 test('DSP workbench uses the shared, tested signal-processing module', () => {
   ok(html.includes('signal-processing.js'), 'DSP module script is missing');
   ok(html.includes('CalcScopeSignal.convolve') && html.includes('CalcScopeSignal.correlate'), 'DSP convolution or correlation is not integrated');
+  ok(html.includes('CalcScopeSignal.frequencyResponse') && html.includes('value="response">Digital filter frequency response'), 'digital filter response analysis is not integrated');
   ok(fs.existsSync(__dirname + '/signal-processing.js'), 'signal-processing module');
   ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('signal-processing.js'), 'browser build must include signal-processing module');
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"signal-processing.js"'), 'desktop package must include signal-processing module');
