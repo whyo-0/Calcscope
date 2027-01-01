@@ -56,7 +56,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 
 ## P2 — user workflow
 
-- [ ] Add guided exercises with answers and hints.
+- [x] Add guided calculus exercises with answer checking, hints and worked solutions.
 - [ ] Add formal issue submission without telemetry.
 - [ ] Add local experiment history and revision comparison.
 - [ ] Add portable desktop packaging.

@@ -377,6 +377,26 @@ test('math workspace compares numerical ODE methods with analytical references',
   expect(pageErrors).toEqual([]);
 });
 
+test('math workspace provides guided exercises with checked answers, hints and solutions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'GRAPH' }).click();
+
+  await expect(page.locator('#mathExercisePrompt')).toContainText('find f′(0)');
+  await page.locator('#mathExerciseAnswer').fill('0');
+  await page.locator('#mathExerciseCheck').click();
+  await expect(page.locator('#mathExerciseFeedback')).toContainText('Not quite');
+  await page.locator('#mathExerciseHint').click();
+  await expect(page.locator('#mathExerciseFeedback')).toContainText('cos(x)');
+  await page.locator('#mathExerciseAnswer').fill('1');
+  await page.locator('#mathExerciseCheck').click();
+  await expect(page.locator('#mathExerciseFeedback')).toContainText('Correct');
+
+  await page.locator('#mathExercise').selectOption('cubic-integral');
+  await page.locator('#mathExerciseSolution').click();
+  await expect(page.locator('#mathExerciseFeedback')).toContainText('F(2) − F(0)');
+});
+
 test('math workspace plots sampled parametric and polar curves at equal scale', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
