@@ -388,6 +388,14 @@ test('project notebook saves, compares and restores local experiment revisions',
   await page.locator('#projectRevisionRestore').click();
   await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
   await expect(page.locator('#labOut')).toContainText('Count: 2 (0010)');
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.evaluate(() => {
+    for (let revision = 0; revision < 21; revision++) {
+      document.getElementById('projectNotes').value = 'revision ' + revision;
+      projectSave();
+    }
+  });
+  await expect(page.locator('#projectRevision option')).toHaveCount(20);
   expect(pageErrors).toEqual([]);
 });
 
