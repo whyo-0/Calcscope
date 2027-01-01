@@ -132,6 +132,11 @@ test('project controls support save, compare, export and sharing', () => {
   ok(html.includes('calcscope-engineering-notebook'), 'notebook export is not wired');
 });
 
+test('project notebook retains bounded local revisions with restore and A/B capture controls', () => {
+  for (const id of ['projectRevision', 'projectRevisionRefresh', 'projectRevisionRestore', 'projectRevisionA', 'projectRevisionB']) ok(html.includes('id="' + id + '"'), 'missing experiment revision control ' + id);
+  ok(html.includes('rows.slice(0,20)') && html.includes('projectCaptureRevision'), 'revision retention or comparison capture is not wired');
+});
+
 test('DSP moving average coefficients normalize to unity DC gain', () => {
   const taps = 8;
   const coefficients = new Array(taps).fill(1 / taps);

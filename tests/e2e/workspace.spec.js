@@ -356,6 +356,41 @@ test('semiconductor lab plots device curves and reports CMOS delay and power est
   expect(pageErrors).toEqual([]);
 });
 
+test('project notebook saves, compares and restores local experiment revisions', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
+  await page.locator('#digitalMode').selectOption('counter');
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectName').fill('Revision history test');
+  await page.locator('#projectSave').click();
+
+  await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectSave').click();
+  await expect(page.locator('#projectRevision option')).toHaveCount(2);
+
+  await page.locator('#projectRevision').selectOption('1');
+  await page.locator('#projectRevisionA').click();
+  await page.locator('#projectRevision').selectOption('0');
+  await page.locator('#projectRevisionB').click();
+  await page.locator('#projectCompare').click();
+  await expect(page.locator('#projectCompareOut')).toContainText('"counter": 2');
+  await expect(page.locator('#projectCompareOut')).toContainText('"counter": 3');
+
+  await page.locator('#projectRevision').selectOption('1');
+  await page.locator('#projectRevisionRestore').click();
+  await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
+  await expect(page.locator('#labOut')).toContainText('Count: 2 (0010)');
+  expect(pageErrors).toEqual([]);
+});
+
 test('math workspace compares numerical ODE methods with analytical references', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

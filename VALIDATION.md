@@ -32,7 +32,7 @@
 | Digital timing | Sampled setup/hold margin calculation | Verified | Safe, setup-bad and hold-bad reference cases | Trace-level model, not HDL synthesis |
 | Browser control systems | First-/second-order continuous-time models, optional unity negative feedback, RK4 time response and sampled open-loop margin estimates | Verified for covered models | Analytical DC gains, poles and first-order Bode corner; bounded step/impulse traces and under-resolution rejection | Only stable first-/second-order low-pass forms; phase margin is interpolated from the sampled sweep, gain margin is infinite for these forms; no general PID or arbitrary transfer-function editor |
 | Semiconductor education models | Shockley PN diode, piecewise NPN BJT, long-channel square-law NMOS and a square-law CMOS inverter | Verified for covered equations and regions | Reverse diode saturation, BJT cutoff/active/saturation labels, NMOS cutoff/triode/saturation curves, symmetric inverter switching point and bounded delay/power calculations | No nonlinear SPICE, short-channel/body/subthreshold effects, process corners, temperature feedback or manufacturer-specific models; CMOS delay and power are first-order estimates |
-| Engineering notebook | Local experiment settings, selected lab mode, user notes, last result text and JSON report export | Verified for save/restore/export flow | Browser E2E checks notebook mode, notes and result snapshot alongside saved control-system settings | Stores text summaries, not full simulation arrays; no revision history or collaborative sync |
+| Engineering notebook | Local experiment settings, selected lab mode, user notes, last result text, JSON report export, and bounded per-experiment revision history with restore and A/B capture | Verified for save/restore/export flow | Playwright verifies notebook mode and control settings plus saving, comparing and restoring counter revisions | Stores text summaries, not full simulation arrays; no collaborative sync |
 | FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Reference convolution samples and unity DC-gain checks | No spectral window-design workflow |
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views; UI labels the lab experimental | Experimental | Sinusoidal/noise model checks; ECE workspace exposes the approximation and model boundaries | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
@@ -62,10 +62,10 @@
 Current automated evidence:
 
 - Browser/core suite: 85 passed, 0 failed.
-- ECE feature checks: 25 passed, 0 failed.
+- ECE feature checks: 26 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 18 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 19 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 
