@@ -30,9 +30,10 @@ The browser app now includes dedicated analog, DSP, communications, digital desi
 - FIR/IIR filtering, linear convolution, input autocorrelation, magnitude spectra, and a conceptual coefficient/pole-zero view.
 - ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
 - Logic truth tables, counters, finite-state traces, setup/hold timing, and a step/run 8-bit CPU with registers, flags, memory, jumps, and an output port.
+- A browser-native ML workbench with seeded synthetic waveform classification, engineering regression, and a one-class waveform anomaly detector; it reports held-out metrics and visualizes loss, confusion, scores, and model topology.
 - Local saved experiments, preset scenarios, PNG/CSV exports, comparison snapshots, printable output, and validated share URLs.
 
-These are educational numerical models. The CPU is a fixed-instruction bytecode interpreter, not a Verilog/SystemVerilog compiler; HDL execution and Monte Carlo sampling are intentionally scoped demonstrations rather than general SPICE or HDL synthesis engines.
+These are educational numerical models. The ML workbench currently uses fixed synthetic datasets and one hidden layer for supervised learning; it does not import user datasets, search hyperparameters, or export models. The anomaly detector is a per-feature Gaussian baseline, not a general-purpose learned detector. The CPU is a fixed-instruction bytecode interpreter, not a Verilog/SystemVerilog compiler; HDL execution and Monte Carlo sampling are intentionally scoped demonstrations rather than general SPICE or HDL synthesis engines.
 
 ## Unified interface
 

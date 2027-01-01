@@ -33,6 +33,7 @@
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
 | Educational 8-bit CPU | Fixed-width bytecode interpreter with four registers, 256-byte memory, ALU, zero/carry flags, conditional jump and output | Verified for covered ISA cases | Automated arithmetic/memory/output, reset, 8-bit overflow, zero-branch and execution-bound tests | Fixed educational ISA only; not Verilog/SystemVerilog execution or HDL synthesis |
+| ML synthetic classification, regression and anomaly detection | Seeded 80/20 split; one-hidden-layer tanh MLP for classification/regression; per-feature Gaussian z-score detector fit only on normal training samples | Verified on generated reference datasets | Fixed-seed repeatability, held-out confusion-matrix accounting, classifier improvement over majority baseline, regression MSE/R² against known noisy linear relationship, anomaly precision/recall against generated spikes | Synthetic data only; no dataset import, hyperparameter search, model export or real-world generalization evidence |
 | Java Swing desktop | Standalone Java application with sampled scope, trigger, polynomial signals, PID and provider modules | Verified for covered cases | `npm test` compiles the Java sources and runs 44 `TestSuite.java` checks | Separate from the primary browser runtime; the browser and Java implementations are not yet consolidated |
 
 ## Numerical tolerances
@@ -51,11 +52,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 60 passed, 0 failed.
-- ECE feature checks: 16 passed, 0 failed.
+- Browser/core suite: 64 passed, 0 failed.
+- ECE feature checks: 17 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 6 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 7 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

@@ -64,12 +64,12 @@ Current status counts: **43 PLANNED, 3 IMPLEMENTED, 2 TESTED, 0 BLOCKED**.
 
 ## Audit notes
 
-- The current site is a GitHub Pages-oriented static app: one large `index.html` with inline browser logic, plus `circuit.js` and `component-catalog.js`. The browser build copies those assets. A Java Swing implementation and Electron wrapper exist separately.
+- The current site is a GitHub Pages-oriented static app: one large `index.html` with inline browser logic, plus `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, and `ml-workbench.js`. The browser build copies those assets. A Java Swing implementation and Electron wrapper exist separately.
 - Existing workspaces are scope, PID, RLC, 2D/3D graphing, system/machinery design, analog schematic/catalog, and eight ECE tabs: FFT/Bode, ADC, digital timing, analog, DSP, communications, digital design, and projects/export.
 - The schematic solver is ideal DC modified nodal analysis for supported R/C/L and independent sources. Unsupported catalog families are reference-only. It is not transient/AC/nonlinear SPICE, PCB, or semiconductor simulation.
 - Existing signal, op-amp, timing, and PID visualizations are educational models with documented limits. The browser and Java PID implementations are separate.
 - The Gemini Vercel endpoint is locally mocked-tested but has no verified live deployment. The browser also has local-provider and optional WebLLM paths. The assistant does not yet execute validated simulator tools or stream output.
-- There is no real ML training lab, semiconductor simulator, CPU/instruction-execution lab, or actual HDL compile/synthesis/physical-design workflow.
+- The 8-bit CPU now executes a fixed educational bytecode ISA with step/run/reset controls; it is not an HDL compiler. The ML lab now trains a bounded single-hidden-layer network on generated classification/regression data and includes a basic Gaussian z-score anomaly detector; user datasets and general-purpose anomaly models remain unimplemented. There is still no semiconductor simulator or actual HDL compile/synthesis/physical-design workflow.
 - Automated checks are Node-based browser/ECE/API tests, Java tests, and Playwright Chromium smoke tests. There is not yet a Playwright screenshot baseline, Pytest backend suite, HDL test flow, or measured animation-performance baseline.
 - A repository-wide source inspection found no React/Next/Tailwind, Python service, PostgreSQL schema, Three.js, GSAP, Plotly, or React Flow integration. These are proposed additions, not current dependencies.
 - The CSS includes focus-visible outlines and a global reduced-motion rule. The hero scheduler now cancels while the engineering workspace or browser tab is hidden, responds to live reduced-motion preference changes, and draws a static frame when motion is reduced. Its scheduler behavior has a Node regression test; browser frame-rate and battery measurements remain unverified.

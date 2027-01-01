@@ -30,6 +30,7 @@
       "component-catalog.js",
       "signal-processing.js",
       "cpu8.js",
+      "ml-workbench.js",
       "LICENSE"
     ],
     "win": {

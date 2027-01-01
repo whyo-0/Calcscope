@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js` and `component-catalog.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, and `ml-workbench.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 

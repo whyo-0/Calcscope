@@ -131,3 +131,41 @@ test('educational CPU steps and runs its program through memory and output', asy
   await expect(page.locator('#labOut')).toContainText('instructions executed: 0');
   expect(pageErrors).toEqual([]);
 });
+
+test('ML workbench trains and reports held-out waveform classification and regression', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'ML LAB' }).click();
+  await page.locator('#mlTrain').click();
+  await expect(page.locator('#labTitle')).toHaveText('MACHINE LEARNING LAB');
+  await expect(page.locator('#labOut')).toContainText('Validation accuracy:');
+  await expect(page.locator('#labOut')).toContainText('majority-class baseline:');
+
+  await page.locator('#mlTask').selectOption('regression');
+  await page.locator('#mlTrain').click();
+  await expect(page.locator('#labOut')).toContainText('Held-out MSE:');
+  await expect(page.locator('#labOut')).toContainText('mean-baseline MSE:');
+
+  await page.locator('#mlTask').selectOption('classification');
+  await page.locator('#mlTrain').click();
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectName').fill('ML reproducibility');
+  await page.locator('#projectSave').click();
+  await page.getByRole('tab', { name: 'ML LAB' }).click();
+  await page.locator('#mlTask').selectOption('regression');
+  await page.locator('#mlTrain').click();
+  page.once('dialog', dialog => dialog.accept('ML reproducibility'));
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectLoad').click();
+  await page.getByRole('tab', { name: 'ML LAB' }).click();
+  await expect(page.locator('#labOut')).toContainText('Waveform classification');
+  await page.locator('#mlTask').selectOption('anomaly');
+  await page.locator('#mlTrain').click();
+  await expect(page.locator('#mlAnomalyControls')).toBeVisible();
+  await expect(page.locator('#labOut')).toContainText('Precision:');
+  await expect(page.locator('#labOut')).toContainText('recall:');
+  expect(pageErrors).toEqual([]);
+});

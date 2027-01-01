@@ -26,7 +26,7 @@ function near(actual, expected, tolerance, message) {
 }
 
 test('ECE laboratory navigation is complete', () => {
-  for (const id of ['labAnalogTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labProjectTab']) {
+  for (const id of ['labAnalogTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labMlTab', 'labProjectTab']) {
     ok(html.includes('id="' + id + '"'), 'missing control ' + id);
   }
 });
@@ -40,6 +40,16 @@ test('digital design includes an interactive educational CPU in browser and desk
   ok(fs.existsSync(__dirname + '/cpu8.js'), 'CPU model module');
   ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('cpu8.js'), 'browser build must include CPU module');
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"cpu8.js"'), 'desktop package must include CPU module');
+});
+
+test('ML lab exposes bounded, local training controls and ships its module', () => {
+  for (const id of ['labMlControls', 'mlTask', 'mlSamples', 'mlEpochs', 'mlRate', 'mlHidden', 'mlThreshold', 'mlTrain', 'mlClear']) {
+    ok(html.includes('id="' + id + '"'), 'missing ML control ' + id);
+  }
+  ok(html.includes('CalcScopeML.train') && html.includes('80/20 train/validation split') && html.includes('Signal anomaly detection'), 'ML tasks are not connected or documented');
+  ok(fs.existsSync(__dirname + '/ml-workbench.js'), 'ML workbench module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('ml-workbench.js'), 'browser build must include ML module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"ml-workbench.js"'), 'desktop package must include ML module');
 });
 
 test('FFT analyzer supports phase-controlled, two-channel waveform comparison', () => {

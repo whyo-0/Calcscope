@@ -6,6 +6,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -34,6 +35,30 @@ await T('8-bit CPU wraps arithmetic and takes the zero-flag branch',()=>{
 await T('8-bit CPU validates instruction operands and bounds execution',()=>{
  let rejected=false;try{CalcScopeCPU8.assemble([{op:'LDI',register:4,value:0}])}catch{rejected=true}ok(rejected,'invalid register accepted');
  rejected=false;try{CalcScopeCPU8.createCpu(CalcScopeCPU8.assemble([{op:'JMP',address:0}])).run(3)}catch{rejected=true}ok(rejected,'runaway program was not bounded');
+});
+await T('ML waveform classifier trains, validates and reports a confusion matrix',()=>{
+ const options={task:'classification',samples:180,epochs:120,learningRate:.03,hiddenUnits:8,seed:42};
+ const result=CalcScopeML.train(options),repeat=CalcScopeML.train(options);
+ ok(result.accuracy>.8&&result.accuracy>result.baselineAccuracy+.4,'validation accuracy '+result.accuracy);
+ ok(result.confusion.flat().reduce((sum,value)=>sum+value,0)===result.validationCount,'confusion total');
+ ok(result.validationLoss[result.validationLoss.length-1]<result.validationLoss[0],'validation loss did not improve');
+ ok(JSON.stringify(result.validationLoss)===JSON.stringify(repeat.validationLoss),'seed is not reproducible');
+});
+await T('ML regression learns a known engineering relationship and compares to mean baseline',()=>{
+ const result=CalcScopeML.train({task:'regression',samples:180,epochs:120,learningRate:.03,hiddenUnits:8,seed:42});
+ ok(result.mse<result.baselineMse*.1,'regression MSE '+result.mse+' baseline '+result.baselineMse);
+ ok(result.r2>.9&&result.mae<.12,'R2/MAE '+result.r2+'/'+result.mae);
+});
+await T('ML anomaly detector fits normal examples and reports held-out precision and recall',()=>{
+ const options={task:'anomaly',samples:180,threshold:55,seed:42},result=CalcScopeML.train(options);
+ ok(result.accuracy>.9&&result.precision>.9&&result.recall>.9,'anomaly metrics '+result.accuracy+'/'+result.precision+'/'+result.recall);
+ ok(result.confusion.flat().reduce((sum,value)=>sum+value,0)===result.validationCount,'confusion total');
+ ok(JSON.stringify(result.scores)===JSON.stringify(CalcScopeML.train(options).scores),'detector seed is not reproducible');
+});
+await T('ML workload and hyperparameter bounds reject unsafe or invalid training requests',()=>{
+ let rejected=false;try{CalcScopeML.train({task:'classification',samples:600,epochs:200,learningRate:.03,hiddenUnits:16})}catch{rejected=true}ok(rejected,'excessive workload accepted');
+ rejected=false;try{CalcScopeML.train({task:'classification',samples:20,epochs:10,learningRate:.03,hiddenUnits:8})}catch{rejected=true}ok(rejected,'undersized dataset accepted');
+ rejected=false;try{CalcScopeML.train({task:'anomaly',samples:100,threshold:2})}catch{rejected=true}ok(rejected,'invalid detector threshold accepted');
 });
 await T('all 7 signals compute finite data',()=>{for(const k of Object.keys(SIG)){pick(k);for(const v of s.f)ok(isFinite(v),k+' NaN');ok(s.tdiv>0,k)}});
 await T('sine: 10 critical points, first max at 5 ms, inflection at 10 ms',()=>{pick('SINE');ok(s.crit.length===10,'crit '+s.crit.length);near(s.crit[0][0],.005,1e-5,'max');ok(s.crit[0][1]>0,'is max');near(s.infl[0][0],.01,1e-4,'infl')});

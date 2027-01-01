@@ -402,7 +402,7 @@ label{letter-spacing:.02em}
   </div>
   </div>
  </div>
-<div id="labTab" class="hide labTab"><div class="labModes" role="tablist" aria-label="ECE laboratory modes"><button id="labSpectrumTab" class="on" role="tab" aria-selected="true">FFT + BODE</button><button id="labAdcTab" role="tab">ADC SAMPLING</button><button id="labTimingTab" role="tab">DIGITAL TIMING</button><button id="labAnalogTab" role="tab">ANALOG</button><button id="labDspTab" role="tab">DSP</button><button id="labCommTab" role="tab">COMMUNICATIONS</button><button id="labDigitalTab" role="tab">DIGITAL DESIGN</button><button id="labProjectTab" role="tab">PROJECTS</button></div>
+<div id="labTab" class="hide labTab"><div class="labModes" role="tablist" aria-label="ECE laboratory modes"><button id="labSpectrumTab" class="on" role="tab" aria-selected="true">FFT + BODE</button><button id="labAdcTab" role="tab">ADC SAMPLING</button><button id="labTimingTab" role="tab">DIGITAL TIMING</button><button id="labAnalogTab" role="tab">ANALOG</button><button id="labDspTab" role="tab">DSP</button><button id="labCommTab" role="tab">COMMUNICATIONS</button><button id="labDigitalTab" role="tab">DIGITAL DESIGN</button><button id="labMlTab" role="tab">ML LAB</button><button id="labProjectTab" role="tab">PROJECTS</button></div>
  <div class="labGrid"><aside class="labSide"><h3 id="labTitle">SPECTRUM &amp; FILTERS</h3>
   <div id="labSpectrumControls">
    <label for="labWave">Input signal</label><select id="labWave"><option value="sine">Sine</option><option value="square">Square-wave harmonics</option><option value="triangle">Triangle-wave harmonics</option><option value="mixed">Two-tone signal</option></select>
@@ -456,6 +456,14 @@ label{letter-spacing:.02em}
    <div id="digitalCpuControls" class="labHidden"><div class="eceToolbar"><button id="digitalCpuReset">RESET CPU</button><button id="digitalCpuStep">STEP</button><button id="digitalCpuRun">RUN</button></div><div class="labHint">Step through a fixed 8-bit bytecode program. The CPU has four 8-bit registers, 256 bytes of memory, zero/carry flags, a program counter and an output port. Data is deterministic and executes locally.</div></div>
    <div class="labHint">The timing view checks setup and hold margins after clock-to-Q delay and clock skew are applied. HDL compilation is limited to editable examples documented in Projects.</div>
   </div>
+  <div id="labMlControls" class="labHidden">
+   <label for="mlTask">Learning task</label><select id="mlTask"><option value="classification">Waveform classification (sine / square / triangle)</option><option value="regression">Engineering regression (noisy gain relationship)</option><option value="anomaly">Signal anomaly detection</option></select>
+   <label for="mlSamples">Synthetic samples (30–600)</label><input id="mlSamples" type="number" min="30" max="600" value="180">
+   <div id="mlNetworkControls"><div class="row"><div><label for="mlEpochs">Training epochs (1–200)</label><input id="mlEpochs" type="number" min="1" max="200" value="120"></div><div><label for="mlRate">Learning rate (≤ 0.2)</label><input id="mlRate" type="number" min="0.001" max="0.2" step="0.001" value="0.03"></div></div><label for="mlHidden">Hidden units (2–16)</label><input id="mlHidden" type="number" min="2" max="16" value="8"></div>
+   <div id="mlAnomalyControls" class="labHidden"><label for="mlThreshold">Squared z-score threshold (5–500)</label><input id="mlThreshold" type="number" min="5" max="500" value="55"></div>
+   <div class="eceToolbar"><button id="mlTrain">GENERATE & TRAIN</button><button id="mlClear">CLEAR RESULTS</button></div>
+   <div class="labHint">A seeded, one-hidden-layer neural network trains locally on generated data with an 80/20 train/validation split. The browser enforces a computation budget. Results are educational synthetic-data measurements, not evidence of real-world generalization.</div>
+  </div>
   <div id="labAnalogControls" class="labHidden">
    <label for="analogMode">Op-amp configuration</label><select id="analogMode"><option value="inverting">Inverting amplifier</option><option value="noninverting">Non-inverting amplifier</option><option value="integrator">Integrator</option><option value="differentiator">Differentiator</option><option value="schmitt">Schmitt trigger</option><option value="activeLow">Active low-pass filter</option></select>
    <div class="row"><div><label for="analogR1">R1 (kΩ)</label><input id="analogR1" type="number" min="0.1" max="10000" value="10"></div><div><label for="analogR2">R2 (kΩ)</label><input id="analogR2" type="number" min="0.1" max="10000" value="100"></div></div>
@@ -482,7 +490,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script>
+<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script src="ml-workbench.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -950,12 +958,22 @@ function labTimingDraw(){
  const setupBad=result.setupViolations.length,holdBad=result.holdViolations.length,first=result.edges[0];
  $('labOut').textContent='Setup violations: '+setupBad+' / '+result.edges.length+' · hold violations: '+holdBad+' / '+result.edges.length+'\nAt first edge: setup margin '+first.setupMargin.toFixed(2)+' ns (need '+setup+' ns); hold margin '+first.holdMargin.toFixed(2)+' ns (need '+hold+' ns)\nClock-to-Q delay: '+delay+' ns · data offset: '+offset+' ns\nA violated capture is marked X because metastability cannot be predicted deterministically.'
 }
-function labUpdate(){try{if(lab.mode==='spectrum')labSpectrumDraw();else if(lab.mode==='adc')labAdcDraw();else if(lab.mode==='timing')labTimingDraw();else if(lab.mode==='analog')labAnalogDraw();else if(lab.mode==='dsp')labDspDraw();else if(lab.mode==='comm')labCommDraw();else if(lab.mode==='digital')labDigitalDraw();else labProjectsDraw()}catch(e){$('labOut').textContent='Input error: '+e.message}}
+function labUpdate(){try{if(lab.mode==='spectrum')labSpectrumDraw();else if(lab.mode==='adc')labAdcDraw();else if(lab.mode==='timing')labTimingDraw();else if(lab.mode==='analog')labAnalogDraw();else if(lab.mode==='dsp')labDspDraw();else if(lab.mode==='comm')labCommDraw();else if(lab.mode==='digital')labDigitalDraw();else if(lab.mode==='ml')labMlDraw();else labProjectsDraw()}catch(e){$('labOut').textContent='Input error: '+e.message}}
 function labResize(){labUpdate()}
-function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,label]of[['spectrum','labSpectrumTab','labSpectrumControls','SPECTRUM & FILTERS'],['adc','labAdcTab','labAdcControls','ADC SAMPLING & QUANTIZATION'],['timing','labTimingTab','labTimingControls','DIGITAL TIMING ANALYZER'],['analog','labAnalogTab','labAnalogControls','ANALOG CIRCUIT LAB'],['dsp','labDspTab','labDspControls','DIGITAL SIGNAL PROCESSING'],['comm','labCommTab','labCommControls','COMMUNICATIONS LAB'],['digital','labDigitalTab','labDigitalControls','DIGITAL DESIGN LAB'],['projects','labProjectTab','labProjectControls','PROJECTS, EXPORT & COMPARISON']]){$(btn).classList.toggle('on',mode===k);$(btn).setAttribute('aria-selected',mode===k?'true':'false');$(controls).classList.toggle('labHidden',mode!==k);if(mode===k)title=label}$('labTitle').textContent=title;labUpdate()}
-[['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing'],['labAnalogTab','analog'],['labDspTab','dsp'],['labCommTab','comm'],['labDigitalTab','digital'],['labProjectTab','projects']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
+function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,label]of[['spectrum','labSpectrumTab','labSpectrumControls','SPECTRUM & FILTERS'],['adc','labAdcTab','labAdcControls','ADC SAMPLING & QUANTIZATION'],['timing','labTimingTab','labTimingControls','DIGITAL TIMING ANALYZER'],['analog','labAnalogTab','labAnalogControls','ANALOG CIRCUIT LAB'],['dsp','labDspTab','labDspControls','DIGITAL SIGNAL PROCESSING'],['comm','labCommTab','labCommControls','COMMUNICATIONS LAB'],['digital','labDigitalTab','labDigitalControls','DIGITAL DESIGN LAB'],['ml','labMlTab','labMlControls','MACHINE LEARNING LAB'],['projects','labProjectTab','labProjectControls','PROJECTS, EXPORT & COMPARISON']]){$(btn).classList.toggle('on',mode===k);$(btn).setAttribute('aria-selected',mode===k?'true':'false');$(controls).classList.toggle('labHidden',mode!==k);if(mode===k)title=label}$('labTitle').textContent=title;labUpdate()}
+[['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing'],['labAnalogTab','analog'],['labDspTab','dsp'],['labCommTab','comm'],['labDigitalTab','digital'],['labMlTab','ml'],['labProjectTab','projects']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
 $('labCompare').addEventListener('change',()=>{$('labChannel2Controls').classList.toggle('labHidden',!$('labCompare').checked);labUpdate()});
 ['labWave','labFreq','labAmp','labPhaseA','labAmpB','labPhaseB','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset','analogMode','analogR1','analogR2','analogC','analogVin','analogFreq','analogTolerance','dspSignal','dspFreq','dspRate','dspFilter','dspWindow','dspAlpha','dspCoeffs','dspView','commMod','commSnr','commSymbols','commDistort','commView','digitalMode','digitalA','digitalB','digitalGate','digitalClock','digitalSkew'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave','analogMode','dspSignal','dspFilter','dspView','commMod','commView','digitalMode','digitalGate','digitalA','digitalB'].includes(id)?'change':'input',labUpdate));
+let mlResult=null,mlNotice='';
+['mlTask','mlSamples','mlEpochs','mlRate','mlHidden','mlThreshold'].forEach(id=>$(id).addEventListener(id==='mlTask'?'change':'input',()=>{mlResult=null;mlNotice='';labUpdate()}));
+function labMlTrain(){
+ mlResult=null;mlNotice='';
+ try{mlResult=CalcScopeML.train({task:$('mlTask').value,samples:Number($('mlSamples').value),epochs:Number($('mlEpochs').value),learningRate:Number($('mlRate').value),hiddenUnits:Number($('mlHidden').value),threshold:Number($('mlThreshold').value),seed:42})}
+ catch(e){mlNotice=e.message}
+ labUpdate();
+}
+$('mlTrain').onclick=labMlTrain;
+$('mlClear').onclick=()=>{mlResult=null;mlNotice='';labUpdate()};
 const labCv=$('labCv');labCv.addEventListener('pointermove',e=>{lab.hoverPoint=canvasPoint(e,labCv,lab.W,lab.H);labUpdate()});labCv.addEventListener('pointerleave',()=>{lab.hoverPoint=null;labUpdate()});
 
 /* ---------- shared command palette ---------- */
@@ -1615,6 +1633,70 @@ function labCommDraw(){
  }
  $('labOut').textContent='Modulation: '+d.mod+'\nEb/N0: '+d.esN0+' dB · noise std dev: '+d.noise.toFixed(4)+'\nChannel attenuation: '+(d.attenuation*100).toFixed(0)+'% · symbol rate: '+d.symbols+' sym/s\nApproximate BER: '+d.ber.toExponential(3)+'\n256-symbol deterministic sample: '+d.errors+' threshold mismatches';
 }
+function labMlDraw(){
+ const g=labPrepare(760),left=48,top=40;
+ const anomaly=$('mlTask').value==='anomaly';
+ $('mlNetworkControls').classList.toggle('labHidden',anomaly);
+ $('mlAnomalyControls').classList.toggle('labHidden',!anomaly);
+ g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Local synthetic-data ML workbench',left,top+15);
+ g.fillStyle='#c9d1d9';g.font='12px ui-monospace,monospace';
+ if(!mlResult){
+  g.fillText('Choose a synthetic-data task, adjust bounded controls, then train or fit the detector.',left,top+55);
+  g.fillText(anomaly?'The detector fits only normal training samples and scores a held-out set.':'The seeded 80/20 split keeps validation separate from neural-network weight updates.',left,top+80);
+  $('labOut').textContent=mlNotice?'Training error: '+mlNotice:'No model trained. No external dataset or network request is used.';
+  return;
+ }
+ const result=mlResult,trainLoss=result.trainingLoss||[],valLoss=result.validationLoss||[];
+ const chart={x:left,y:top+55,w:lab.W-96,h:205};
+ g.strokeStyle='#52606d';g.lineWidth=1;g.strokeRect(chart.x,chart.y,chart.w,chart.h);
+ if(result.task==='anomaly'){
+  const maxScore=Math.max(result.threshold*1.2,...result.scores,1),thresholdY=chart.y+chart.h-result.threshold/maxScore*(chart.h-8)-4;
+  g.fillStyle='#e6edf3';g.font='12px ui-monospace,monospace';g.fillText('Held-out squared z-score by sample · line = anomaly threshold',chart.x,chart.y-10);
+  g.strokeStyle='#ffb454';g.setLineDash([5,4]);g.beginPath();g.moveTo(chart.x,thresholdY);g.lineTo(chart.x+chart.w,thresholdY);g.stroke();g.setLineDash([]);
+  result.scores.forEach((score,i)=>{const x=chart.x+i/(result.scores.length-1||1)*chart.w,y=chart.y+chart.h-score/maxScore*(chart.h-8)-4;g.fillStyle=result.labels[i]?'#ff8a70':'#39c5ff';g.fillRect(x-2,y,4,chart.y+chart.h-y)});
+  g.fillStyle='#ffb454';g.fillText('threshold '+result.threshold,chart.x+8,thresholdY-5);
+ }else{
+  const maxLoss=Math.max(...trainLoss,...valLoss,1e-9);
+  g.fillStyle='#e6edf3';g.font='12px ui-monospace,monospace';g.fillText('Training and validation loss (lower is better)',chart.x,chart.y-10);
+  const drawLoss=(values,color)=>{g.strokeStyle=color;g.lineWidth=2;g.beginPath();values.forEach((value,i)=>{const x=chart.x+i/(values.length-1||1)*chart.w,y=chart.y+chart.h-value/maxLoss*(chart.h-8)-4;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  drawLoss(trainLoss,'#39ff85');drawLoss(valLoss,'#39c5ff');
+  g.fillStyle='#39ff85';g.fillText('train',chart.x+8,chart.y+17);g.fillStyle='#39c5ff';g.fillText('validation',chart.x+62,chart.y+17);
+ }
+ const centerY=top+350,inputX=left+50,hiddenX=lab.W/2,outputX=lab.W-58;
+ if(result.task==='anomaly'){
+  g.fillStyle='#39c5ff';g.font='bold 15px ui-monospace,monospace';g.textAlign='center';
+  g.fillText('Per-feature normal profile',lab.W/2,centerY-8);g.fillStyle='#c9d1d9';g.font='12px ui-monospace,monospace';
+  g.fillText(result.inputCount+' feature means / standard deviations · fit from normal training samples only',lab.W/2,centerY+18);g.textAlign='left';
+ }else{
+  const inputNodes=Math.min(result.inputCount,8),hiddenNodes=Math.min(result.hiddenUnits,12),outputNodes=result.outputCount;
+  const positions=(count)=>Array.from({length:count},(_,i)=>centerY-((count-1)*13)/2+i*13);
+  const iy=positions(inputNodes),hy=positions(hiddenNodes),oy=positions(outputNodes);
+  g.strokeStyle='rgba(57,197,255,.18)';g.lineWidth=1;
+  iy.forEach(y=>hy.forEach(v=>{g.beginPath();g.moveTo(inputX,y);g.lineTo(hiddenX,v);g.stroke()}));
+  hy.forEach(y=>oy.forEach(v=>{g.beginPath();g.moveTo(hiddenX,y);g.lineTo(outputX,v);g.stroke()}));
+  [[inputX,iy,'#39c5ff'],[hiddenX,hy,'#39ff85'],[outputX,oy,'#ffb454']].forEach(([x,ys,color])=>ys.forEach(y=>{g.fillStyle=color;g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill()}));
+  g.fillStyle='#c9d1d9';g.font='11px ui-monospace,monospace';g.textAlign='center';
+  g.fillText(result.inputCount+' inputs',inputX,centerY+100);g.fillText(result.hiddenUnits+' hidden units',hiddenX,centerY+100);
+  g.fillText(result.task==='classification'?'3 waveform classes':'1 regression output',outputX,centerY+100);g.textAlign='left';
+ }
+ if(result.task==='classification'||result.task==='anomaly'){
+  const cell=result.confusion.length===2?44:38,mx=left+48,my=top+535,maxCount=Math.max(1,...result.confusion.flat());
+  g.fillStyle='#e6edf3';g.fillText('Validation confusion matrix · rows actual, columns predicted',left,my-12);
+  result.confusion.forEach((row,r)=>row.forEach((value,c)=>{const x=mx+c*cell,y=my+r*cell;g.fillStyle='rgba(57,255,133,'+(0.08+0.75*value/maxCount)+')';g.fillRect(x,y,cell-2,cell-2);g.fillStyle='#e6edf3';g.textAlign='center';g.fillText(String(value),x+cell/2-1,y+cell/2+4)}));
+  g.textAlign='left';g.fillStyle='#c9d1d9';g.fillText('Class order: '+result.classNames.join(', '),mx,my+result.confusion.length*cell+17);
+  if(result.task==='classification'){
+  $('labOut').textContent='Waveform classification · '+result.trainCount+' train / '+result.validationCount+' validation samples\nValidation accuracy: '+(result.accuracy*100).toFixed(1)+'% · majority-class baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nFinal cross-entropy: train '+trainLoss[trainLoss.length-1].toFixed(4)+' · validation '+valLoss[valLoss.length-1].toFixed(4)+'\nModel: '+result.inputCount+' features → '+result.hiddenUnits+' tanh units → 3-way softmax\nSeed 42; validation samples were never used for weight updates.';
+  }else{
+   $('labOut').textContent='Signal anomaly detection · '+result.trainCount+' train / '+result.validationCount+' validation samples\nAccuracy: '+(result.accuracy*100).toFixed(1)+'% · majority baseline: '+(result.baselineAccuracy*100).toFixed(1)+'%\nPrecision: '+(result.precision*100).toFixed(1)+'% · recall: '+(result.recall*100).toFixed(1)+'% · F1: '+result.f1.toFixed(3)+'\nThreshold: '+result.threshold+' squared z-score · per-feature Gaussian profile fit only on normal training examples\nSynthetic spike anomalies; metrics describe this generated set only.';
+  }
+ }else{
+  const px=left+48,py=top+550,pw=lab.W-120,ph=135,xMin=-1,xMax=1,yMin=Math.min(-2,...result.observations,...result.predictions),yMax=Math.max(2,...result.observations,...result.predictions);
+  g.fillStyle='#e6edf3';g.fillText('Held-out regression: generated target (green) vs prediction (blue)',left,py-12);g.strokeStyle='#52606d';g.strokeRect(px,py,pw,ph);
+  result.inputs.forEach((x,i)=>{const sx=px+(x-xMin)/(xMax-xMin)*pw,actualY=py+ph-(result.observations[i]-yMin)/(yMax-yMin)*ph,predY=py+ph-(result.predictions[i]-yMin)/(yMax-yMin)*ph;
+   g.fillStyle='#39ff85';g.beginPath();g.arc(sx,actualY,2.4,0,Math.PI*2);g.fill();g.fillStyle='#39c5ff';g.beginPath();g.arc(sx,predY,2.4,0,Math.PI*2);g.fill()});
+  $('labOut').textContent='Engineering regression · '+result.trainCount+' train / '+result.validationCount+' validation samples\nHeld-out MSE: '+result.mse.toFixed(5)+' · mean-baseline MSE: '+result.baselineMse.toFixed(5)+'\nHeld-out MAE: '+result.mae.toFixed(5)+' · R²: '+result.r2.toFixed(4)+'\nModel: 1 input → '+result.hiddenUnits+' tanh units → linear output\nSynthetic target: y = 1.8x + 0.35 + Gaussian noise; seed 42.';
+ }
+}
 const digitalCpuProgram=CalcScopeCPU8.assemble([
  {op:'LDI',register:0,value:7},{op:'LDI',register:1,value:5},
  {op:'ADD',destination:0,source:1},{op:'STORE',register:0,address:200},
@@ -1657,24 +1739,28 @@ function labDigitalDraw(){
  $('labOut').textContent=mode==='logic'?'Gate: '+$('digitalGate').value+'\nA = '+($('digitalA').checked?'1':'0')+' · B = '+($('digitalB').checked?'1':'0'):'Mode: '+mode+'\nClock period: '+clock+' ns\nClock skew: '+skew+' ns\nA register model would be classified as unsafe if setup or hold margin is negative.';
 }
 function projectSnapshot(){
- const snapshot={tab:lab.mode,project:$('projectName').value.trim()||'Untitled',scope:{signal:s.sig,amplitude:s.a,timeDiv:s.tdiv},pid:pr?{Kp:pr.kp,Ki:pr.ki,Kd:pr.kd,setpoint:pr.sp,overshoot:pr.os,settling:pr.settle,unstable:pr.unstable}:null,rlc:{R:RLC.R,L:RLC.L,C:RLC.C,V:RLC.V},dsp:dspResult(),communication:commResult(),timestamp:new Date().toISOString()};
+ const mlSummary=mlResult?{task:mlResult.task,trainCount:mlResult.trainCount,validationCount:mlResult.validationCount,validationLoss:mlResult.validationLoss?mlResult.validationLoss[mlResult.validationLoss.length-1]:null,accuracy:mlResult.accuracy,precision:mlResult.precision,recall:mlResult.recall,mse:mlResult.mse,mae:mlResult.mae,r2:mlResult.r2}:null;
+ const snapshot={tab:lab.mode,project:$('projectName').value.trim()||'Untitled',scope:{signal:s.sig,amplitude:s.a,timeDiv:s.tdiv},pid:pr?{Kp:pr.kp,Ki:pr.ki,Kd:pr.kd,setpoint:pr.sp,overshoot:pr.os,settling:pr.settle,unstable:pr.unstable}:null,rlc:{R:RLC.R,L:RLC.L,C:RLC.C,V:RLC.V},dsp:dspResult(),communication:commResult(),machineLearning:mlSummary,timestamp:new Date().toISOString()};
  return snapshot
 }
 function labProjectsDraw(){const g=labPrepare(300);g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Project & Experiment Center',44,55);g.fillStyle='#e6edf3';g.font='12px ui-monospace,monospace';g.fillText('Save validated parameters locally, export real traces, or create a share URL.',44,85);g.fillText('API keys and credentials are never serialized.',44,110)}
 function projectConfig(){
- const config={version:1,name:$('projectName').value.trim().slice(0,80)||'Untitled',mode:lab.mode,preset:$('projectPreset').value,RLC:{...RLC},design:{stage:design.stage,stages:design.stages},analog:{mode:$('analogMode').value,r1:$('analogR1').value,r2:$('analogR2').value,c:$('analogC').value,vin:$('analogVin').value,freq:$('analogFreq').value,tolerance:$('analogTolerance').value},dsp:{signal:$('dspSignal').value,frequency:$('dspFreq').value,rate:$('dspRate').value,filter:$('dspFilter').value,window:$('dspWindow').value,alpha:$('dspAlpha').value,coeffs:$('dspCoeffs').value},comm:{mod:$('commMod').value,snr:$('commSnr').value,symbols:$('commSymbols').value,distort:$('commDistort').value,view:$('commView').value},digital:{mode:$('digitalMode').value,A:$('digitalA').checked,B:$('digitalB').checked,gate:$('digitalGate').value,clock:$('digitalClock').value,skew:$('digitalSkew').value}};
+ const config={version:1,name:$('projectName').value.trim().slice(0,80)||'Untitled',mode:lab.mode,preset:$('projectPreset').value,RLC:{...RLC},design:{stage:design.stage,stages:design.stages},analog:{mode:$('analogMode').value,r1:$('analogR1').value,r2:$('analogR2').value,c:$('analogC').value,vin:$('analogVin').value,freq:$('analogFreq').value,tolerance:$('analogTolerance').value},dsp:{signal:$('dspSignal').value,frequency:$('dspFreq').value,rate:$('dspRate').value,filter:$('dspFilter').value,window:$('dspWindow').value,alpha:$('dspAlpha').value,coeffs:$('dspCoeffs').value},comm:{mod:$('commMod').value,snr:$('commSnr').value,symbols:$('commSymbols').value,distort:$('commDistort').value,view:$('commView').value},digital:{mode:$('digitalMode').value,A:$('digitalA').checked,B:$('digitalB').checked,gate:$('digitalGate').value,clock:$('digitalClock').value,skew:$('digitalSkew').value},ml:{task:$('mlTask').value,samples:$('mlSamples').value,epochs:$('mlEpochs').value,learningRate:$('mlRate').value,hiddenUnits:$('mlHidden').value,threshold:$('mlThreshold').value,seed:42,trained:!!mlResult}};
  return config
 }
 function applyProjectConfig(c){
  if(!c||typeof c!=='object'||c.version!==1)throw Error('Unsupported or invalid saved experiment.');
  const name=typeof c.name==='string'?c.name.slice(0,80):'Untitled';$('projectName').value=name;
+ mlResult=null;mlNotice='';
  if(c.RLC&&Object.values(c.RLC).every(Number.isFinite))Object.assign(RLC,c.RLC);rlcRefresh();
  if(c.design&&c.design.stages){design.stages=c.design.stages;design.stage=c.design.stage||'baseline';$('designStage').value=design.stage;design.selected=null;designRefresh();designFit()}
  if(c.analog){$('analogMode').value=c.analog.mode||'inverting';$('analogR1').value=c.analog.r1||10;$('analogR2').value=c.analog.r2||100;$('analogC').value=c.analog.c||10;$('analogVin').value=c.analog.vin||1;$('analogFreq').value=c.analog.freq||1000;$('analogTolerance').value=c.analog.tolerance||5}
  if(c.dsp){const d=c.dsp;for(const[id,key]of[['dspFreq','frequency'],['dspRate','rate'],['dspWindow','window'],['dspAlpha','alpha']])$(id).value=d[key]??$(id).value;if(typeof d.coeffs==='string')$('dspCoeffs').value=d.coeffs;$(d.signal==='impulse'||d.signal==='sine'||d.signal==='mixed'||d.signal==='square'?'dspSignal':'dspSignal').value=d.signal||'sine';$('dspFilter').value=d.filter||'moving'}
  if(c.comm){$('commMod').value=c.comm.mod||'bpsk';$('commSnr').value=c.comm.snr||12;$('commSymbols').value=c.comm.symbols||1000;$('commDistort').value=c.comm.distort||100;$('commView').value=c.comm.view||'constellation'}
  if(c.digital){$('digitalMode').value=c.digital.mode||'logic';$('digitalA').checked=!!c.digital.A;$('digitalB').checked=!!c.digital.B;$('digitalGate').value=c.digital.gate||'AND';$('digitalClock').value=c.digital.clock||10;$('digitalSkew').value=c.digital.skew||1}
- if(['analog','dsp','comm','digital','spectrum','adc','timing','projects'].includes(c.mode))labSetMode(c.mode);
+ if(c.ml){$('mlTask').value=c.ml.task||'classification';$('mlSamples').value=c.ml.samples||180;$('mlEpochs').value=c.ml.epochs||120;$('mlRate').value=c.ml.learningRate||.03;$('mlHidden').value=c.ml.hiddenUnits||8;$('mlThreshold').value=c.ml.threshold||55}
+ if(['analog','dsp','comm','digital','ml','spectrum','adc','timing','projects'].includes(c.mode))labSetMode(c.mode);
+ if(c.ml&&c.ml.trained)labMlTrain();
 }
 function projectStatus(t,err=false){$('projectStatus').textContent=t;$('projectStatus').className=err?'eceError':'labHint'}
 function projectSave(){const c=projectConfig();localStorage.setItem('calcscope.project.'+(c.name||'Untitled'),JSON.stringify(c));projectStatus('Saved "'+c.name+'" locally.')}
