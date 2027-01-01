@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a dependency-free browser application. `index.html` contains the UI, local simulation engine, graphing engine, project management, and optional LLM integration. The browser implementation is the primary maintained runtime. The Java Swing sources are retained for desktop experimentation but are not currently buildable as one application.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js` and `component-catalog.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 
@@ -52,7 +52,7 @@ The catalog deliberately distinguishes family-level education from exact-part da
 
 ## LLM integration
 
-LLM calls receive app-computed text snapshots. API keys remain in browser memory, provider endpoints are validated, requests are timeout-limited and credentials are not serialized into projects or share URLs. The offline/local result remains available if AI is disabled or unavailable.
+LLM calls receive app-computed text snapshots. Direct browser-provider keys remain in browser memory and are not serialized into projects or share URLs. Gemini credentials are held by the TypeScript API service; its route is locally mocked-tested but has not been live-deployed or smoke-tested. Provider endpoints are validated, requests are timeout-limited, and the offline/local result remains available if AI is disabled or unavailable.
 
 ## Known limitations
 

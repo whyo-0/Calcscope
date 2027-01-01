@@ -30,7 +30,7 @@
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
-| Java Swing desktop | Existing Java source | Unsupported until source audit is complete | `javac` currently fails because referenced classes and methods are absent | Browser is the verified desktop/runtime target |
+| Java Swing desktop | Standalone Java application with sampled scope, trigger, polynomial signals, PID and provider modules | Verified for covered cases | `npm test` compiles the Java sources and runs 44 `TestSuite.java` checks | Separate from the primary browser runtime; the browser and Java implementations are not yet consolidated |
 
 ## Numerical tolerances
 
@@ -41,13 +41,20 @@
 
 ## Test commands
 
-    node calcscope.test.js
-    node ece.test.js
+    npm test
+    npm run test:api
+    npm run build
 
 Current automated evidence:
 
-- Browser/core suite: 50 passed, 0 failed.
-- ECE feature checks: 12 passed, 0 failed.
+- Browser/core suite: 54 passed, 0 failed.
+- ECE feature checks: 14 passed, 0 failed.
+- Java suite: 44 passed, 0 failed.
+- Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
+
+The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
+
+Manual local-browser smoke checks confirmed the landing-to-scope transition and navigation from ECE Labs to the DSP controls at a 1920 × 951 viewport. Responsive resizing, full keyboard/assistive-technology review, browser-console collection and Playwright coverage remain outstanding.
 
 ## Failure policy
 

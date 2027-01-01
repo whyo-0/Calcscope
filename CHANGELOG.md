@@ -13,6 +13,9 @@
 - Added a scoped RLC dashboard contrast improvement without changing the graph canvas.
 - Added a TypeScript Vercel Gemini proxy and frontend provider option; API keys stay server-side, and live deployment is not yet configured or verified.
 - Added automated regression coverage for catalog insertion boundaries, RLC panel-only contrast and mocked Gemini proxy behavior.
+- Restored the Java Swing scope, trigger, PID and AI provider modules, with encrypted local credentials and a passing desktop regression suite.
+- Added a permanent checklist for all 48 requested UI motion effects and their implementation, data, testing, performance and accessibility requirements.
+- Suspended the landing animation when the engineering workspace or browser tab is hidden, and added a reduced-motion scheduler regression test.
 
 - Added unified browser design system, command palette and shared laboratory AI controls.
 - Added DSP, communication, analog, digital, project, export and share workspaces.
@@ -20,7 +23,7 @@
 - Added browser build scripts and Electron wrapper configuration.
 - Added RC/RL closed-form first-order response support.
 - Added engineering validation and architecture documentation.
-- Browser regression suites now include 52 passing math/feature cases, 13 passing ECE feature checks and 6 mocked Gemini API route checks.
+- Current local regression evidence: 54 browser/core, 14 ECE, 44 Java and 7 mocked Gemini API checks pass.
 
 ## 1.0.0
 

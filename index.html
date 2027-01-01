@@ -1807,16 +1807,24 @@ async function localComplete(user,signal){const eng=await localLoad(),stop=()=>{
  finally{signal.removeEventListener('abort',stop)}}
 
 /* ===== landing slide: animated phosphor oscilloscope showing f, f' and the integral of f ===== */
-const hero=$('heroCv'),hx=hero.getContext('2d');let hT=0;
+const hero=$('heroCv'),hx=hero.getContext('2d');let hT=0,heroRaf=null;
 function drawHero(t){const W=hero.width,H=hero.height;hx.fillStyle='rgba(10,15,20,.3)';hx.fillRect(0,0,W,H);hx.shadowBlur=0;hx.lineWidth=1;
  for(let i=1;i<10;i++){hx.strokeStyle=i===5?'rgba(57,255,133,.16)':'rgba(57,255,133,.07)';hx.beginPath();hx.moveTo(i*W/10,0);hx.lineTo(i*W/10,H);hx.stroke()}
  for(let j=1;j<8;j++){hx.strokeStyle=j===4?'rgba(57,255,133,.16)':'rgba(57,255,133,.07)';hx.beginPath();hx.moveTo(0,j*H/8);hx.lineTo(W,j*H/8);hx.stroke()}
  [['#39ff85',x=>Math.sin(x),.2],['#39c5ff',x=>Math.cos(x),.5],['#f0abfc',x=>-Math.cos(x),.8]].forEach(([col,fn,yc])=>{hx.strokeStyle=col;hx.shadowColor=col;hx.shadowBlur=14;hx.lineWidth=3;hx.beginPath();
   for(let px=0;px<=W;px+=4){const y=yc*H-fn(px/W*Math.PI*6-t*2.2)*H*.09;px?hx.lineTo(px,y):hx.moveTo(px,y)}hx.stroke()});hx.shadowBlur=0}
-function heroFrame(){hT+=.016;if(!document.body.classList.contains('in-scope'))drawHero(hT);requestAnimationFrame(heroFrame)}
-if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)drawHero(1);else heroFrame();
+let heroMotion=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function heroFrame(){heroRaf=null;if(!heroMotion||document.hidden||document.body.classList.contains('in-scope'))return;hT+=.016;drawHero(hT);heroRaf=requestAnimationFrame(heroFrame)}
+function startHero(){if(heroMotion&&!document.hidden&&!document.body.classList.contains('in-scope')&&heroRaf===null)heroRaf=requestAnimationFrame(heroFrame)}
+function stopHero(){if(heroRaf!==null){cancelAnimationFrame(heroRaf);heroRaf=null}}
+function setHeroMotion(reduced){heroMotion=!reduced;if(heroMotion)startHero();else{stopHero();drawHero(1)}}
+function syncHeroVisibility(){if(document.hidden)stopHero();else startHero()}
+const heroMotionQuery=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+if(heroMotionQuery){if(heroMotionQuery.addEventListener)heroMotionQuery.addEventListener('change',e=>setHeroMotion(e.matches));else if(heroMotionQuery.addListener)heroMotionQuery.addListener(e=>setHeroMotion(e.matches))}
+document.addEventListener('visibilitychange',syncHeroVisibility);
+if(heroMotion)startHero();else drawHero(1);
 /* ===== transition control: toggling body.in-scope is all CSS needs; the CRT flash is restarted by re-adding .go ===== */
-function setScope(on){const crt=$('crt');if(on){crt.classList.remove('go');void crt.offsetWidth;crt.classList.add('go')}document.body.classList.toggle('in-scope',on);if(on)setTimeout(()=>{resize();if(!$('rlcTab').classList.contains('hide'))rlcResize()},700)}
+function setScope(on){const crt=$('crt');if(on){crt.classList.remove('go');void crt.offsetWidth;crt.classList.add('go')}document.body.classList.toggle('in-scope',on);if(on){stopHero();setTimeout(()=>{resize();if(!$('rlcTab').classList.contains('hide'))rlcResize()},700)}else startHero()}
 $('enter').onclick=()=>setScope(true);$('exit').onclick=()=>setScope(false);document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('in-scope'))setScope(false);
  if(e.altKey&&/^[1-7]$/.test(e.key)&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){

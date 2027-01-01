@@ -24,6 +24,18 @@ await T('endpoint/model/question validation',()=>{ok(validEndpoint('https://api.
 await T('PID: P-only offset, integral removes it, Routh instability',()=>{near(pidRun(4,0,0,1,30).sse,.2,.01,'P');near(pidRun(2,1,0,1,30).sse,0,.01,'PI');ok(pidRun(1,20,0,1,20).unstable,'Ki=20');ok(!pidRun(1,3,0,1,20).unstable,'Ki=3')});
 await T('PID auto-tune is stable and well damped',()=>{const g=autoTune(1),r=pidRun(g[0],g[1],g[2],1);ok(!r.unstable&&r.os<25&&r.settle>0,g+' '+pidDescribe(r))});
 await T('full frame renders without errors (scene + overlay + PID plot)',()=>{pick('DAMPED RING');frame();s.run=true;frame();s.run=false;pr=pidRun(2,1,.2,1);pidDraw()});
+await T('landing animation suspends when hidden and respects reduced motion',()=>{
+ const oldDoc=global.document,oldRaf=global.requestAnimationFrame,oldCancel=global.cancelAnimationFrame,oldDraw=drawHero,oldMotion=heroMotion,oldHeroRaf=heroRaf;
+ let active=false,draws=0;const queued=[],cancelled=[];
+ global.document={hidden:false,body:{classList:{contains:name=>name==='in-scope'&&active}},addEventListener:()=>{}};
+ global.requestAnimationFrame=fn=>{queued.push(fn);return queued.length};global.cancelAnimationFrame=id=>cancelled.push(id);drawHero=()=>draws++;heroRaf=null;heroMotion=true;
+ try{
+  startHero();ok(queued.length===1,'starts on landing');active=true;queued[0]();ok(heroRaf===null&&queued.length===1,'stops scheduling in workspace');
+  active=false;startHero();const hiddenFrame=heroRaf;global.document.hidden=true;syncHeroVisibility();ok(heroRaf===null&&cancelled[0]===hiddenFrame,'cancels while tab hidden');
+  global.document.hidden=false;syncHeroVisibility();ok(queued.length===3,'resumes when tab is visible');
+  setHeroMotion(true);ok(heroRaf===null&&draws===1,'reduced motion draws one static frame');setHeroMotion(false);ok(heroRaf!==null,'motion preference change resumes');stopHero();
+ }finally{global.document=oldDoc;global.requestAnimationFrame=oldRaf;global.cancelAnimationFrame=oldCancel;drawHero=oldDraw;heroMotion=oldMotion;heroRaf=oldHeroRaf}
+});
 // ---- LLM with mocked fetch ----
 const out={textContent:''};key='sk-test';llm.offline=false;llm.prov='anthropic';llm.endpoint='https://api.anthropic.com/v1/messages';
 let calls=[];const mock=(f)=>{global.fetch=async(u,o)=>{calls.push({u,o});return f(u,o)}};

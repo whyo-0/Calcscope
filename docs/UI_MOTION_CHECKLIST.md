@@ -70,8 +70,8 @@ No requested motion effect has been visually or end-to-end tested yet. The exist
 - There is no real ML training lab, semiconductor simulator, CPU/instruction-execution lab, or actual HDL compile/synthesis/physical-design workflow.
 - Automated checks are Node-based browser/ECE/API tests and Java tests. There is no Playwright visual/E2E suite, Pytest backend suite, HDL test flow, or measured animation-performance baseline.
 - A repository-wide source inspection found no React/Next/Tailwind, Python service, PostgreSQL schema, Three.js, GSAP, Plotly, or React Flow integration. These are proposed additions, not current dependencies.
-- The CSS includes focus-visible outlines and a global reduced-motion rule. The hero JavaScript draws one frame for reduced-motion users, but its animation loop continues scheduling frames while the app is open even though it skips drawing; stop/suspend behavior is a shared-motion-system task.
-- `ROADMAP.md`, `VALIDATION.md`, and `CHANGELOG.md` contain stale test counts or Java support claims relative to the current committed implementation; reconcile them in the first documentation/verification phase.
+- The CSS includes focus-visible outlines and a global reduced-motion rule. The hero scheduler now cancels while the engineering workspace or browser tab is hidden, responds to live reduced-motion preference changes, and draws a static frame when motion is reduced. Its scheduler behavior has a Node regression test; browser frame-rate and battery measurements remain unverified.
+- `ROADMAP.md`, `VALIDATION.md`, and `CHANGELOG.md` initially contained stale test counts or Java support claims; those statements were reconciled during the foundation phase.
 
 ## Proposed implementation phases
 
