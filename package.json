@@ -28,6 +28,7 @@
       "index.html",
       "circuit.js",
       "component-catalog.js",
+      "signal-processing.js",
       "LICENSE"
     ],
     "win": {

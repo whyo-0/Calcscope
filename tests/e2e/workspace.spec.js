@@ -97,3 +97,17 @@ test('AC schematic analysis reports an RC cutoff phasor', async ({ page }) => {
   expect(await page.evaluate(() => circuitFlowRaf === null)).toBe(true);
   expect(pageErrors).toEqual([]);
 });
+
+test('DSP workbench plots autocorrelation from its generated input samples', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DSP', exact: true }).click();
+  await page.locator('#dspView').selectOption('correlation');
+
+  await expect(page.locator('#labTitle')).toHaveText('DIGITAL SIGNAL PROCESSING');
+  await expect(page.locator('#labOut')).toContainText('Unnormalized autocorrelation at zero lag:');
+  expect(pageErrors).toEqual([]);
+});

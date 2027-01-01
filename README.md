@@ -27,7 +27,7 @@ Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with Hann/rect
 The browser app now includes dedicated analog, DSP, communications, digital design, and project workspaces under **ECE LABS**:
 
 - Analog op-amp circuits, saturation, tolerance sweeps, and deterministic Monte Carlo estimates.
-- FIR/IIR filtering, convolution kernels, spectra, and a conceptual coefficient/pole-zero view.
+- FIR/IIR filtering, linear convolution, input autocorrelation, magnitude spectra, and a conceptual coefficient/pole-zero view.
 - ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
 - Logic truth tables, counters, finite-state traces, and setup/hold timing.
 - Local saved experiments, preset scenarios, PNG/CSV exports, comparison snapshots, printable output, and validated share URLs.
@@ -52,7 +52,7 @@ Open **DESIGN**. It opens the **ANALOG SCHEMATIC** workspace, which is the compo
 - Every catalog family can be inserted: supported passive families use ideal R/C/L parts; all other families appear as reference-only blocks with generic terminals and optional MPN metadata. These placeholders are saved and wired for planning but are rejected by DC simulation. Their terminal count is a generic drawing aid, not a pinout.
 - Product architecture retains GPU workstation, robotic controller, IoT node, FPGA audio system and bench power-supply base models. Its power/thermal figures are estimates, not circuit simulation.
 
-The DC solver and searchable catalog are separate, dependency-free modules (`circuit.js`, `component-catalog.js`). Their verification status and limitations are listed in `VALIDATION.md`.
+The DC/AC solver, searchable catalog, and signal-processing operations are separate, dependency-free modules (`circuit.js`, `component-catalog.js`, `signal-processing.js`). Their verification status and limitations are listed in `VALIDATION.md`.
 
 ## Browser development
 

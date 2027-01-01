@@ -20,10 +20,11 @@
 | Java AI transport and credential storage | Asynchronous provider calls, cancellation, request throttling, endpoint validation and encrypted local keys | Verified by local mocks | `TestSuite.java`: Anthropic/OpenAI-compatible request formats, timeout/error handling, response redaction, encrypted round-trip and wrong-passphrase rejection | No external provider deployment or account request is implied by local tests |
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
-| FFT and channel comparison | Radix-2 FFT with Hann/rectangular windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified | Single-bin sine amplitude, phase-independent spectrum magnitude, exact quadrature RMS difference, and non-power-of-two rejection | Single-sided magnitude spectrum only; no inverse FFT or spectral phase plot |
+| FFT and channel comparison | Radix-2 FFT/IFFT with Hann/rectangular magnitude windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified for tested cases | Single-bin sine amplitude, inverse round-trip, phase-independent spectrum magnitude, exact quadrature RMS difference, and invalid-length rejection | Single-sided magnitude spectrum only; no spectral phase plot |
+| Linear convolution and correlation | Direct finite-sample convolution and full signed-lag cross-correlation in `signal-processing.js` | Verified for reference sequences | Exact convolution and cross-correlation arrays; browser workbench plots unnormalized autocorrelation of generated samples | Direct operations are bounded; autocorrelation view is unnormalized |
 | ADC quantization | Uniform mid-tread quantization and alias calculation | Verified | Full-scale, Nyquist and clipping checks | Ideal ADC with no jitter or ENOB model |
 | Digital timing | Sampled setup/hold margin calculation | Verified | Safe, setup-bad and hold-bad reference cases | Trace-level model, not HDL synthesis |
-| FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Unity DC-gain and coefficient normalization checks | No spectral window-design workflow |
+| FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Reference convolution samples and unity DC-gain checks | No spectral window-design workflow |
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views | Experimental | Sinusoidal/noise model checks | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
 | Op-amp | Ideal gain, saturation and deterministic tolerance draws | Experimental | Ideal inverting/non-inverting reference gains | No nonlinear transistor, rail recovery, GBW or noise model |
@@ -49,11 +50,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 55 passed, 0 failed.
-- ECE feature checks: 14 passed, 0 failed.
+- Browser/core suite: 57 passed, 0 failed.
+- ECE feature checks: 15 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 4 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 5 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

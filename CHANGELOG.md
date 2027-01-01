@@ -19,6 +19,7 @@
 - Added a dependency-free Node static server and Playwright Chromium smoke tests for navigation, solver-backed current-flow motion, reduced-motion settings, page errors and responsive overflow.
 - Added per-node KCL residuals to ideal DC results, explicitly labeled as an internal solver consistency check.
 - Added single-frequency ideal AC phasor analysis to the analog schematic solver, with RMS source convention and RC/RL corner-frequency reference tests.
+- Added a shared signal-processing module with inverse FFT, bounded linear convolution, full cross-correlation, and a generated-signal autocorrelation view.
 
 - Added unified browser design system, command palette and shared laboratory AI controls.
 - Added DSP, communication, analog, digital, project, export and share workspaces.
@@ -26,7 +27,7 @@
 - Added browser build scripts and Electron wrapper configuration.
 - Added RC/RL closed-form first-order response support.
 - Added engineering validation and architecture documentation.
-- Current local regression evidence: 55 browser/core, 14 ECE, 44 Java, 7 mocked Gemini API and 4 Playwright E2E checks pass.
+- Current local regression evidence: 57 browser/core, 15 ECE, 44 Java, 7 mocked Gemini API and 5 Playwright E2E checks pass.
 
 ## 1.0.0
 

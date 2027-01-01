@@ -30,7 +30,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [ ] Add screenshot comparisons and keyboard/focus/assistive-technology review.
 - [ ] Add independent RC/RL analytical verification.
 - [ ] Replace communication BER approximations with cited, tested formulas or retain an experimental label.
-- [ ] Add inverse FFT, convolution and correlation tests.
+- [x] Add inverse FFT, convolution and correlation operations with analytical regression tests.
 - [ ] Separate experimental modules from verified modules in the UI.
 
 ## P1 — shared engineering engine
