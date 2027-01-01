@@ -80,9 +80,10 @@ test('FFT analyzer supports phase-controlled, two-channel waveform comparison', 
 });
 
 test('project controls support save, compare, export and sharing', () => {
-  for (const id of ['projectSave', 'projectLoad', 'projectCaptureA', 'projectCaptureB', 'projectCompare', 'projectPNG', 'projectCSV', 'projectShare', 'projectPrint']) {
+  for (const id of ['projectSave', 'projectLoad', 'projectCaptureA', 'projectCaptureB', 'projectCompare', 'projectPNG', 'projectCSV', 'projectShare', 'projectPrint', 'projectNotes', 'projectExportReport']) {
     ok(html.includes('id="' + id + '"'), 'missing project control ' + id);
   }
+  ok(html.includes('calcscope-engineering-notebook'), 'notebook export is not wired');
 });
 
 test('DSP moving average coefficients normalize to unity DC gain', () => {

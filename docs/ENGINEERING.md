@@ -50,6 +50,10 @@ The browser ML module uses a seeded synthetic generator or a local CSV import ca
 
 `semiconductor-lab.js` provides the PN diode, NPN BJT, NMOS and CMOS inverter curves. The diode uses the Shockley equation with bounded exponential evaluation; the BJT is a piecewise cutoff/saturation/forward-active output model with a simple Early-effect slope; the NMOS uses a long-channel square-law transfer with channel-length modulation. The inverter solves for output voltage by matching NMOS and PMOS current at each input step, then reports a sampled switching midpoint, maximum modeled static power, and first-order load/dynamic-power estimates. Parameters and curve sizes are bounded and project settings are saved locally. These models omit parasitics, body/subthreshold effects, process corners and thermal feedback and must not be presented as manufacturer or SPICE data.
 
+## Engineering notebook
+
+The Projects workspace stores each named experiment's validated control settings, last calculated text summary, and up to 5,000 characters of user notes in browser local storage. A notebook JSON export includes the configuration, notes, saved result summary and timestamp; it does not include API credentials, raw imported CSV data or trained model weights. Loading a saved experiment restores the selected lab and recomputes its current results from the saved settings.
+
 ## Analog schematic editor
 
 The **DESIGN → ANALOG SCHEMATIC** workspace stores components and terminal-to-terminal wires separately from the product-architecture diagram. `circuit.js` is the pure calculation module; the page owns canvas rendering, part editing, local save/load and export.

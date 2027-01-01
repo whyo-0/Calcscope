@@ -1,6 +1,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
+const fs = require('fs');
 
 test('workspace navigation works and honors reduced motion', async ({ page }) => {
   const pageErrors = [];
@@ -274,7 +275,15 @@ test('control systems lab plots closed-loop responses and restores saved model s
   await expect(page.locator('#labOut')).toContainText('SECOND-ORDER CONTINUOUS-TIME TRANSFER FUNCTION');
   await page.getByRole('tab', { name: 'PROJECTS' }).click();
   await page.locator('#projectName').fill('Control feedback model');
+  await page.locator('#projectNotes').fill('Compare the measured settling value with the first-order time constant.');
   await page.locator('#projectSave').click();
+  const reportDownloadPromise = page.waitForEvent('download');
+  await page.locator('#projectExportReport').click();
+  const reportDownload = await reportDownloadPromise;
+  const report = JSON.parse(fs.readFileSync(await reportDownload.path(), 'utf8'));
+  expect(report.experiment.mode).toBe('control');
+  expect(report.experiment.notes).toBe('Compare the measured settling value with the first-order time constant.');
+  expect(report.calculatedSummary).toContain('SECOND-ORDER CONTINUOUS-TIME TRANSFER FUNCTION');
 
   await page.getByRole('tab', { name: 'CONTROL SYSTEMS' }).click();
   await page.locator('#controlOrder').selectOption('first');
@@ -283,6 +292,8 @@ test('control systems lab plots closed-loop responses and restores saved model s
   await page.getByRole('tab', { name: 'PROJECTS' }).click();
   await page.locator('#projectLoad').click();
   await page.getByRole('tab', { name: 'CONTROL SYSTEMS' }).click();
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await expect(page.locator('#projectNotes')).toHaveValue('Compare the measured settling value with the first-order time constant.');
   await expect(page.locator('#controlOrder')).toHaveValue('second');
   await expect(page.locator('#controlDamping')).toHaveValue('0.7');
   await expect(page.locator('#controlWn')).toHaveValue('12');
