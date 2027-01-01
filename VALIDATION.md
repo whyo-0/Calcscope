@@ -9,6 +9,7 @@
 
 | Simulation | Implementation | Status | Evidence | Known limitation |
 |---|---|---|---|---|
+| Schematic engineering units | Shared parser converts SI prefixes and supported Ω/F/H/V/A/V-per-V suffixes to base SI | Verified for covered notation and input rejection cases | Core tests cover prefix scaling, textual/symbol units, scientific notation, unit mismatch and overflow; Playwright changes a divider resistor using `4.7 kΩ` and checks its solved voltage | Prefix parsing is currently used in schematic part values; other lab controls remain unit-specific numeric fields |
 | RC transient | Closed-form `vC(t) = V(1-exp(-t/RC))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no parasitics |
 | RL transient | Closed-form `i(t) = V/R(1-exp(-Rt/L))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no winding resistance |
 | Analog schematic DC | Modified nodal analysis in `circuit.js` | Verified for supported ideal DC networks | Independent 5 V resistor-divider KCL/Ohm's-law reference; RC open-circuit and RL short-circuit limiting cases; per-node internal KCL residual report | Ideal components only; floating/singular networks are rejected |
@@ -37,7 +38,7 @@
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` with analytic coefficient-derived magnitude/phase response | Partial | EMA response tested at DC and Nyquist against `alpha/(2-alpha)`; phase lag checked | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views; UI labels the lab experimental | Experimental | Sinusoidal/noise model checks; ECE workspace exposes the approximation and model boundaries | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
 | Op-amp | Dedicated calculator with gain, saturation and deterministic tolerance draws; schematic solver uses a finite-gain VCVS model | Verified for ideal calculator gain and covered finite-gain feedback case | Inverting/non-inverting gain references; schematic feedback test checks DC, AC and transient output against expected closed-loop gain | Schematic model has no rails, saturation, bias current, GBW, noise or slew rate; no nonlinear transistor model |
-| Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses plus a finite-gain three-terminal op-amp VCVS | Verified for covered ideal linear and op-amp cases | `calcscope.test.js` DC divider, AC cutoff/sweep, RC/RL/RLC transient and closed-loop inverting-amplifier DC/AC/transient references; Playwright verifies Bode, transient and op-amp starter behavior | Op-amp has no supply rails, saturation, bias currents, bandwidth, noise or slew limit; no nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
+| Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses plus a finite-gain three-terminal op-amp VCVS | Verified for covered ideal linear and op-amp cases | `calcscope.test.js` DC divider, AC cutoff/sweep, RC/RL/RLC transient and closed-loop inverting-amplifier DC/AC/transient references; Playwright verifies SI-unit conversion, Bode, transient and op-amp starter behavior | Op-amp has no supply rails, saturation, bias currents, bandwidth, noise or slew limit; no nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | AND, OR, XOR, NAND, NOR, XNOR and NOT truth tables; clock-stepped modulo-16 counter; sampled rising-edge detector FSM; setup/hold timing view | Verified for implemented gate and state-transition behavior | `digital-logic.js` tests all two-input truth tables, NOT outputs, modulo-16 wrap, pulse edge sequences and invalid counter state; Playwright checks interactive counter and FSM updates | Behavioral educational models only; no HDL compile or circuit-netlist synthesis |
@@ -61,11 +62,11 @@
 
 Current automated evidence (latest local run):
 
-- Browser/core suite: 88 passed, 0 failed.
-- ECE feature checks: 27 passed, 0 failed.
+- Browser/core suite: 89 passed, 0 failed.
+- ECE feature checks: 28 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 22 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 23 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

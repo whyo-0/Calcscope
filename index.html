@@ -562,7 +562,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script src="digital-logic.js"></script><script src="ml-workbench.js"></script><script src="control-systems.js"></script><script src="semiconductor-lab.js"></script><script src="ode-solver.js"></script><script src="laplace-transform.js"></script><script>
+<script src="engineering-units.js"></script><script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script src="digital-logic.js"></script><script src="ml-workbench.js"></script><script src="control-systems.js"></script><script src="semiconductor-lab.js"></script><script src="ode-solver.js"></script><script src="laplace-transform.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -1615,7 +1615,7 @@ function circuitRefresh(){circuitDraw();circuitPropertiesRefresh()}
 function circuitPropertiesRefresh(){
  const part=circuit.components.find(item=>item.id===circuit.selected),box=$('circuitProperties');
  if(!part){box.innerHTML='<div class="labHint">Select a part to edit its value and label. Ground symbols share the same reference node.</div>';return}
- const def=circuitTypes[part.type],isReference=part.type==='reference',valueField=part.type==='ground'||isReference?'':'<label>'+(part.type==='opamp'?'Open-loop gain (V/V)':'Value ('+escapeHtml(def.unit)+')')+' <input id="circuitValue" type="number" min="'+(part.type==='opamp'?'1':'')+'" max="'+(part.type==='opamp'?'1000000':'')+'" step="any" value="'+escapeHtml(String(part.value))+'"></label>';
+ const def=circuitTypes[part.type],isReference=part.type==='reference',valueField=part.type==='ground'||isReference?'':'<label>'+(part.type==='opamp'?'Open-loop gain (V/V)':'Value ('+escapeHtml(def.unit)+')')+' <input id="circuitValue" type="text" inputmode="decimal" value="'+escapeHtml(String(part.value))+'" placeholder="'+(part.type==='resistor'?'1 kΩ':part.type==='capacitor'?'1 µF':part.type==='inductor'?'10 mH':part.type==='vsource'?'5 V':part.type==='isource'?'1 mA':'100 kV/V')+'"></label>';
  const referenceFields=isReference?'<label>Generic terminal count (not a datasheet pinout) <input id="circuitPinCount" type="number" min="1" max="12" step="1" value="'+escapeHtml(String(part.referencePinCount||2))+'"></label><label>Manufacturer part number (optional) <input id="circuitMpn" type="text" maxlength="80" value="'+escapeHtml(part.mpn||'')+'" placeholder="Add a specific MPN when known"></label>':'';
  box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+referenceFields+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(isReference?'planning block only; this family has no implemented simulation model.':part.type==='opamp'?'three-terminal finite-gain VCVS; no rails, saturation, bias current, bandwidth, noise, or slew limit.':part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>'+(part.catalogFamily?'<div class="circuitNote">Catalog family: '+escapeHtml(part.catalogFamily)+(isReference?'. Terminals are generic placeholders, not a verified package or pinout.':' · simulated as an ideal '+escapeHtml(def.name.toLowerCase())+'; family-specific behavior is not modeled.')+'</div>':'');
  $('circuitLabel').oninput=e=>{part.label=e.target.value.slice(0,40)||def.symbol;circuitInvalidateResults();circuitDraw()};
@@ -1628,8 +1628,10 @@ function circuitPropertiesRefresh(){
   $('circuitMpn').oninput=e=>{part.mpn=e.target.value.slice(0,80);circuitInvalidateResults();circuitDraw()};
  }
  if(part.type!=='ground'&&!isReference)$('circuitValue').oninput=e=>{
-  if(e.target.value.trim()===''){circuit.invalidEdit=true;circuitStatus('Enter a finite '+def.unit+' value before running the solver.');return}
-  const value=Number(e.target.value);if(!Number.isFinite(value)||(['resistor','capacitor','inductor'].includes(part.type)&&value<=0)){circuit.invalidEdit=true;circuitStatus('Passive component values must be finite and greater than zero.');return}
+  let value;
+  try{value=globalThis.CalcScopeUnits.parseEngineeringValue(e.target.value,def.unit)}
+  catch(error){circuit.invalidEdit=true;circuitStatus(error.message);return}
+  if((['resistor','capacitor','inductor'].includes(part.type)&&value<=0)||(part.type==='opamp'&&(value<1||value>1e6))){circuit.invalidEdit=true;circuitStatus(part.type==='opamp'?'Open-loop gain must be from 1 to 1e6 V/V.':'Passive component values must be finite and greater than zero.');return}
   part.value=value;circuit.invalidEdit=false;circuitInvalidateResults();circuitDraw();circuitStatus('Part value updated. Run DC analysis again to calculate the circuit.');
  };
  $('circuitRotatePart').onclick=circuitRotate;

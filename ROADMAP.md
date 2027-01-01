@@ -36,7 +36,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 ## P1 — shared engineering engine
 
 - [ ] Move browser laboratory calculations into a dedicated tested module.
-- [ ] Add unit-based input validation and explicit SI conversion.
+- [x] Add finite-value, unit-aware SI-prefix parsing and base-unit conversion for schematic components and op-amp gain.
 - [x] Add phase margin, gain margin and pole reference tests for the supported control-system forms.
 - [x] Add an analog schematic canvas and ideal DC netlist solver for R/C/L, independent sources and ground.
 - [x] Report per-node DC KCL residuals as an internal solver consistency check; this is not an independent simulator comparison.

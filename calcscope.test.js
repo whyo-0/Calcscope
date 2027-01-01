@@ -2,6 +2,7 @@
 const vm=require('vm'),fs=require('fs');
 const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k==='length'?0:P(),apply:()=>P(),set:()=>true,construct:()=>P()});
 global.document=P();global.window=P();global.Path2D=function(){return P()};global.requestAnimationFrame=()=>1;
+vm.runInThisContext(fs.readFileSync(__dirname+'/engineering-units.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
@@ -16,6 +17,16 @@ const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
 (async()=>{
+await T('engineering SI-prefix parser converts accepted units to base SI values and rejects mismatches',()=>{
+ const parse=CalcScopeUnits.parseEngineeringValue;
+ near(parse('4.7 kΩ','Ω'),4700,1e-12,'kilo-ohm');near(parse('2.2 µF','F'),2.2e-6,1e-18,'microfarad');
+ near(parse('10mH','H'),.01,1e-15,'millihenry');near(parse('5 V','V'),5,1e-12,'volt');
+ near(parse('1 mA','A'),.001,1e-15,'milliampere');near(parse('100k','V/V'),100000,1e-8,'unitless gain prefix');
+ near(parse('2 megohms','Ω'),2e6,1e-6,'textual mega-ohm');near(parse('1e3','Ω'),1000,1e-12,'scientific notation');
+ for(const[value,unit]of[['','Ω'],['Infinity','V'],['1 kV','Ω'],['1 MΩ','F'],['1e999','A'],['1 mV','V/V']]){
+  let rejected=false;try{parse(value,unit)}catch{rejected=true}ok(rejected,'invalid engineering value accepted: '+value+' '+unit);
+ }
+});
 await T('digital gates, four-bit counter and sampled edge detector follow their truth tables',()=>{
  const gates={AND:[[false,false,false],[false,true,false],[true,false,false],[true,true,true]],OR:[[false,false,false],[false,true,true],[true,false,true],[true,true,true]],XOR:[[false,false,false],[false,true,true],[true,false,true],[true,true,false]],NAND:[[false,false,true],[false,true,true],[true,false,true],[true,true,false]],NOR:[[false,false,true],[false,true,false],[true,false,false],[true,true,false]],XNOR:[[false,false,true],[false,true,false],[true,false,false],[true,true,true]]};
  for(const [gate,rows] of Object.entries(gates))for(const [a,b,y] of rows)ok(CalcScopeDigitalLogic.evaluateGate(gate,a,b)===y,gate+' truth case failed');

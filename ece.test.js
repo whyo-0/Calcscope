@@ -3,6 +3,7 @@
 const fs = require('fs');
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const circuit = fs.readFileSync(__dirname + '/circuit.js', 'utf8');
+const units = fs.readFileSync(__dirname + '/engineering-units.js', 'utf8');
 
 let passed = 0;
 let failed = 0;
@@ -214,6 +215,13 @@ test('schematic editor exposes a tested finite-gain op-amp model and inverting s
   ok(html.includes('value="opamp-inverting"'), 'inverting op-amp starter option');
   ok(circuit.includes("'opamp'") && circuit.includes('addVcvBranch'), 'finite-gain VCVS stamps in the circuit solver');
   ok(html.includes('no rails, saturation, bias current, bandwidth, noise, or slew limit'), 'op-amp model limitations are explicit');
+});
+
+test('schematic values use the shipped SI-prefix parser in browser and desktop builds', () => {
+  ok(html.includes('CalcScopeUnits.parseEngineeringValue'), 'schematic inspector must convert engineering values');
+  ok(units.includes('return { parseEngineeringValue }'), 'unit parser API');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('engineering-units.js'), 'browser build must include the unit parser');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"engineering-units.js"'), 'desktop package must include the unit parser');
 });
 
 test('component catalog workspace supports search, category filtering and family details', () => {

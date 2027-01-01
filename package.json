@@ -26,6 +26,7 @@
     "files": [
       "electron/**/*",
       "index.html",
+      "engineering-units.js",
       "circuit.js",
       "component-catalog.js",
       "signal-processing.js",

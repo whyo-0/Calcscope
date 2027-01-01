@@ -152,6 +152,25 @@ test('schematic inverting op-amp starter solves a bounded closed-loop gain', asy
   expect(pageErrors).toEqual([]);
 });
 
+test('schematic accepts SI-prefixed component values and converts them to base SI', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('divider');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  await page.evaluate(() => {
+    circuit.selected = circuit.components.find(part => part.label === 'R1').id;
+    circuitPropertiesRefresh();
+  });
+  await page.locator('#circuitValue').fill('4.7 kΩ');
+  await expect.poll(() => page.evaluate(() => circuit.components.find(part => part.label === 'R1').value)).toBe(4700);
+  await page.getByRole('button', { name: 'SIMULATE DC' }).click();
+  await expect(page.locator('#circuitResults')).toContainText('R2 (Resistor): V = 0.877193 V');
+  expect(pageErrors).toEqual([]);
+});
+
 test('DSP workbench plots autocorrelation from its generated input samples', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
