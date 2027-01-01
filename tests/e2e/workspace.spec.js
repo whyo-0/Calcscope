@@ -138,6 +138,20 @@ test('schematic transient analysis plots a backward-Euler RC step response', asy
   expect(pageErrors).toEqual([]);
 });
 
+test('schematic inverting op-amp starter solves a bounded closed-loop gain', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('opamp-inverting');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  await page.getByRole('button', { name: 'SIMULATE DC' }).click();
+  await expect(page.locator('#circuitResults')).toContainText('U1 (Finite-gain op-amp): V = -9.99');
+  await expect(page.locator('#circuitResults')).toContainText('finite-gain VCVS without power rails');
+  expect(pageErrors).toEqual([]);
+});
+
 test('DSP workbench plots autocorrelation from its generated input samples', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

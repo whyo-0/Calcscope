@@ -245,6 +245,19 @@ await T('analog DC solver: resistor-divider node voltage and branch current matc
  ok(result.maxKclResidualA<1e-12,'divider KCL residual '+result.maxKclResidualA);
  for(const[node,residual]of Object.entries(result.nodeKclResiduals))near(residual,0,1e-12,node+' KCL residual');
 });
+await T('finite-gain schematic op-amp supports closed-loop DC, AC and transient analysis',()=>{
+ const parts=[{id:'v',type:'vsource',value:1},{id:'rin',type:'resistor',value:10000},{id:'rf',type:'resistor',value:100000},{id:'u',type:'opamp',value:100000},{id:'g',type:'ground'}];
+ const wires=[['v',0,'rin',0],['rin',1,'u',1],['u',0,'g',0],['u',2,'rf',0],['rf',1,'u',1],['v',1,'g',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const schematic={components:parts,wires},dc=CalcScopeCircuit.solveDc(schematic);
+ near(dc.components.u.voltage,-9.99,.02,'inverting amplifier DC output');
+ ok(dc.maxKclResidualA<1e-10,'op-amp output KCL residual '+dc.maxKclResidualA);
+ const ac=CalcScopeCircuit.solveAc(schematic,1000);
+ near(ac.components.u.voltage.magnitude,Math.abs(dc.components.u.voltage),.02,'inverting amplifier AC gain');
+ const transient=CalcScopeCircuit.solveTransient(schematic,{stopTime:.01,steps:20});
+ near(transient.components.u.voltage[19],dc.components.u.voltage,.02,'inverting amplifier transient output');
+ let rejected=false;try{CalcScopeCircuit.validateSchematic({components:[{id:'u',type:'opamp',value:0}],wires:[]})}catch(error){rejected=/open-loop gain/.test(error.message)}ok(rejected,'invalid op-amp open-loop gain accepted');
+ rejected=false;try{CalcScopeCircuit.validateSchematic({components:[{id:'u',type:'opamp',value:1000},{id:'g',type:'ground'}],wires:[{from:{component:'u',pin:3},to:{component:'g',pin:0}}]})}catch(error){rejected=/invalid or missing terminal/.test(error.message)}ok(rejected,'nonexistent op-amp pin accepted');
+});
 await T('analog DC solver models an un-loaded RC node as zero current and a charged capacitor',()=>{
  const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
  const wires=[['v',0,'r',0],['r',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));

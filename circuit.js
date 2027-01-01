@@ -5,7 +5,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const TYPES = new Set(['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground', 'reference']);
+  const TYPES = new Set(['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'opamp', 'ground', 'reference']);
 
   function validateSchematic(schematic) {
     if (!schematic || !Array.isArray(schematic.components) || !Array.isArray(schematic.wires)) {
@@ -24,7 +24,7 @@
       }
       if (!TYPES.has(component.type)) throw new Error('Unsupported component type.');
       byId.set(component.id, component);
-      const count = component.type === 'ground' ? 1 : component.type === 'reference' ? component.referencePinCount : 2;
+      const count = component.type === 'ground' ? 1 : component.type === 'opamp' ? 3 : component.type === 'reference' ? component.referencePinCount : 2;
       if (component.type === 'reference' && (!Number.isInteger(count) || count < 1 || count > 12)) {
         throw new Error((component.label || 'Reference block') + ' needs 1–12 generic terminals.');
       }
@@ -32,7 +32,10 @@
       if (component.type !== 'ground' && component.type !== 'reference') {
         const value = Number(component.value);
         if (!Number.isFinite(value)) throw new Error((component.label || component.type) + ' needs a finite value.');
-        if (['resistor', 'capacitor', 'inductor'].includes(component.type) && value <= 0) {
+        if (component.type === 'opamp' && (value < 1 || value > 1e6)) {
+          throw new Error((component.label || 'Op-amp') + ' open-loop gain must be from 1 to 1e6 V/V.');
+        }
+        if (['resistor', 'capacitor', 'inductor', 'opamp'].includes(component.type) && value <= 0) {
           throw new Error((component.label || component.type) + ' value must be greater than zero.');
         }
       }
@@ -72,7 +75,7 @@
     };
 
     for (const component of components) {
-      const count = component.type === 'ground' ? 1 : 2;
+      const count = pins.get(component.id);
       for (let pin = 0; pin < count; pin++) {
         const key = component.id + ':' + pin;
         parent.set(key, key);
@@ -103,9 +106,19 @@
     return { components, nodeOf, rootToNode };
   }
 
+  function addVcvBranch(matrix, output, positive, negative, branchIndex, nodeCount, gain) {
+    const k = nodeCount + branchIndex;
+    if (output >= 0) {
+      matrix[output][k] += 1;
+      matrix[k][output] += 1;
+    }
+    if (positive >= 0) matrix[k][positive] -= gain;
+    if (negative >= 0) matrix[k][negative] += gain;
+  }
+
   function solveDc(schematic) {
     const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'DC');
-    const branches = components.filter(component => component.type === 'vsource' || component.type === 'inductor');
+    const branches = components.filter(component => component.type === 'vsource' || component.type === 'inductor' || component.type === 'opamp');
     const size = rootToNode.size + branches.length;
     if (!size) throw new Error('Add a source and at least one connected circuit element.');
     const matrix = Array.from({ length: size }, () => new Float64Array(size));
@@ -128,6 +141,11 @@
 
     for (const component of components) {
       if (component.type === 'ground') continue;
+      if (component.type === 'opamp') {
+        addVcvBranch(matrix, nodeOf(component, 2), nodeOf(component, 0), nodeOf(component, 1),
+          branchIndex.get(component.id), rootToNode.size, Number(component.value));
+        continue;
+      }
       const a = nodeOf(component, 0), b = nodeOf(component, 1), value = Number(component.value);
       if (component.type === 'resistor') addConductance(a, b, 1 / value);
       else if (component.type === 'capacitor') continue;
@@ -146,12 +164,13 @@
     const results = {};
     for (const component of components) {
       if (component.type === 'ground') continue;
-      const a = nodeOf(component, 0), b = nodeOf(component, 1);
+      const a = component.type === 'opamp' ? nodeOf(component, 2) : nodeOf(component, 0);
+      const b = component.type === 'opamp' ? -1 : nodeOf(component, 1);
       const va = a < 0 ? 0 : solution[a], vb = b < 0 ? 0 : solution[b];
       const voltage = va - vb;
       let current = 0;
       if (component.type === 'resistor') current = voltage / Number(component.value);
-      else if (component.type === 'vsource' || component.type === 'inductor') {
+      else if (component.type === 'vsource' || component.type === 'inductor' || component.type === 'opamp') {
         current = solution[rootToNode.size + branchIndex.get(component.id)];
       } else if (component.type === 'isource') current = Number(component.value);
       results[component.id] = { voltage, current, power: voltage * current, nodePlus: va, nodeMinus: vb };
@@ -160,7 +179,9 @@
     let groundKclSum = 0;
     for (const component of components) {
       if (component.type === 'ground') continue;
-      const a = nodeOf(component, 0), b = nodeOf(component, 1), current = results[component.id].current;
+      const a = component.type === 'opamp' ? nodeOf(component, 2) : nodeOf(component, 0);
+      const b = component.type === 'opamp' ? -1 : nodeOf(component, 1);
+      const current = results[component.id].current;
       if (a < 0) groundKclSum += current;
       else kclSums[a] += current;
       if (b < 0) groundKclSum -= current;
@@ -181,7 +202,7 @@
       throw new Error('AC analysis frequency must be a finite value greater than zero.');
     }
     const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'AC');
-    const sources = components.filter(component => component.type === 'vsource');
+    const sources = components.filter(component => component.type === 'vsource' || component.type === 'opamp');
     const size = rootToNode.size + sources.length;
     if (!size) throw new Error('Add a source and at least one connected circuit element.');
     const real = Array.from({ length: size }, () => new Float64Array(size));
@@ -203,6 +224,11 @@
     const sourceIndex = new Map(sources.map((component, index) => [component.id, index]));
     for (const component of components) {
       if (component.type === 'ground') continue;
+      if (component.type === 'opamp') {
+        addVcvBranch(real, nodeOf(component, 2), nodeOf(component, 0), nodeOf(component, 1),
+          sourceIndex.get(component.id), rootToNode.size, Number(component.value));
+        continue;
+      }
       const a = nodeOf(component, 0), b = nodeOf(component, 1), value = Number(component.value);
       if (component.type === 'resistor') addAdmittance(a, b, 1 / value, 0);
       else if (component.type === 'capacitor') addAdmittance(a, b, 0, omega * value);
@@ -234,7 +260,9 @@
     const results = {};
     for (const component of components) {
       if (component.type === 'ground') continue;
-      const a = nodeOf(component, 0), b = nodeOf(component, 1), va = nodeValue(a), vb = nodeValue(b);
+      const a = component.type === 'opamp' ? nodeOf(component, 2) : nodeOf(component, 0);
+      const b = component.type === 'opamp' ? -1 : nodeOf(component, 1);
+      const va = nodeValue(a), vb = nodeValue(b);
       const voltage = toPhasor(va.real - vb.real, va.imaginary - vb.imaginary);
       let current;
       if (component.type === 'resistor') current = toPhasor(voltage.real / Number(component.value), voltage.imaginary / Number(component.value));
@@ -244,7 +272,7 @@
       } else if (component.type === 'inductor') {
         const susceptance = -1 / (omega * Number(component.value));
         current = toPhasor(-voltage.imaginary * susceptance, voltage.real * susceptance);
-      } else if (component.type === 'vsource') {
+      } else if (component.type === 'vsource' || component.type === 'opamp') {
         const index = rootToNode.size + sourceIndex.get(component.id);
         current = toPhasor(solution.real[index], solution.imaginary[index]);
       } else current = toPhasor(Number(component.value), 0);
@@ -262,7 +290,7 @@
       throw new Error('AC sweep needs 2 to 200 logarithmically spaced points.');
     }
     const { components, rootToNode } = buildNodeNetwork(schematic, 'AC sweep');
-    const size = rootToNode.size + components.filter(component => component.type === 'vsource').length;
+    const size = rootToNode.size + components.filter(component => component.type === 'vsource' || component.type === 'opamp').length;
     if (!size) throw new Error('Add a source and at least one connected circuit element.');
     if (size * size * size * options.points > 25000000) {
       throw new Error('AC sweep workload exceeds the local browser limit; reduce circuit size or point count.');
@@ -297,7 +325,7 @@
       throw new Error('Transient analysis needs 2 to 1000 time steps.');
     }
     const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'transient');
-    const sources = components.filter(component => component.type === 'vsource');
+    const sources = components.filter(component => component.type === 'vsource' || component.type === 'opamp');
     const size = rootToNode.size + sources.length;
     if (!size) throw new Error('Add a source and at least one connected circuit element.');
     if (size * size * size * options.steps > 50000000) {
@@ -343,6 +371,11 @@
       };
       for (const component of components) {
         if (component.type === 'ground') continue;
+        if (component.type === 'opamp') {
+          addVcvBranch(matrix, nodeOf(component, 2), nodeOf(component, 0), nodeOf(component, 1),
+            sourceIndex.get(component.id), rootToNode.size, Number(component.value));
+          continue;
+        }
         const a = nodeOf(component, 0), b = nodeOf(component, 1), value = Number(component.value);
         if (component.type === 'resistor') addConductance(matrix, a, b, 1 / value);
         else if (component.type === 'capacitor') {
@@ -364,7 +397,8 @@
       }
       for (const component of components) {
         if (component.type === 'ground') continue;
-        const a = nodeOf(component, 0), b = nodeOf(component, 1);
+        const a = component.type === 'opamp' ? nodeOf(component, 2) : nodeOf(component, 0);
+        const b = component.type === 'opamp' ? -1 : nodeOf(component, 1);
         const voltage = nodeValue(a) - nodeValue(b);
         let current = 0;
         if (component.type === 'resistor') current = voltage / Number(component.value);
@@ -375,7 +409,7 @@
         } else if (component.type === 'inductor') {
           current = inductorCurrent.get(component.id) + dt / Number(component.value) * voltage;
           inductorCurrent.set(component.id, current);
-        } else if (component.type === 'vsource') current = solution[rootToNode.size + sourceIndex.get(component.id)];
+        }         else if (component.type === 'vsource' || component.type === 'opamp') current = solution[rootToNode.size + sourceIndex.get(component.id)];
         else if (component.type === 'isource') current = Number(component.value);
         results[component.id].voltage[step] = voltage;
         results[component.id].current[step] = current;

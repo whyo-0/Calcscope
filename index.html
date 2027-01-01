@@ -395,7 +395,7 @@ label{letter-spacing:.02em}
   <div class="designModes" role="tablist" aria-label="Design workspaces"><button id="designModeCircuit" class="on" role="tab" aria-selected="true">ANALOG SCHEMATIC</button><button id="designModeCatalog" role="tab" aria-selected="false">COMPONENT CATALOG</button><button id="designModeArchitecture" role="tab" aria-selected="false">PRODUCT ARCHITECTURE</button><span class="labHint">Build an electrical circuit, browse component families, or design product-level blocks.</span></div>
   <div id="circuitWorkspace">
    <div class="circuitToolbar">
-    <label for="circuitModel" class="chk">Starter circuit <select id="circuitModel"><option value="blank">Blank schematic</option><option value="divider">Resistor divider · 5 V</option><option value="rc">RC low-pass · DC equivalent</option><option value="rl">RL load · DC steady state</option></select></label>
+    <label for="circuitModel" class="chk">Starter circuit <select id="circuitModel"><option value="blank">Blank schematic</option><option value="divider">Resistor divider · 5 V</option><option value="rc">RC low-pass · DC equivalent</option><option value="rl">RL load · DC steady state</option><option value="opamp-inverting">Inverting op-amp · gain −10</option></select></label>
     <button id="circuitLoadModel">LOAD STARTER</button><button id="circuitToolSelect" class="on">SELECT</button><button id="circuitToolWire">WIRE</button><button id="circuitRotate">ROTATE</button><button id="circuitDelete">DELETE</button><button id="circuitClearWires">CLEAR WIRES</button><button id="circuitFit">FIT</button><button id="circuitRun">SIMULATE DC</button><label for="circuitAcFrequency" class="chk">AC frequency (Hz) <input id="circuitAcFrequency" type="number" min="0.001" max="1000000000" step="any" value="1000"></label><button id="circuitRunAc">SIMULATE AC</button><label for="circuitSweepStart" class="chk">Sweep start (Hz) <input id="circuitSweepStart" type="number" min="0.000001" max="1000000000" step="any" value="10"></label><label for="circuitSweepStop" class="chk">Sweep stop (Hz) <input id="circuitSweepStop" type="number" min="0.000001" max="1000000000" step="any" value="100000"></label><label for="circuitSweepPoints" class="chk">Points <input id="circuitSweepPoints" type="number" min="2" max="200" value="101"></label><button id="circuitRunSweep">AC SWEEP / BODE</button><label for="circuitTransientStop" class="chk">Stop time (s) <input id="circuitTransientStop" type="number" min="0.000000001" max="1000000" step="any" value="0.01"></label><label for="circuitTransientSteps" class="chk">Steps <input id="circuitTransientSteps" type="number" min="2" max="1000" value="400"></label><button id="circuitRunTransient">SIMULATE TRANSIENT</button><button id="circuitSave">SAVE</button><button id="circuitLoad">LOAD</button><button id="circuitJson">EXPORT JSON</button><button id="circuitPng">EXPORT PNG</button>
    </div>
    <div class="circuitGrid">
@@ -1456,6 +1456,7 @@ const circuitTypes={
  resistor:{name:'Resistor',symbol:'R',category:'Passive',unit:'Ω',value:1000,color:'#d9a066'},
  capacitor:{name:'Capacitor',symbol:'C',category:'Passive',unit:'F',value:1e-6,color:'#74d3d0'},
  inductor:{name:'Inductor',symbol:'L',category:'Passive',unit:'H',value:.01,color:'#c792ea'},
+ opamp:{name:'Finite-gain op-amp',symbol:'OP',category:'Active',unit:'V/V',value:100000,color:'#39c5ff'},
  vsource:{name:'Independent voltage source',symbol:'VS',category:'Source',unit:'V',value:5,color:'#ffb454'},
  isource:{name:'Independent current source',symbol:'IS',category:'Source',unit:'A',value:.001,color:'#ff8a70'},
  reference:{name:'Catalog reference block',symbol:'PART',category:'Reference only',unit:'',color:'#f0abfc'},
@@ -1476,6 +1477,7 @@ function circuitAdd(type,x,y){
 function circuitStatus(text){$('circuitStatus').textContent=text}
 function circuitPinOffsets(part){
  if(part.type==='ground')return[{x:0,y:-29}];
+ if(part.type==='opamp')return[{x:-43,y:-14},{x:-43,y:14},{x:43,y:0}];
  if(part.type!=='reference')return[{x:-43,y:0},{x:43,y:0}];
  const count=part.referencePinCount||2,left=Math.ceil(count/2),right=count-left,pins=[];
  for(let i=0;i<left;i++)pins.push({x:-64,y:left===1?0:-22+i*44/(left-1)});
@@ -1506,7 +1508,7 @@ let circuitFlowRaf=null,circuitFlowTime=0;
 function circuitMotionReduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function circuitFlowRows(){
  if(!circuit.lastResults)return[];
- const rows=circuit.components.map(part=>({part,current:circuit.lastResults.components[part.id]?.current})).filter(row=>Number.isFinite(row.current));
+ const rows=circuit.components.filter(part=>part.type!=='opamp').map(part=>({part,current:circuit.lastResults.components[part.id]?.current})).filter(row=>Number.isFinite(row.current));
  const maxCurrent=Math.max(0,...rows.map(row=>Math.abs(row.current))),threshold=Math.max(1e-12,maxCurrent*1e-8);
  return rows.filter(row=>Math.abs(row.current)>=threshold&&row.current!==0).map(row=>({...row,relative:Math.abs(row.current)/maxCurrent}));
 }
@@ -1588,6 +1590,10 @@ function circuitDraw(){
    g.beginPath();g.moveTo(-43,0);g.lineTo(-8,0);g.moveTo(-8,-14);g.lineTo(-8,14);g.moveTo(8,-14);g.lineTo(8,14);g.moveTo(8,0);g.lineTo(43,0);g.stroke();
   }else if(part.type==='inductor'){
    g.beginPath();g.moveTo(-43,0);g.lineTo(-24,0);for(let i=0;i<4;i++)g.arc(-18+i*12,0,6,Math.PI,0,false);g.lineTo(43,0);g.stroke();
+  }else if(part.type==='opamp'){
+   g.beginPath();g.moveTo(-27,-27);g.lineTo(-27,27);g.lineTo(29,0);g.closePath();g.stroke();
+   g.beginPath();g.moveTo(-43,-14);g.lineTo(-27,-14);g.moveTo(-43,14);g.lineTo(-27,14);g.moveTo(29,0);g.lineTo(43,0);g.stroke();
+   g.fillStyle=def.color;g.font='700 12px Segoe UI,system-ui,sans-serif';g.textAlign='center';g.fillText('+',-18,-8);g.fillText('−',-18,19);
   }else if(part.type==='vsource'||part.type==='isource'){
    g.beginPath();g.moveTo(-43,0);g.lineTo(-17,0);g.moveTo(17,0);g.lineTo(43,0);g.arc(0,0,17,0,TAU);g.stroke();
    g.strokeStyle=def.color;g.lineWidth=1.7;
@@ -1597,10 +1603,10 @@ function circuitDraw(){
    g.beginPath();g.moveTo(0,-29);g.lineTo(0,-13);g.moveTo(-14,-13);g.lineTo(14,-13);g.moveTo(-9,-7);g.lineTo(9,-7);g.moveTo(-4,-1);g.lineTo(4,-1);g.stroke();
   }
   g.restore();
-  if(selected){g.strokeStyle='#f0abfc';g.lineWidth=1;g.setLineDash([3,3]);g.strokeRect(part.x-(part.type==='reference'?74:54),part.y-(part.type==='reference'?42:27),part.type==='reference'?148:108,part.type==='reference'?86:58);g.setLineDash([])}
+  if(selected){g.strokeStyle='#f0abfc';g.lineWidth=1;g.setLineDash([3,3]);g.strokeRect(part.x-(part.type==='reference'?74:54),part.y-(part.type==='reference'?42:part.type==='opamp'?42:27),part.type==='reference'?148:108,part.type==='reference'?86:part.type==='opamp'?84:58);g.setLineDash([])}
   const pins=circuitPartPins(part);g.fillStyle='#c9d1d9';for(const pin of pins){g.beginPath();g.arc(pin.x,pin.y,3.3,0,TAU);g.fill()}
   g.fillStyle=def.color;g.font='600 12px Segoe UI,system-ui,sans-serif';g.textAlign='center';g.fillText(part.label,part.x,part.y+(part.type==='reference'?57:39));
-  if(part.type!=='ground'&&part.type!=='reference'){const unit=def.unit==='Ω'?' Ω':def.unit==='F'?' F':def.unit==='H'?' H':' '+def.unit;g.fillStyle='#bdc6cf';g.font='11px Segoe UI,system-ui,sans-serif';g.fillText(String(part.value)+unit,part.x,part.y+54)}
+  if(part.type!=='ground'&&part.type!=='reference'){const unit=def.unit==='Ω'?' Ω':def.unit==='F'?' F':def.unit==='H'?' H':' '+def.unit;g.fillStyle='#bdc6cf';g.font='11px Segoe UI,system-ui,sans-serif';g.fillText(String(part.value)+unit,part.x,part.y+(part.type==='opamp'?55:54))}
  }
  circuitDrawCurrentIndicators(g);
  g.restore();
@@ -1609,9 +1615,9 @@ function circuitRefresh(){circuitDraw();circuitPropertiesRefresh()}
 function circuitPropertiesRefresh(){
  const part=circuit.components.find(item=>item.id===circuit.selected),box=$('circuitProperties');
  if(!part){box.innerHTML='<div class="labHint">Select a part to edit its value and label. Ground symbols share the same reference node.</div>';return}
- const def=circuitTypes[part.type],isReference=part.type==='reference',valueField=part.type==='ground'||isReference?'':'<label>Value ('+escapeHtml(def.unit)+') <input id="circuitValue" type="number" step="any" value="'+escapeHtml(String(part.value))+'"></label>';
+ const def=circuitTypes[part.type],isReference=part.type==='reference',valueField=part.type==='ground'||isReference?'':'<label>'+(part.type==='opamp'?'Open-loop gain (V/V)':'Value ('+escapeHtml(def.unit)+')')+' <input id="circuitValue" type="number" min="'+(part.type==='opamp'?'1':'')+'" max="'+(part.type==='opamp'?'1000000':'')+'" step="any" value="'+escapeHtml(String(part.value))+'"></label>';
  const referenceFields=isReference?'<label>Generic terminal count (not a datasheet pinout) <input id="circuitPinCount" type="number" min="1" max="12" step="1" value="'+escapeHtml(String(part.referencePinCount||2))+'"></label><label>Manufacturer part number (optional) <input id="circuitMpn" type="text" maxlength="80" value="'+escapeHtml(part.mpn||'')+'" placeholder="Add a specific MPN when known"></label>':'';
- box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+referenceFields+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(isReference?'planning block only; this family has no implemented simulation model.':part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>'+(part.catalogFamily?'<div class="circuitNote">Catalog family: '+escapeHtml(part.catalogFamily)+(isReference?'. Terminals are generic placeholders, not a verified package or pinout.':' · simulated as an ideal '+escapeHtml(def.name.toLowerCase())+'; family-specific behavior is not modeled.')+'</div>':'');
+ box.innerHTML='<label>Reference <input id="circuitLabel" type="text" maxlength="40" value="'+escapeHtml(part.label)+'"></label>'+valueField+referenceFields+'<button id="circuitRotatePart" type="button" style="margin-top:8px">ROTATE 90°</button><div class="circuitNote">'+escapeHtml(def.name)+' · '+(isReference?'planning block only; this family has no implemented simulation model.':part.type==='opamp'?'three-terminal finite-gain VCVS; no rails, saturation, bias current, bandwidth, noise, or slew limit.':part.type==='inductor'?'ideal inductor is a short in DC steady state':part.type==='capacitor'?'ideal capacitor is open in DC steady state':part.type==='ground'?'global reference node': 'ideal lumped component')+'</div>'+(part.catalogFamily?'<div class="circuitNote">Catalog family: '+escapeHtml(part.catalogFamily)+(isReference?'. Terminals are generic placeholders, not a verified package or pinout.':' · simulated as an ideal '+escapeHtml(def.name.toLowerCase())+'; family-specific behavior is not modeled.')+'</div>':'');
  $('circuitLabel').oninput=e=>{part.label=e.target.value.slice(0,40)||def.symbol;circuitInvalidateResults();circuitDraw()};
  if(isReference){
   $('circuitPinCount').onchange=e=>{
@@ -1635,7 +1641,7 @@ function circuitPaletteBuild(){
 function circuitFit(){
  if(!circuit.components.length){circuit.zoom=1;circuit.offset={x:0,y:0};circuitDraw();return}
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
- for(const part of circuit.components){const margin=part.type==='reference'?78:58;minX=Math.min(minX,part.x-margin);maxX=Math.max(maxX,part.x+margin);minY=Math.min(minY,part.y-(part.type==='reference'?52:38));maxY=Math.max(maxY,part.y+(part.type==='reference'?70:60))}
+ for(const part of circuit.components){const margin=part.type==='reference'?78:58;minX=Math.min(minX,part.x-margin);maxX=Math.max(maxX,part.x+margin);minY=Math.min(minY,part.y-(part.type==='reference'?52:part.type==='opamp'?48:38));maxY=Math.max(maxY,part.y+(part.type==='reference'?70:part.type==='opamp'?72:60))}
  const width=Math.max(1,maxX-minX),height=Math.max(1,maxY-minY),pad=65;
  circuit.zoom=Math.max(.35,Math.min(1.7,(circuit.W-pad*2)/width,(circuit.H-pad*2)/height));
  circuit.offset={x:(circuit.W-width*circuit.zoom)/2-minX*circuit.zoom,y:(circuit.H-height*circuit.zoom)/2-minY*circuit.zoom};circuitDraw();
@@ -1650,7 +1656,7 @@ function circuitRun(){
   for(const part of circuit.components){if(part.type==='ground')continue;const r=results.components[part.id];lines.push('  '+part.label+' ('+circuitTypes[part.type].name+'): V = '+r.voltage.toPrecision(6)+' V, I = '+r.current.toPrecision(6)+' A, P = '+r.power.toPrecision(6)+' W')}
   lines.push('','Internal KCL residuals (sum of currents leaving each node; solver consistency check only):','  Maximum |sum I| = '+results.maxKclResidualA.toExponential(3)+' A');
   for(const[node,residual]of Object.entries(results.nodeKclResiduals))lines.push('  '+node+' = '+residual.toExponential(3)+' A');
-  lines.push('','Model: capacitors are open circuits and inductors are ideal shorts at DC steady state. Transient analysis uses a separate bounded backward-Euler model.');
+  lines.push('','Model: capacitors are open circuits and inductors are ideal shorts at DC steady state. The op-amp is a finite-gain VCVS without power rails or nonlinear limits. Transient analysis uses a separate bounded backward-Euler model.');
   $('circuitResults').textContent=lines.join('\n');circuitStatus('DC operating point solved for '+circuit.components.length+' placed parts.');circuitFlowSync();
  }catch(error){circuitInvalidateResults();$('circuitResults').textContent='DC analysis failed: '+error.message;circuitStatus(error.message);circuitDraw()}
 }
@@ -1664,7 +1670,7 @@ function circuitRunAc(){
   for(const[name,value]of Object.entries(results.nodeVoltages))lines.push('  '+name+' = '+circuitFormatPhasor(value)+' V');
   lines.push('','Component responses:');
   for(const part of circuit.components){if(part.type==='ground')continue;const r=results.components[part.id];lines.push('  '+part.label+' ('+circuitTypes[part.type].name+'): V = '+circuitFormatPhasor(r.voltage)+' V, I = '+circuitFormatPhasor(r.current)+' A')}
-  lines.push('','Model: ideal linear R/C/L components and independent sources; one frequency point only. No sweep, parasitics, nonlinear devices or SPICE accuracy is implied.');
+  lines.push('','Model: ideal linear R/C/L components, finite-gain op-amp VCVS and independent sources; one frequency point only. No power rails, parasitics, nonlinear devices or SPICE accuracy is implied.');
   $('circuitResults').textContent=lines.join('\n');circuitStatus('AC phasor operating point solved at '+frequency+' Hz.');circuitFlowUpdateLabel();circuitDraw();
  }catch(error){circuitInvalidateResults();$('circuitResults').textContent='AC analysis failed: '+error.message;circuitStatus(error.message);circuitDraw()}
 }
@@ -1743,7 +1749,7 @@ function circuitRunSweep(){
   circuit.lastResults=null;circuit.lastAcResults=null;circuitTransientClear();circuit.lastSweepResults=result;circuitFlowStop();circuitFlowUpdateLabel();
   circuitSweepSetOptions(result);circuitSweepDraw();
   const selected=$('circuitSweepOutput').value,trace=result.nodeVoltages[selected],middle=Math.floor(trace.length/2);
-  const lines=['IDEAL AC BODE SWEEP','RMS source magnitudes at 0° phase · logarithmically spaced frequency points','Range: '+result.startHz.toPrecision(5)+' to '+result.stopHz.toPrecision(5)+' Hz · points: '+result.points,'Selected output: '+selected+' voltage','At '+result.frequencies[0].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[0])+' V','At '+result.frequencies[middle].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[middle])+' V','At '+result.frequencies[result.points-1].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[result.points-1])+' V','Model: ideal linear R/C/L components and independent sources; this is a sampled sweep, not nonlinear SPICE.'];
+  const lines=['IDEAL AC BODE SWEEP','RMS source magnitudes at 0° phase · logarithmically spaced frequency points','Range: '+result.startHz.toPrecision(5)+' to '+result.stopHz.toPrecision(5)+' Hz · points: '+result.points,'Selected output: '+selected+' voltage','At '+result.frequencies[0].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[0])+' V','At '+result.frequencies[middle].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[middle])+' V','At '+result.frequencies[result.points-1].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[result.points-1])+' V','Model: ideal linear R/C/L components, finite-gain op-amp VCVS and independent sources; sampled sweep only, not nonlinear SPICE.'];
   $('circuitResults').textContent=lines.join('\n');circuitStatus('AC sweep computed at '+result.points+' logarithmically spaced frequencies.');circuitDraw();
  }catch(error){circuitInvalidateResults();$('circuitResults').textContent='AC sweep failed: '+error.message;circuitStatus(error.message);circuitDraw()}
 }
@@ -1756,7 +1762,7 @@ function circuitRunTransient(){
   circuitTransientSetOptions(result);circuitTransientDraw();
   const selected=$('circuitTransientOutput').value,parts=selected.split('|');
   const selectedSeries=parts[0]==='node'?result.nodeVoltages[parts[1]]:result.components[decodeURIComponent(parts[1]||'')][parts[0]];
-  const lines=['IDEAL TRANSIENT RESPONSE · BACKWARD EULER','Constant independent sources are applied from the first time step.','Stop time: '+stopTime.toPrecision(5)+' s · Δt: '+result.timeStep.toExponential(4)+' s · samples: '+steps,'Initial capacitor voltage: 0 V · initial inductor current: 0 A','First recorded sample: t = Δt (the initial state is not emitted as a sample).','Selected trace at stop time: '+selectedSeries[steps-1].toPrecision(6),'Model: ideal linear R/C/L components and independent constant sources; backward Euler is numerically dissipative and accuracy depends on the selected time step.'];
+  const lines=['IDEAL TRANSIENT RESPONSE · BACKWARD EULER','Constant independent sources are applied from the first time step.','Stop time: '+stopTime.toPrecision(5)+' s · Δt: '+result.timeStep.toExponential(4)+' s · samples: '+steps,'Initial capacitor voltage: 0 V · initial inductor current: 0 A','First recorded sample: t = Δt (the initial state is not emitted as a sample).','Selected trace at stop time: '+selectedSeries[steps-1].toPrecision(6),'Model: ideal linear R/C/L components, finite-gain op-amp VCVS and independent sources; backward Euler is step-size dependent, with no op-amp rails or nonlinear limits.'];
   $('circuitResults').textContent=lines.join('\n');circuitStatus('Transient response computed with '+steps+' backward-Euler steps.');circuitDraw();
  }catch(error){circuitInvalidateResults();$('circuitResults').textContent='Transient analysis failed: '+error.message;circuitStatus(error.message);circuitDraw()}
 }
@@ -1774,9 +1780,14 @@ function circuitStarter(name){
  }else if(name==='rl'){
   const r=add('resistor',270,210,'R1'),inductor=add('inductor',450,210,'L1'),g1=add('ground',570,280,'GND2');
   wire(source,0,r,0);wire(r,1,inductor,0);wire(inductor,1,g1,0);
+ }else if(name==='opamp-inverting'){
+  source.value=1;
+  const input=add('resistor',270,260,'Rin'),amp=add('opamp',500,260,'U1'),feedback=add('resistor',680,290,'Rf'),noninvertingGround=add('ground',457,271,'GND+');
+  input.value=10000;feedback.value=100000;
+  wire(source,0,input,0);wire(input,1,amp,1);wire(amp,0,noninvertingGround,0);wire(amp,2,feedback,0);wire(feedback,1,amp,1);
  }else{c.components=[];c.wires=[]}
  circuit.components=c.components;circuit.wires=c.wires;circuit.selected=null;circuitInvalidateResults();circuit.invalidEdit=false;circuitRefresh();circuitFit();
- $('circuitResults').textContent='Starter schematic loaded. Run DC analysis to calculate its operating point. Capacitors are open and inductors are shorted in this solver.';
+ $('circuitResults').textContent=name==='opamp-inverting'?'Inverting amplifier starter loaded: 1 V input, 10 kΩ input and 100 kΩ feedback resistors. Run DC analysis; finite open-loop gain makes the closed-loop gain approach −10.':'Starter schematic loaded. Run DC analysis to calculate its operating point. Capacitors are open and inductors are shorted in this solver.';
  circuitStatus(name==='blank'?'Blank analog schematic ready.':'Starter circuit loaded: '+$('circuitModel').selectedOptions[0].textContent+'.');
 }
 function circuitSave(){

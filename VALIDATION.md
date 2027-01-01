@@ -33,11 +33,11 @@
 | Browser control systems | First-/second-order continuous-time models, optional unity negative feedback, RK4 time response and sampled open-loop margin estimates | Verified for covered models | Analytical DC gains, poles and first-order Bode corner; bounded step/impulse traces and under-resolution rejection | Only stable first-/second-order low-pass forms; phase margin is interpolated from the sampled sweep, gain margin is infinite for these forms; no general PID or arbitrary transfer-function editor |
 | Semiconductor education models | Shockley PN diode, piecewise NPN BJT, long-channel square-law NMOS and a square-law CMOS inverter | Verified for covered equations and regions | Reverse diode saturation, BJT cutoff/active/saturation labels, NMOS cutoff/triode/saturation curves, symmetric inverter switching point and bounded delay/power calculations | No nonlinear SPICE, short-channel/body/subthreshold effects, process corners, temperature feedback or manufacturer-specific models; CMOS delay and power are first-order estimates |
 | Engineering notebook | Local experiment settings, selected lab mode, user notes, last result text, JSON report export, and bounded per-experiment revision history with restore and A/B capture | Verified for save/restore/export flow | Playwright verifies notebook mode and control settings plus saving, comparing and restoring counter revisions | Stores text summaries, not full simulation arrays; no collaborative sync |
-| FIR filter | Direct moving-average/custom-coefficient convolution and coefficient-derived magnitude/phase response | Partial | Reference convolution samples; normalized two-tap z-domain response tested at DC, quarter-rate and Nyquist | No spectral-window design or automated cutoff/ripple synthesis |
+| FIR filter | Direct moving-average/custom-coefficient convolution, windowed-sinc low-pass design using rectangular/Hann/Hamming/Blackman windows, and coefficient-derived magnitude/phase response | Verified for designed coefficient properties and covered responses | Reference convolution samples; designed coefficients are symmetric and unit-DC normalized across all four windows; cutoff/tap/window bounds, a 51-tap low-pass response and interactive project save/restore are tested | Windowed-sinc design does not independently guarantee exact cutoff, ripple, or transition-band specifications; no automated equiripple or least-squares synthesis |
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` with analytic coefficient-derived magnitude/phase response | Partial | EMA response tested at DC and Nyquist against `alpha/(2-alpha)`; phase lag checked | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views; UI labels the lab experimental | Experimental | Sinusoidal/noise model checks; ECE workspace exposes the approximation and model boundaries | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
-| Op-amp | Ideal gain, saturation and deterministic tolerance draws | Experimental | Ideal inverting/non-inverting reference gains | No nonlinear transistor, rail recovery, GBW or noise model |
-| Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses | Verified for tested ideal network cases | `calcscope.test.js` DC divider, AC cutoff/sweep, and RC/RL/RLC transient references; Playwright verifies Bode and transient response plotting | No nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
+| Op-amp | Dedicated calculator with gain, saturation and deterministic tolerance draws; schematic solver uses a finite-gain VCVS model | Verified for ideal calculator gain and covered finite-gain feedback case | Inverting/non-inverting gain references; schematic feedback test checks DC, AC and transient output against expected closed-loop gain | Schematic model has no rails, saturation, bias current, GBW, noise or slew rate; no nonlinear transistor model |
+| Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses plus a finite-gain three-terminal op-amp VCVS | Verified for covered ideal linear and op-amp cases | `calcscope.test.js` DC divider, AC cutoff/sweep, RC/RL/RLC transient and closed-loop inverting-amplifier DC/AC/transient references; Playwright verifies Bode, transient and op-amp starter behavior | Op-amp has no supply rails, saturation, bias currents, bandwidth, noise or slew limit; no nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | AND, OR, XOR, NAND, NOR, XNOR and NOT truth tables; clock-stepped modulo-16 counter; sampled rising-edge detector FSM; setup/hold timing view | Verified for implemented gate and state-transition behavior | `digital-logic.js` tests all two-input truth tables, NOT outputs, modulo-16 wrap, pulse edge sequences and invalid counter state; Playwright checks interactive counter and FSM updates | Behavioral educational models only; no HDL compile or circuit-netlist synthesis |
@@ -59,13 +59,13 @@
     npm run test:e2e
     npm run build
 
-Current automated evidence:
+Current automated evidence (latest local run):
 
-- Browser/core suite: 86 passed, 0 failed.
-- ECE feature checks: 26 passed, 0 failed.
+- Browser/core suite: 88 passed, 0 failed.
+- ECE feature checks: 27 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 20 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 22 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

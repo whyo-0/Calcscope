@@ -2,6 +2,7 @@
 // Static feature and mathematical invariant checks for the browser ECE expansion.
 const fs = require('fs');
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const circuit = fs.readFileSync(__dirname + '/circuit.js', 'utf8');
 
 let passed = 0;
 let failed = 0;
@@ -201,12 +202,18 @@ test('analog schematic workspace has dedicated DC, AC sweep/Bode and transient a
   for (const id of ['designModeCircuit', 'designModeArchitecture', 'circuitCanvas', 'circuitPalette', 'circuitRun', 'circuitRunAc', 'circuitRunSweep', 'circuitSweepOutput', 'circuitSweepCanvas', 'circuitRunTransient', 'circuitTransientOutput', 'circuitTransientCanvas', 'circuitProperties', 'circuitResults']) {
     ok(html.includes('id="' + id + '"'), 'missing analog schematic control ' + id);
   }
-  for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground', 'reference']) {
+  for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'opamp', 'ground', 'reference']) {
     ok(html.includes(type + ':{name:') || html.includes(type + ':{symbol:'), 'missing circuit catalog type ' + type);
   }
   ok(fs.existsSync(__dirname + '/circuit.js'), 'DC circuit solver module');
   ok(html.includes('circuitBrowseCatalog') && html.includes('ADD REFERENCE BLOCK TO SCHEMATIC'), 'reference-only catalog insertion path');
   ok(html.includes('not simulated') && html.includes('generic terminals'), 'reference block must disclose simulation limitation');
+});
+
+test('schematic editor exposes a tested finite-gain op-amp model and inverting starter', () => {
+  ok(html.includes('value="opamp-inverting"'), 'inverting op-amp starter option');
+  ok(circuit.includes("'opamp'") && circuit.includes('addVcvBranch'), 'finite-gain VCVS stamps in the circuit solver');
+  ok(html.includes('no rails, saturation, bias current, bandwidth, noise, or slew limit'), 'op-amp model limitations are explicit');
 });
 
 test('component catalog workspace supports search, category filtering and family details', () => {
