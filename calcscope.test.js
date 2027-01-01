@@ -10,6 +10,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/control-systems.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/semiconductor-lab.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/ode-solver.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/laplace-transform.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -340,6 +341,14 @@ await T('2D graph calculates and plots an independently anchored derivative and 
 await T('safe graph expressions accept arbitrary single-variable names for parametric and polar curves',()=>{
  const time=compileFunction('cos(t)',['t']),surface=compileFunction('x+y',['x','y']);
  near(time(0),1,1e-12,'t maps to the first variable');near(time(Math.PI),-1,1e-12,'parameter mapping');near(surface(2,3),5,1e-12,'x/y parsing unchanged');
+});
+await T('finite-window Laplace transform matches constant and exponential analytical integrals',()=>{
+ const constant=CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:1000,sPoints:3});
+ near(constant.values[0],5,1e-12,'constant at s=0');near(constant.values[1],1-Math.exp(-5),1e-6,'constant at s=1');
+ const exponential=CalcScopeLaplace.transform(t=>Math.exp(-2*t),{timeMax:5,sMin:0,sMax:2,timeSamples:1000,sPoints:3});
+ near(exponential.values[0],(1-Math.exp(-10))/2,1e-6,'decay at s=0');near(exponential.values[2],(1-Math.exp(-20))/4,1e-6,'decay at s=2');
+ let rejected=false;try{CalcScopeLaplace.transform(()=>NaN,{timeMax:5,sMin:0,sMax:2,timeSamples:100,sPoints:10})}catch{rejected=true}ok(rejected,'non-finite signal accepted');
+ rejected=false;try{CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:500})}catch{rejected=true}ok(rejected,'workload limit was not enforced');
 });
 await T('ODE solver matches exponential and logistic analytical references and compares methods',()=>{
  const options={model:'exponential',method:'euler',initialValue:1,rate:1,duration:1,steps:10},euler=CalcScopeODE.solve(options),midpoint=CalcScopeODE.solve({...options,method:'midpoint'}),rk4=CalcScopeODE.solve({...options,method:'rk4'});

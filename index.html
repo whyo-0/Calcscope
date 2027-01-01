@@ -351,7 +351,7 @@ label{letter-spacing:.02em}
 <div id="rlcTab" class="hide desmos"><div class="dgrid"><div class="dside" id="dside"></div><div class="dplot"><canvas id="rlcCv" aria-label="RLC response graph"></canvas>
  <div class="dzoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zhome" title="Fit view">&#8962;</button></div></div></div></div>
 <div id="graphTab" class="hide graphTab"><div class="graphGrid"><aside class="graphSide"><h3>FUNCTION GRAPHER</h3>
- <label for="graphMode">Math workspace</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="parametric">Parametric · x(t), y(t)</option><option value="polar">Polar · r(θ)</option><option value="3d">3D · z = f(x,y)</option><option value="ode">Differential equations · numerical solution</option></select>
+ <label for="graphMode">Math workspace</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="parametric">Parametric · x(t), y(t)</option><option value="polar">Polar · r(θ)</option><option value="3d">3D · z = f(x,y)</option><option value="ode">Differential equations · numerical solution</option><option value="laplace">Laplace transform · real s domain</option></select>
  <div id="graph2Controls"><label for="graphExample">Guided example</label><select id="graphExample"><option value="sin">Sine</option><option value="square">Square</option><option value="exp">Exponential</option><option value="cubic">Cubic with turning points</option><option value="custom">Custom function</option></select>
  <label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Choose a guided example for its exact formulas, or enter your own. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs. Drag to pan; scroll to zoom.</div>
  <div class="row"><div><label for="graphXMin">x minimum</label><input id="graphXMin" type="number" value="-6.28" step="any"></div><div><label for="graphXMax">x maximum</label><input id="graphXMax" type="number" value="6.28" step="any"></div></div>
@@ -380,6 +380,14 @@ label{letter-spacing:.02em}
   <label for="odeSteps">Integration steps (10–2000)</label><input id="odeSteps" type="number" min="10" max="2000" value="400">
   <div class="graphHint">Compare a bounded numerical solution with its analytical reference. Error is measured on the displayed step grid; stiff systems and arbitrary equations are not supported.</div>
  </div>
+  <div id="graphLaplaceControls" class="graphHidden">
+   <label for="laplaceFn">Time-domain function f(t)</label><input id="laplaceFn" type="text" value="exp(-t)" spellcheck="false">
+   <div class="graphHint">Use t, *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs functions. This computes the one-sided real Laplace integral over the finite interval [0, T].</div>
+   <div class="row"><div><label for="laplaceTimeMax">Time limit T (s)</label><input id="laplaceTimeMax" type="number" min="0.001" max="100" step="any" value="10"></div><div><label for="laplaceTimeSamples">Time samples</label><input id="laplaceTimeSamples" type="number" min="20" max="2000" value="800"></div></div>
+   <div class="row"><div><label for="laplaceSMin">s minimum (1/s)</label><input id="laplaceSMin" type="number" min="0" max="100" step="any" value="0"></div><div><label for="laplaceSMax">s maximum (1/s)</label><input id="laplaceSMax" type="number" min="0" max="100" step="any" value="5"></div></div>
+   <label for="laplaceSPoints">s-axis points (10–500)</label><input id="laplaceSPoints" type="number" min="10" max="500" value="200">
+   <div class="graphHint">Trapezoidal integration reports the finite-window transform F(s) ≈ ∫₀ᵀ f(t)e⁻ˢᵗdt for real s ≥ 0; this is not an infinite-domain symbolic transform.</div>
+  </div>
  <div class="row" style="margin-top:12px"><button id="graphPlot">PLOT / UPDATE</button><button id="graphReset">RESET VIEW</button></div><pre id="graphOut" class="graphOut" aria-live="polite">Enter a function and select PLOT / UPDATE.</pre>
  </aside><div class="graphPlot"><canvas id="graph2Cv" aria-label="2D function or differential equation solution plot"></canvas><canvas id="graph3Cv" class="graphHidden" aria-label="3D function surface"></canvas><div class="dzoom" id="graphZoom"><button id="graphZoomIn" title="Zoom in">+</button><button id="graphZoomOut" title="Zoom out">−</button></div></div></div></div>
  <div id="designTab" class="hide designTab">
@@ -549,7 +557,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script src="ml-workbench.js"></script><script src="control-systems.js"></script><script src="semiconductor-lab.js"></script><script src="ode-solver.js"></script><script>
+<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script src="ml-workbench.js"></script><script src="control-systems.js"></script><script src="semiconductor-lab.js"></script><script src="ode-solver.js"></script><script src="laplace-transform.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -859,6 +867,13 @@ function graphRead(resetView=true){
   const description=mode==='parametric'?'x(t) = '+$('curveXFn').value+'\ny(t) = '+$('curveYFn').value:'r(θ) = '+$('curvePolarFn').value+'\nx = r(θ) cos(θ), y = r(θ) sin(θ)';
   summary='Curve type: '+mode+'\n'+description+'\nParameter interval: ['+t0+', '+t1+'] · samples: '+n+'\nCoordinate range x: ['+Math.min(...curveX).toPrecision(6)+', '+Math.max(...curveX).toPrecision(6)+']\nCoordinate range y: ['+Math.min(...curveY).toPrecision(6)+', '+Math.max(...curveY).toPrecision(6)+']\n\nThe curve is sampled uniformly in its parameter and plotted with equal x/y scale.';
   graph.fitBounds=null;graph.view=null;
+ }else if(mode==='laplace'){
+  const fnText=$('laplaceFn').value,fnLaplace=compileFunction(fnText,['t']);
+  const options={timeMax:Number($('laplaceTimeMax').value),timeSamples:Number($('laplaceTimeSamples').value),sMin:Number($('laplaceSMin').value),sMax:Number($('laplaceSMax').value),sPoints:Number($('laplaceSPoints').value)};
+  const result=CalcScopeLaplace.transform(fnLaplace,options),last=result.values.length-1;
+  data={laplace:result};
+  summary='One-sided finite-window Laplace transform\nf(t) = '+fnText+'\nF(s) ≈ ∫₀ᵀ f(t)e⁻ˢᵗdt, with T = '+options.timeMax+' s\nTime samples: '+options.timeSamples+' · trapezoid step Δt = '+result.timeStep.toPrecision(6)+' s\nReal s domain: ['+options.sMin+', '+options.sMax+'] 1/s · points: '+options.sPoints+'\n\nF('+result.s[0].toPrecision(6)+') ≈ '+result.values[0].toPrecision(9)+'\nF('+result.s[last].toPrecision(6)+') ≈ '+result.values[last].toPrecision(9)+'\nTransform range: ['+Math.min(...result.values).toPrecision(8)+', '+Math.max(...result.values).toPrecision(8)+']\n\nThis is a sampled finite-time numerical integral, not an infinite-domain symbolic transform.';
+  graph.fitBounds=null;graph.view=null;
  }else{
   const model=$('odeModel').value,method=$('odeMethod').value;
   const options={model,method,initialValue:Number($('odeInitial').value),duration:Number($('odeDuration').value),steps:Number($('odeSteps').value)};
@@ -873,7 +888,7 @@ function graphRead(resetView=true){
  }
  if(newFitBounds)graph.fitBounds=newFitBounds;
  graph.mode=mode;graph.fn=mode==='2d'?fn:graph.fn;graph.fn3=mode==='3d'?fn:graph.fn3;graph.data=data;graph.view=mode==='2d'?[data.a,data.b]:null;graph.hover=null;graph.hoverPoint=null;graph.hover3=null;graph.baseOut=summary;
- $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graphCurveControls').classList.toggle('graphHidden',mode!=='parametric'&&mode!=='polar');$('parametricControls').classList.toggle('graphHidden',mode!=='parametric');$('polarControls').classList.toggle('graphHidden',mode!=='polar');$('graphOdeControls').classList.toggle('graphHidden',mode!=='ode');$('graph2Cv').classList.toggle('graphHidden',mode==='3d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
+ $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graphCurveControls').classList.toggle('graphHidden',mode!=='parametric'&&mode!=='polar');$('parametricControls').classList.toggle('graphHidden',mode!=='parametric');$('polarControls').classList.toggle('graphHidden',mode!=='polar');$('graphOdeControls').classList.toggle('graphHidden',mode!=='ode');$('graphLaplaceControls').classList.toggle('graphHidden',mode!=='laplace');$('graph2Cv').classList.toggle('graphHidden',mode==='3d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
  $('graphOut').textContent=summary;graphDraw();
 }
 function graphIntegralValues(y,dx,a){
@@ -893,7 +908,21 @@ function graphDoubleIntegral(f,x0,x1,y0,y1){const n=80,dx=(x1-x0)/n,dy=(y1-y0)/n
 function graph3DSummary(){return'z = f(x,y) = '+graph.expression3d+'\nSurface mode: '+$('surfaceMode').selectedOptions[0].textContent+'\nRectangular double integral over the displayed domain ≈ '+(Number.isFinite(graph.volumeIntegral)?graph.volumeIntegral.toPrecision(8):'undefined (function is not finite across the domain)')+'\nPartial derivatives use centered numerical differences; integral surfaces use the trapezoid rule.'}
 function graphSurfaceChanged(){if(graph.mode==='3d'&&graph.data){graph.baseOut=graph3DSummary();$('graphOut').textContent=graph.baseOut;graphDraw3D()}}
 function graphSetXBounds(a,b){$('graphXMin').value=String(Number(a.toPrecision(8)));$('graphXMax').value=String(Number(b.toPrecision(8)));graphRead(false)}
-function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else if(graph.mode==='3d')graphDraw3D();else if(graph.mode==='ode')graphDrawODE();else graphDrawCurve()}
+function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else if(graph.mode==='3d')graphDraw3D();else if(graph.mode==='ode')graphDrawODE();else if(graph.mode==='laplace')graphDrawLaplace();else graphDrawCurve()}
+function graphDrawLaplace(){
+ const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H,{s,values}=graph.data.laplace;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ let lo=Math.min(...values),hi=Math.max(...values);if(hi-lo<1e-12){lo-=.5;hi+=.5}
+ const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+ const ml=72,mr=24,mt=44,mb=54,pw=W-ml-mr,ph=H-mt-mb,x=v=>ml+(v-s[0])/(s[s.length-1]-s[0])*pw,y=v=>mt+(hi-v)/(hi-lo)*ph;
+ g.font='12px system-ui,sans-serif';g.lineWidth=1;g.strokeStyle='#e3e7eb';g.fillStyle='#505a65';
+ for(let i=0;i<=5;i++){const py=mt+i*ph/5,v=hi-i*(hi-lo)/5;g.beginPath();g.moveTo(ml,py);g.lineTo(W-mr,py);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(v.toPrecision(4),ml-9,py)}
+ for(let i=0;i<=5;i++){const sigma=s[0]+(s[s.length-1]-s[0])*i/5,px=x(sigma);g.beginPath();g.moveTo(px,mt);g.lineTo(px,H-mb);g.stroke();g.textAlign='center';g.textBaseline='top';g.fillText(sigma.toPrecision(4),px,H-mb+9)}
+ g.strokeStyle='#66717c';g.beginPath();g.moveTo(ml,mt);g.lineTo(ml,H-mb);g.lineTo(W-mr,H-mb);g.stroke();
+ g.strokeStyle='#1769aa';g.lineWidth=2.4;g.beginPath();for(let i=0;i<values.length;i++){const px=x(s[i]),py=y(values[i]);if(i===0)g.moveTo(px,py);else g.lineTo(px,py)}g.stroke();
+ g.fillStyle='#303943';g.font='bold 15px system-ui,sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText('Finite-window Laplace transform F(s)',ml,24);
+ g.font='12px system-ui,sans-serif';g.textAlign='center';g.fillText('Real s (1/s)',ml+pw/2,H-2);
+}
 function graphDrawCurve(){
  const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H,{x,y}=graph.data.curve,n=x.length;
  g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);

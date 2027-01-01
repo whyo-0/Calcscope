@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, `control-systems.js`, `semiconductor-lab.js`, and `ode-solver.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, `control-systems.js`, `semiconductor-lab.js`, `ode-solver.js`, and `laplace-transform.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 
@@ -29,6 +29,7 @@ Laboratories use the following flow:
 - ADC: uniform quantizer with clipping and alias-frequency folding.
 - Control systems: first-order `K/(τs+1)` and second-order `Kωₙ²/(s²+2ζωₙs+ωₙ²)` transfer functions, optionally closed with unity negative feedback; RK4 step/impulse integration, characteristic poles, logarithmic Bode response and interpolated open-loop gain crossover/phase margin.
 - Differential equations: bounded fixed-step Euler, midpoint RK2 and classical RK4 solvers for exponential growth/decay, logistic growth, and the harmonic oscillator; exact solutions are sampled alongside numeric traces for grid-based maximum-error and RMSE reporting.
+- Laplace transform: bounded one-sided real-domain transform approximation on [0,T] using sampled input functions and composite trapezoidal quadrature; s and time sample counts are capped to bound CPU work.
 - Semiconductors: bounded Shockley diode current, a piecewise common-emitter NPN model, long-channel NMOS triode/saturation equations, and a CMOS inverter operating point solved by equal-current bisection. The inverter's delay uses a constant-current RC estimate and dynamic power uses `αCV²f` with `α=0.5`.
 
 ## Accuracy and error handling
@@ -37,7 +38,7 @@ All major parameter fields use finite-number checks and laboratory-specific rang
 
 ## Graphing
 
-Canvas rendering is separated from numerical calculation. Graph functions support Cartesian, parametric and polar curves, 3D surfaces, ODE response traces, time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Parametric and polar plots use uniformly sampled input parameters and equal coordinate scaling. Canvas pixels are not used as source data.
+Canvas rendering is separated from numerical calculation. Graph functions support Cartesian, parametric and polar curves, 3D surfaces, ODE response traces, finite-window Laplace magnitude/value plots, time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Parametric and polar plots use uniformly sampled input parameters and equal coordinate scaling. Canvas pixels are not used as source data.
 
 ## Machine-learning workbench
 

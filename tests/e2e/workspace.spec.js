@@ -377,3 +377,20 @@ test('math workspace plots sampled parametric and polar curves at equal scale', 
   await expect(page.locator('#graph2Cv')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test('math workspace computes a finite-window Laplace transform from a custom signal', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'GRAPH' }).click();
+  await page.locator('#graphMode').selectOption('laplace');
+  await page.locator('#laplaceFn').fill('exp(-t)');
+  await page.locator('#graphPlot').click();
+  await expect(page.locator('#graphOut')).toContainText('One-sided finite-window Laplace transform');
+  await expect(page.locator('#graphOut')).toContainText('F(0.00000)');
+  const firstValue = await page.evaluate(() => graph.data.laplace.values[0]);
+  expect(firstValue).toBeCloseTo(1 - Math.exp(-10), 5);
+  await expect(page.locator('#graph2Cv')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

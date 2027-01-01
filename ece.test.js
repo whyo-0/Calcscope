@@ -68,6 +68,15 @@ test('function graph exposes parametric and polar curve modes with labeled param
   ok(html.includes('<option value="parametric">') && html.includes('<option value="polar">') && html.includes('function graphDrawCurve'), 'curve modes are not connected to the graph');
 });
 
+test('function graph includes a bounded finite-window Laplace transform module in shipped builds', () => {
+  for (const id of ['graphLaplaceControls', 'laplaceFn', 'laplaceTimeMax', 'laplaceTimeSamples', 'laplaceSMin', 'laplaceSMax', 'laplaceSPoints']) {
+    ok(html.includes('id="' + id + '"'), 'missing Laplace control ' + id);
+  }
+  ok(html.includes('CalcScopeLaplace.transform') && fs.existsSync(__dirname + '/laplace-transform.js'), 'Laplace transform is not wired');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('laplace-transform.js'), 'browser build must include Laplace module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"laplace-transform.js"'), 'desktop package must include Laplace module');
+});
+
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {
   for (const id of ['digitalCpuControls', 'digitalCpuReset', 'digitalCpuStep', 'digitalCpuRun']) {
     ok(html.includes('id="' + id + '"'), 'missing CPU control ' + id);

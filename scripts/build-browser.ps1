@@ -11,6 +11,7 @@ Copy-Item (Join-Path $root "ml-workbench.js") (Join-Path $dist "ml-workbench.js"
 Copy-Item (Join-Path $root "control-systems.js") (Join-Path $dist "control-systems.js") -Force
 Copy-Item (Join-Path $root "semiconductor-lab.js") (Join-Path $dist "semiconductor-lab.js") -Force
 Copy-Item (Join-Path $root "ode-solver.js") (Join-Path $dist "ode-solver.js") -Force
+Copy-Item (Join-Path $root "laplace-transform.js") (Join-Path $dist "laplace-transform.js") -Force
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $dist "LICENSE") -Force
 @"
 CalcScope browser build

@@ -22,6 +22,7 @@
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
 | Differential-equation lab | Fixed-step Euler, midpoint RK2 and RK4 for exponential, logistic and harmonic-oscillator models | Verified for supported canonical models | `calcscope.test.js` compares analytical solutions, checks method error ordering, RK4 reference accuracy and rejects invalid/divergent runs; Playwright verifies model switching and plotted output | Fixed-step educational models only; no arbitrary equation parser, adaptive step control or stiff-system solver |
 | Parametric and polar graphing | Uniform parameter sampling for x(t), y(t) and r(θ), plotted at equal x/y scale | Verified for parser and interactive plotting | Core tests check the single-variable parser and that existing x/y expression evaluation is unchanged; Playwright checks a unit circle and a multi-lobed polar curve | Fixed sampling can miss narrow/high-frequency features; discontinuous or non-finite curves are rejected |
+| Laplace transform lab | One-sided real Laplace integral approximated over a finite time window with composite trapezoidal quadrature | Verified for constant and exponential signals | `calcscope.test.js` compares numerical results to analytical finite-window integrals and enforces finite inputs and workload bounds; Playwright checks an exponential decay transform and graphed output | Real s ≥ 0 and finite T only; not a symbolic or infinite-domain transform |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
 | FFT and channel comparison | Radix-2 FFT/IFFT with Hann/rectangular magnitude windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified for tested cases | Single-bin sine amplitude, inverse round-trip, phase-independent spectrum magnitude, exact quadrature RMS difference, and invalid-length rejection | Single-sided magnitude spectrum only; no spectral phase plot |
 | Linear convolution and correlation | Direct finite-sample convolution and full signed-lag cross-correlation in `signal-processing.js` | Verified for reference sequences | Exact convolution and cross-correlation arrays; browser workbench plots unnormalized autocorrelation of generated samples | Direct operations are bounded; autocorrelation view is unnormalized |
@@ -58,11 +59,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 82 passed, 0 failed.
-- ECE feature checks: 21 passed, 0 failed.
+- Browser/core suite: 83 passed, 0 failed.
+- ECE feature checks: 22 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 14 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 15 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 
