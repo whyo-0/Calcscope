@@ -10,6 +10,7 @@
     "package:desktop": "electron-builder --win portable",
     "test:browser": "node calcscope.test.js",
     "test:ece": "node ece.test.js",
+    "test:api": "node --test api/assistant.test.js",
     "test:java": "javac *.java && java -Djava.awt.headless=true TestSuite",
     "test": "npm run test:browser && npm run test:ece && npm run test:java"
   },

@@ -30,6 +30,8 @@ let calls=[];const mock=(f)=>{global.fetch=async(u,o)=>{calls.push({u,o});return
 const resp=(status,body)=>({ok:status<300,status,json:async()=>body});
 await T('LLM success: parsed, sanitised, key only in header, data+question in prompt',async()=>{calls=[];stamps.length=0;mock(()=>resp(200,{content:[{type:'text',text:'Hello\u0007 world\n\n\n\nbye'}]}));
  await ask('DATA','why?','LOCAL',out);ok(out.textContent==='Hello world\n\nbye','text '+JSON.stringify(out.textContent));const c=calls[0];ok(c.o.headers['x-api-key']==='sk-test'&&!c.o.body.includes('sk-test'),'key placement');ok(c.o.body.includes('<data>')&&c.o.body.includes('why?'),'prompt');ok(c.o.redirect==='error'&&c.o.credentials==='omit','fetch hardening')});
+await T('Gemini proxy needs no browser key and sends computed context only',async()=>{calls=[];stamps.length=0;llm.offline=false;llm.prov='gemini';llm.endpoint='https://calc.example.com/api/assistant';key='';mock((u,o)=>{calls.push({u,o});return resp(200,{text:'The supplied value is 2 V.'})});
+ await ask('Computed voltage: 2 V','Explain this result.','LOCAL',out);ok(out.textContent==='The supplied value is 2 V.','Gemini response');const c=calls[0];ok(c.u===llm.endpoint&&!c.o.headers.Authorization&&!c.o.headers['x-api-key'],'browser must not send API credentials');ok(JSON.parse(c.o.body).prompt.includes('Computed voltage: 2 V'),'missing context');llm.prov='anthropic';llm.endpoint='https://api.anthropic.com/v1/messages';key='sk-test'});
 await T('LLM HTTP 500 falls back without leaking key',async()=>{stamps.length=0;mock(()=>resp(500,{}));await ask('D','q','LOCAL',out);ok(out.textContent==='LOCAL'&&!out.textContent.includes('sk-test'),'fallback')});
 await T('LLM timeout/abort and malformed reply fall back',async()=>{stamps.length=0;mock(()=>resp(200,{weird:1}));await ask('D','q','LOCAL',out);ok(out.textContent==='LOCAL','malformed');
  stamps.length=0;mock((u,o)=>new Promise((_,rej)=>o.signal.addEventListener('abort',()=>rej(Object.assign(Error('x'),{name:'AbortError'})))));const p=ask('D','q','LOCAL',out);ctl.abort();await p;ok(true)});
@@ -92,6 +94,18 @@ await T('component catalog covers the listed device families and all 19 engineer
  ok(CalcScopeCatalog.search('NTC').some(item=>item.name.includes('Thermistor')),'search by family subtype');
  ok(CalcScopeCatalog.search('USB','PCB and Interconnection').some(item=>item.name==='USB connectors'),'category filter');
  ok(!CalcScopeCatalog.entries.find(item=>item.name==='Zero-ohm resistors').idealType,'zero-ohm part must not be inserted into a solver that rejects zero resistance');
+});
+await T('every unsupported catalog family has a bounded generic schematic terminal count',()=>{
+ const unsupported=CalcScopeCatalog.entries.filter(item=>!item.idealType);
+ ok(unsupported.length>0,'reference-only catalog entries expected');
+ for(const item of unsupported)ok(Number.isInteger(item.genericPinCount)&&item.genericPinCount>=1&&item.genericPinCount<=12,item.name+' invalid generic terminal count');
+ const block={id:'u1',type:'reference',catalogFamily:unsupported[0].name,referencePinCount:unsupported[0].genericPinCount};
+ const validated=CalcScopeCircuit.validateSchematic({components:[block],wires:[]});
+ ok(validated.pins.get('u1')===block.referencePinCount,'reference pin count not preserved');
+ let message='';try{CalcScopeCircuit.solveDc({components:[block],wires:[]})}catch(error){message=error.message}
+ ok(/reference-only/.test(message)&&/no DC simulation model/.test(message),'reference block should fail DC analysis clearly: '+message);
+ let rejected=false;try{CalcScopeCircuit.validateSchematic({components:[{id:'u2',type:'reference',referencePinCount:13}],wires:[]})}catch(error){rejected=/1–12 generic terminals/.test(error.message)}
+ ok(rejected,'invalid reference terminal count accepted');
 });
 // ---- RLCSignal class (a) ----
 await T('RLCSignal: zeta=(R/2)sqrt(C/L), w0=1/sqrt(LC), regime strings, roots',()=>{const s=new RLCSignal(10,.01,1e-4);near(s.zeta,.5,1e-12,'zeta');near(s.w0,1000,1e-9,'w0');near(s.wd,1000*Math.sqrt(.75),1e-9,'wd');ok(s.regime==='Underdamped','regime');

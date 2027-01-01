@@ -91,10 +91,12 @@ test('analog schematic workspace has a dedicated catalog, canvas and DC analysis
   for (const id of ['designModeCircuit', 'designModeArchitecture', 'circuitCanvas', 'circuitPalette', 'circuitRun', 'circuitProperties', 'circuitResults']) {
     ok(html.includes('id="' + id + '"'), 'missing analog schematic control ' + id);
   }
-  for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground']) {
+  for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground', 'reference']) {
     ok(html.includes(type + ':{name:') || html.includes(type + ':{symbol:'), 'missing circuit catalog type ' + type);
   }
   ok(fs.existsSync(__dirname + '/circuit.js'), 'DC circuit solver module');
+  ok(html.includes('circuitBrowseCatalog') && html.includes('ADD REFERENCE BLOCK TO SCHEMATIC'), 'reference-only catalog insertion path');
+  ok(html.includes('not simulated') && html.includes('generic terminals'), 'reference block must disclose simulation limitation');
 });
 
 test('component catalog workspace supports search, category filtering and family details', () => {
@@ -102,9 +104,15 @@ test('component catalog workspace supports search, category filtering and family
     ok(html.includes('id="' + id + '"'), 'missing catalog control ' + id);
   }
   ok(fs.existsSync(__dirname + '/component-catalog.js'), 'component catalog data module');
-  ok(html.includes('catalogDetailFields') && html.includes('ADD IDEAL '), 'catalog-to-schematic action');
+  ok(html.includes('catalogDetailFields') && html.includes('ADD IDEAL ') && html.includes('ADD REFERENCE BLOCK TO SCHEMATIC'), 'every catalog item must offer schematic insertion');
   ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('component-catalog.js'), 'browser build must include catalog module');
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"component-catalog.js"'), 'desktop package must include catalog module');
+});
+
+test('RLC dashboard text contrast changes are scoped to the control panel, not graph canvas', () => {
+  ok(html.includes('.desmos .dside label,.desmos .dside .eq,.desmos .dside .mono,.desmos .dside .chk,.desmos .dside .aistatus{color:#f2f5f7}'), 'dashboard text should use readable light contrast');
+  ok(html.includes('.desmos .dside #rlcOut{background:#111419;color:#f2f5f7'), 'dashboard output panel should use light text');
+  ok(!html.includes('.dplot canvas{color:#f2f5f7'), 'do not apply dashboard text rule to graph canvas');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

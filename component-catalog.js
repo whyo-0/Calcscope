@@ -639,13 +639,36 @@ Capacitor structures`}
   })[category] || 'Terminal configuration requires the selected device datasheet.';
 
   const applications = (model, item) => model.circuit + ' Family example: ' + item + '.';
+  function genericPinCount(category,name) {
+    if(category==='Resistors')return /potentiometer|trimmer/i.test(name)?3:2;
+    if(category==='Capacitors')return 2;
+    if(category==='Inductors')return /coupled|common-mode|differential-mode/i.test(name)?4:2;
+    if(category==='Transformers')return /autotransformer/i.test(name)?3:4;
+    if(category==='Diodes')return /bridge rectifier/i.test(name)?4:2;
+    if(category==='Transistors')return /mosfet|fet|hemt/i.test(name)?4:3;
+    if(category==='Thyristors')return /diac|sidac/i.test(name)?2:3;
+    if(category==='Analog ICs')return 5;
+    if(category==='Digital ICs')return /^(NOT gate)$/i.test(name)?2:/^(AND|OR|NAND|NOR|XOR|XNOR) gates$/i.test(name)?3:5;
+    if(category==='Processing ICs'||category==='Memory ICs')return 8;
+    if(category==='Power Electronics')return 4;
+    if(category==='Environmental Sensors'||category==='Optical Sensors')return 3;
+    if(category==='Motion and Position Sensors'||category==='Electrical Sensors')return 4;
+    if(category==='Electromechanical Components')return 4;
+    if(category==='Protection and Safety')return /IC|barrier/i.test(name)?3:2;
+    if(category==='Communication and RF')return /antenna|connector|coaxial/i.test(name)?2:4;
+    if(category==='Timing and Frequency')return 4;
+    if(category==='Display and Human Interface')return 6;
+    if(category==='PCB and Interconnection')return 4;
+    if(category==='Semiconductor Fabrication and Device Structures')return 3;
+    return 2;
+  }
   const entries = [];
   for (const group of groups) {
     const model = familyModels[group.category];
     if (!model) throw new Error('Missing family-level catalog guidance for ' + group.category);
     for (const name of group.items.split('\n').map(item=>item.trim()).filter(Boolean)) {
       entries.push({
-        name,category:group.category,classification:group.category+' · '+name,
+        name,category:group.category,classification:group.category+' · '+name,genericPinCount:genericPinCount(group.category,name),
         idealType:modelable[group.category]&&modelable[group.category].has(name)?group.model:null,
         electricalSymbol:group.model==='resistor'?'R':group.model==='capacitor'?'C':group.model==='inductor'?'L':group.category==='Diodes'?'D':group.category==='Transistors'?'Q':group.category==='Analog ICs'||group.category==='Digital ICs'?'U':group.category==='Transformers'?'T':group.category.includes('Sensors')?'S':'device-family symbol varies',
         physicalAppearance:'Package, size, markings, leads and mounting style vary by construction and exact manufacturer part. Select an exact MPN/datasheet or package drawing for a reliable physical description.',

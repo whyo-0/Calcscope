@@ -5,7 +5,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const TYPES = new Set(['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground']);
+  const TYPES = new Set(['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground', 'reference']);
 
   function validateSchematic(schematic) {
     if (!schematic || !Array.isArray(schematic.components) || !Array.isArray(schematic.wires)) {
@@ -24,9 +24,12 @@
       }
       if (!TYPES.has(component.type)) throw new Error('Unsupported component type.');
       byId.set(component.id, component);
-      const count = component.type === 'ground' ? 1 : 2;
+      const count = component.type === 'ground' ? 1 : component.type === 'reference' ? component.referencePinCount : 2;
+      if (component.type === 'reference' && (!Number.isInteger(count) || count < 1 || count > 12)) {
+        throw new Error((component.label || 'Reference block') + ' needs 1–12 generic terminals.');
+      }
       pins.set(component.id, count);
-      if (component.type !== 'ground') {
+      if (component.type !== 'ground' && component.type !== 'reference') {
         const value = Number(component.value);
         if (!Number.isFinite(value)) throw new Error((component.label || component.type) + ' needs a finite value.');
         if (['resistor', 'capacitor', 'inductor'].includes(component.type) && value <= 0) {
@@ -48,6 +51,11 @@
 
   function solveDc(schematic) {
     const { components, byId, pins } = validateSchematic(schematic);
+    const reference = components.find(component => component.type === 'reference');
+    if (reference) {
+      throw new Error((reference.label || reference.catalogFamily || 'Catalog reference block') +
+        ' is reference-only and has no DC simulation model. Replace it with supported ideal parts before running analysis.');
+    }
     const parent = new Map();
     const rank = new Map();
     const find = key => {

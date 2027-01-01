@@ -49,7 +49,7 @@ Open **DESIGN**. It opens the **ANALOG SCHEMATIC** workspace, which is the compo
 - DC analysis uses ideal lumped components: capacitors are open circuits and inductors are shorts at steady state. It is not a transient solver, AC/Bode solver, SPICE engine, PCB editor or manufacturable design tool.
 - Save schematics locally; export editable JSON and a PNG canvas image.
 - The searchable catalog includes the supplied resistor, capacitor, inductor, transformer, semiconductor, IC, power, sensor, electromechanical, protection, RF, timing, display, interconnect and device-structure families. Family entries include general principles, equations, equivalent-model notes, applications and limitations. Exact pinouts, ratings, failure data, datasheets and SPICE models require a manufacturer part number and are not fabricated.
-- Supported passive families can be inserted as ideal R/C/L parts; specialized behavior (such as temperature, optical response, coupling, saturation, tolerances or nonlinear junctions) is not simulated by that approximation.
+- Every catalog family can be inserted: supported passive families use ideal R/C/L parts; all other families appear as reference-only blocks with generic terminals and optional MPN metadata. These placeholders are saved and wired for planning but are rejected by DC simulation. Their terminal count is a generic drawing aid, not a pinout.
 - Product architecture retains GPU workstation, robotic controller, IoT node, FPGA audio system and bench power-supply base models. Its power/thermal figures are estimates, not circuit simulation.
 
 The DC solver and searchable catalog are separate, dependency-free modules (`circuit.js`, `component-catalog.js`). Their verification status and limitations are listed in `VALIDATION.md`.
@@ -65,6 +65,23 @@ Open `http://localhost:8080/`.
 Build the browser distribution:
 
     powershell -ExecutionPolicy Bypass -File scripts/build-browser.ps1
+
+## Gemini AI on GitHub Pages with a Vercel API
+
+The page is still static and GitHub Pages compatible. The optional `api/assistant.ts` Vercel function proxies requests to Gemini, so the Gemini key is never sent to or embedded in the browser. It only explains the application's supplied context; it does not edit circuits or run simulations.
+
+1. Import this repository into Vercel using the **Other** framework preset. Keep the repository root as the root directory; no build command or additional package is required for the API function.
+2. In Vercel **Project Settings → Environment Variables**, set `GEMINI_API_KEY` to the key from Google AI Studio and `ALLOWED_ORIGINS` to the exact website origin, such as `https://whyo-0.github.io`. Optionally set `GEMINI_MODEL`; it defaults to `gemini-2.5-flash`. Add a comma-separated local origin such as `http://localhost:8080` only if you need local browser testing. Origins contain no repository path or trailing slash. Do not put the key in repository files or Pages settings.
+3. Deploy/redeploy, then check `https://<your-vercel-project>.vercel.app/api/assistant` with a `GET` request carrying an allowed `Origin` header. A configured service returns `{"ok":true,"provider":"gemini"}`; missing configuration returns an error.
+4. In CalcScope's **AI settings & privacy**, select **Google Gemini · secure Vercel proxy**, replace the endpoint placeholder with your deployed URL ending in `/api/assistant`, uncheck built-in-only mode, choose **APPLY**, then **TEST**. The backend-selected model is read-only in the page. Do not enter the Gemini key in the page.
+5. Keep the existing GitHub Pages workflow serving `index.html`, `circuit.js`, and `component-catalog.js` from its configured source. No API secret belongs in GitHub Pages. For a project site, the CORS origin is still `https://<account>.github.io` (the repository subpath is not part of an origin).
+
+Verify a live deployment with:
+
+    curl.exe -i -H "Origin: https://whyo-0.github.io" https://<your-vercel-project>.vercel.app/api/assistant
+    curl.exe -i -X POST -H "Origin: https://whyo-0.github.io" -H "Content-Type: application/json" --data "{\"model\":\"gemini-2.5-flash\",\"prompt\":\"Explain this supplied value: 2 V\"}" https://<your-vercel-project>.vercel.app/api/assistant
+
+The local API contract tests run with `npm run test:api`. They mock Gemini and do not prove that your Vercel project, Google key, account quota or live deployment is configured. The function enforces exact-origin CORS, bounded JSON/prompt/output, a 15-second upstream timeout and generic provider errors; CORS is not authentication, so add Vercel Firewall/rate controls before advertising the endpoint publicly. Direct Anthropic/OpenAI browser-key options remain for personal use only.
 
 ## Desktop development
 
