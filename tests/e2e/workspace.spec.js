@@ -78,3 +78,22 @@ test('DC schematic current-flow indicators honor reduced motion', async ({ page 
   expect(await page.evaluate(() => circuitFlowRaf === null)).toBe(true);
   expect(pageErrors).toEqual([]);
 });
+
+test('AC schematic analysis reports an RC cutoff phasor', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('rc');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  await page.locator('#circuitAcFrequency').fill(String(1 / (2 * Math.PI * 1000 * 1e-6)));
+  await page.getByRole('button', { name: 'SIMULATE AC' }).click();
+
+  await expect(page.locator('#circuitResults')).toContainText('IDEAL AC PHASOR RESPONSE AT');
+  await expect(page.locator('#circuitResults')).toContainText('N2 = 3.5355 ∠ -45.00° V');
+  await expect(page.locator('#circuitResults')).toContainText('one frequency point only');
+  expect(await page.evaluate(() => circuitFlowRaf === null)).toBe(true);
+  expect(pageErrors).toEqual([]);
+});

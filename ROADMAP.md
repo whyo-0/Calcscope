@@ -9,7 +9,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 | 0. Shared interface and workflow | Align lab workspaces to the existing small set of layout edges, readable control sizing, stable page geometry, accessible focus, reduced-motion behavior and consistent titles/previews | Existing CSS/vanilla JS; keep canvas motion tied to calculated values | Keyboard/responsive review; no horizontal page scroll; don't add motion libraries until a real 3D/timeline need is demonstrated |
 | 1. Catalog/editor foundation — implemented | Insert every family; ideal supported R/C/L, explicit non-simulated reference blocks otherwise | Existing browser JavaScript | Tests validate bounded generic terminals and explicit solver rejection; live UI deployment still needs hosting |
 | 2. Signal and digital measurement | Reuse FFT, waveform sampling and existing digital traces; add multi-channel logic analyzer, edge/clock measurements and triggers; the FFT analyzer now supports phase-controlled two-channel waveform/spectrum comparison and sampled measurements | Browser JavaScript and Canvas | Known edge times/frequencies and truth cases with tolerance; traces must be real generated inputs |
-| 3. Circuit depth | Extend MNA from DC to linear AC, then transient RC/RL/RLC; later selected diode/MOS models | Existing JS solver first; investigate ngspice/WASM or isolated backend before claiming SPICE | Analytical references and solver cross-checks; no unsupported device claims |
+| 3. Circuit depth | Ideal DC and single-frequency AC are implemented; add transient RC/RL/RLC, AC sweeps/Bode, then selected diode/MOS models | Existing JS solver first; investigate ngspice/WASM or isolated backend before claiming SPICE | Analytical references and solver cross-checks; no unsupported device claims |
 | 4. CMOS fundamentals | NMOS/PMOS switch models, inverter/NAND/NOR truth behavior, transfer curves, load and switching-power concepts | Browser numerical models with explicit assumptions | Compare region equations and logic truth cases; never imply foundry/SPICE accuracy |
 | 5. Digital verification and architecture | Gates, sequential state, testbenches, timing, FSMs, datapath/CPU and memory/cache concepts | Browser models for bounded demonstrations; actual HDL only through compiler service/WASM | Exhaustive small truth tables, reference instruction traces; distinguish behavioral model vs compiler execution |
 | 6. ASIC, FPGA and PCB workflow | RTL editor, real Icarus/Verilator/Yosys runs, then mapped logic; KiCad-compatible handoff | Secure isolated backend or supported WASM builds; OpenROAD only when actually deployed | Preserve compiler logs/tool versions; distinguish RTL sim, synthesis, P&R and fabrication; no arbitrary cloud shell |
@@ -40,8 +40,9 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [ ] Add phase margin, gain margin and pole-zero reference tests.
 - [x] Add an analog schematic canvas and ideal DC netlist solver for R/C/L, independent sources and ground.
 - [x] Report per-node DC KCL residuals as an internal solver consistency check; this is not an independent simulator comparison.
+- [x] Add single-frequency ideal AC phasor analysis with an RC cutoff reference test.
 - [x] Add searchable family-level entries for the supplied component inventory with explicit unsupported/part-specific data labels.
-- [ ] Extend the schematic solver to transient RC/RL/RLC analysis, then AC/Bode response and basic op-amp models.
+- [ ] Extend the schematic solver to transient RC/RL/RLC analysis, AC frequency sweeps/Bode response and basic op-amp models.
 - [ ] Add a trusted external reference comparison for schematic simulation.
 - [ ] Populate verified pinouts, limits, datasheets and SPICE models for selected manufacturer part numbers.
 

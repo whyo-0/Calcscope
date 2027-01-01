@@ -11,7 +11,8 @@
 |---|---|---|---|---|
 | RC transient | Closed-form `vC(t) = V(1-exp(-t/RC))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no parasitics |
 | RL transient | Closed-form `i(t) = V/R(1-exp(-Rt/L))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no winding resistance |
-| Analog schematic DC | Modified nodal analysis in `circuit.js` | Verified for supported ideal DC networks | Independent 5 V resistor-divider KCL/Ohm's-law reference; RC open-circuit and RL short-circuit limiting cases | No transient or AC analysis; ideal components only; floating/singular networks are rejected |
+| Analog schematic DC | Modified nodal analysis in `circuit.js` | Verified for supported ideal DC networks | Independent 5 V resistor-divider KCL/Ohm's-law reference; RC open-circuit and RL short-circuit limiting cases; per-node internal KCL residual report | No transient analysis; ideal components only; floating/singular networks are rejected |
+| Analog schematic AC | Complex-admittance phasor analysis in `circuit.js` | Partial; verified on tested ideal series-RC/RL networks | Independent low-pass/high-pass magnitude and phase checks at their corner frequencies | Single frequency point only; no sweep/Bode plotting, parasitics, nonlinear devices or SPICE comparison |
 | Component family catalog | Searchable data module with 343 entries and a 19-field family schema; every entry can be added as an ideal supported passive or a reference-only schematic block | Partial | Automated coverage checks verify all 23 categories, family guidance, bounded generic terminal counts, reference-block validation and explicit DC solver rejection | Reference terminals are not pinouts; family-level guidance only; exact pinouts, ratings, failure limits, datasheets and vendor SPICE models require an exact part number and primary source |
 | Gemini assistant proxy | TypeScript Vercel function using server-side key, exact-origin CORS, bounded prompts/output and timeout | Partial | Local mocked route tests verify key stays in server header, valid response parsing, origin rejection, missing-key handling and generic upstream errors; frontend test verifies no provider key is sent | No Vercel project, Gemini key, live API request or GitHub Pages configuration has been tested; public endpoint still needs provider-side/Vercel rate controls |
 | Series RLC transient | Analytic under/critical/overdamped response | Verified | Independent differential-equation residual, initial conditions, regime and overshoot tests | Ideal linear components |
@@ -48,11 +49,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 54 passed, 0 failed.
+- Browser/core suite: 55 passed, 0 failed.
 - ECE feature checks: 14 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 3 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 4 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

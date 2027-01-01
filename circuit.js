@@ -49,12 +49,12 @@
     return { components, byId, pins };
   }
 
-  function solveDc(schematic) {
+  function buildNodeNetwork(schematic, analysisName) {
     const { components, byId, pins } = validateSchematic(schematic);
     const reference = components.find(component => component.type === 'reference');
     if (reference) {
       throw new Error((reference.label || reference.catalogFamily || 'Catalog reference block') +
-        ' is reference-only and has no DC simulation model. Replace it with supported ideal parts before running analysis.');
+        ' is reference-only and has no ' + analysisName + ' simulation model. Replace it with supported ideal parts before running analysis.');
     }
     const parent = new Map();
     const rank = new Map();
@@ -100,7 +100,11 @@
       const root = find(component.id + ':' + pin);
       return root === groundRoot ? -1 : rootToNode.get(root);
     };
+    return { components, nodeOf, rootToNode };
+  }
 
+  function solveDc(schematic) {
+    const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'DC');
     const branches = components.filter(component => component.type === 'vsource' || component.type === 'inductor');
     const size = rootToNode.size + branches.length;
     if (!size) throw new Error('Add a source and at least one connected circuit element.');
@@ -135,7 +139,7 @@
       }
     }
 
-    const solution = solveLinear(matrix, rhs);
+    const solution = solveLinear(matrix, rhs, 'DC');
     const nodeVoltages = {};
     for (const [root, index] of rootToNode) nodeVoltages['N' + (index + 1)] = solution[index];
     nodeVoltages.GND = 0;
@@ -172,7 +176,161 @@
     return { nodeVoltages, components: results, nodeKclResiduals, maxKclResidualA };
   }
 
-  function solveLinear(matrix, rhs) {
+  function solveAc(schematic, frequencyHz) {
+    if (!Number.isFinite(frequencyHz) || frequencyHz <= 0) {
+      throw new Error('AC analysis frequency must be a finite value greater than zero.');
+    }
+    const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'AC');
+    const sources = components.filter(component => component.type === 'vsource');
+    const size = rootToNode.size + sources.length;
+    if (!size) throw new Error('Add a source and at least one connected circuit element.');
+    const real = Array.from({ length: size }, () => new Float64Array(size));
+    const imaginary = Array.from({ length: size }, () => new Float64Array(size));
+    const rhsReal = new Float64Array(size), rhsImaginary = new Float64Array(size);
+    const omega = 2 * Math.PI * frequencyHz;
+    if (!Number.isFinite(omega)) throw new Error('AC frequency is outside the supported numeric range.');
+    const addAdmittance = (a, b, conductance, susceptance) => {
+      if (!Number.isFinite(conductance) || !Number.isFinite(susceptance)) {
+        throw new Error('An AC component admittance is outside the supported numeric range.');
+      }
+      if (a >= 0) { real[a][a] += conductance; imaginary[a][a] += susceptance; }
+      if (b >= 0) { real[b][b] += conductance; imaginary[b][b] += susceptance; }
+      if (a >= 0 && b >= 0) {
+        real[a][b] -= conductance; imaginary[a][b] -= susceptance;
+        real[b][a] -= conductance; imaginary[b][a] -= susceptance;
+      }
+    };
+    const sourceIndex = new Map(sources.map((component, index) => [component.id, index]));
+    for (const component of components) {
+      if (component.type === 'ground') continue;
+      const a = nodeOf(component, 0), b = nodeOf(component, 1), value = Number(component.value);
+      if (component.type === 'resistor') addAdmittance(a, b, 1 / value, 0);
+      else if (component.type === 'capacitor') addAdmittance(a, b, 0, omega * value);
+      else if (component.type === 'inductor') addAdmittance(a, b, 0, -1 / (omega * value));
+      else if (component.type === 'vsource') {
+        const k = rootToNode.size + sourceIndex.get(component.id);
+        if (a >= 0) { real[a][k] += 1; real[k][a] += 1; }
+        if (b >= 0) { real[b][k] -= 1; real[k][b] -= 1; }
+        rhsReal[k] = value;
+      } else if (component.type === 'isource') {
+        if (a >= 0) rhsReal[a] -= value;
+        if (b >= 0) rhsReal[b] += value;
+      }
+    }
+    const solution = solveComplexLinear(real, imaginary, rhsReal, rhsImaginary);
+    const toPhasor = (re, im) => {
+      if (!Number.isFinite(re) || !Number.isFinite(im)) throw new Error('AC solution is outside the supported numeric range.');
+      return {
+        real: re,
+        imaginary: im,
+        magnitude: Math.hypot(re, im),
+        phaseDegrees: Math.atan2(im, re) * 180 / Math.PI
+      };
+    };
+    const nodeValue = index => index < 0 ? toPhasor(0, 0) : toPhasor(solution.real[index], solution.imaginary[index]);
+    const nodeVoltages = {};
+    for (const index of rootToNode.values()) nodeVoltages['N' + (index + 1)] = nodeValue(index);
+    nodeVoltages.GND = toPhasor(0, 0);
+    const results = {};
+    for (const component of components) {
+      if (component.type === 'ground') continue;
+      const a = nodeOf(component, 0), b = nodeOf(component, 1), va = nodeValue(a), vb = nodeValue(b);
+      const voltage = toPhasor(va.real - vb.real, va.imaginary - vb.imaginary);
+      let current;
+      if (component.type === 'resistor') current = toPhasor(voltage.real / Number(component.value), voltage.imaginary / Number(component.value));
+      else if (component.type === 'capacitor') {
+        const susceptance = omega * Number(component.value);
+        current = toPhasor(-voltage.imaginary * susceptance, voltage.real * susceptance);
+      } else if (component.type === 'inductor') {
+        const susceptance = -1 / (omega * Number(component.value));
+        current = toPhasor(-voltage.imaginary * susceptance, voltage.real * susceptance);
+      } else if (component.type === 'vsource') {
+        const index = rootToNode.size + sourceIndex.get(component.id);
+        current = toPhasor(solution.real[index], solution.imaginary[index]);
+      } else current = toPhasor(Number(component.value), 0);
+      results[component.id] = { voltage, current };
+    }
+    return { frequencyHz, nodeVoltages, components: results };
+  }
+
+  function solveComplexLinear(real, imaginary, rhsReal, rhsImaginary) {
+    const n = rhsReal.length;
+    const aReal = real.map(row => Float64Array.from(row));
+    const aImaginary = imaginary.map(row => Float64Array.from(row));
+    const bReal = Float64Array.from(rhsReal), bImaginary = Float64Array.from(rhsImaginary);
+    const scales = aReal.map((row, index) => {
+      let largest = 0;
+      for (let column = 0; column < n; column++) {
+        largest = Math.max(largest, Math.hypot(row[column], aImaginary[index][column]));
+      }
+      return largest;
+    });
+    const divide = (ar, ai, br, bi) => {
+      if (Math.abs(br) >= Math.abs(bi)) {
+        const ratio = bi / br, denominator = br + bi * ratio;
+        return [(ar + ai * ratio) / denominator, (ai - ar * ratio) / denominator];
+      }
+      const ratio = br / bi, denominator = bi + br * ratio;
+      return [(ar * ratio + ai) / denominator, (ai * ratio - ar) / denominator];
+    };
+    for (let column = 0; column < n; column++) {
+      let pivot = column, score = 0;
+      for (let row = column; row < n; row++) {
+        const candidate = scales[row] ? Math.hypot(aReal[row][column], aImaginary[row][column]) / scales[row] : 0;
+        if (candidate > score) { score = candidate; pivot = row; }
+      }
+      if (score < 1e-12) {
+        throw new Error('AC circuit is singular or floating. Check that every active node has a path to ground.');
+      }
+      if (pivot !== column) {
+        [aReal[pivot], aReal[column]] = [aReal[column], aReal[pivot]];
+        [aImaginary[pivot], aImaginary[column]] = [aImaginary[column], aImaginary[pivot]];
+        [bReal[pivot], bReal[column]] = [bReal[column], bReal[pivot]];
+        [bImaginary[pivot], bImaginary[column]] = [bImaginary[column], bImaginary[pivot]];
+        [scales[pivot], scales[column]] = [scales[column], scales[pivot]];
+      }
+      for (let row = column + 1; row < n; row++) {
+        const [factorReal, factorImaginary] = divide(
+          aReal[row][column], aImaginary[row][column],
+          aReal[column][column], aImaginary[column][column]
+        );
+        if (factorReal === 0 && factorImaginary === 0) continue;
+        aReal[row][column] = 0;
+        aImaginary[row][column] = 0;
+        for (let j = column + 1; j < n; j++) {
+          const productReal = factorReal * aReal[column][j] - factorImaginary * aImaginary[column][j];
+          const productImaginary = factorReal * aImaginary[column][j] + factorImaginary * aReal[column][j];
+          aReal[row][j] -= productReal;
+          aImaginary[row][j] -= productImaginary;
+        }
+        const rhsProductReal = factorReal * bReal[column] - factorImaginary * bImaginary[column];
+        const rhsProductImaginary = factorReal * bImaginary[column] + factorImaginary * bReal[column];
+        bReal[row] -= rhsProductReal;
+        bImaginary[row] -= rhsProductImaginary;
+      }
+    }
+    const solutionReal = new Float64Array(n), solutionImaginary = new Float64Array(n);
+    for (let row = n - 1; row >= 0; row--) {
+      let valueReal = bReal[row], valueImaginary = bImaginary[row];
+      for (let column = row + 1; column < n; column++) {
+        const productReal = aReal[row][column] * solutionReal[column] - aImaginary[row][column] * solutionImaginary[column];
+        const productImaginary = aReal[row][column] * solutionImaginary[column] + aImaginary[row][column] * solutionReal[column];
+        valueReal -= productReal;
+        valueImaginary -= productImaginary;
+      }
+      const [realValue, imaginaryValue] = divide(
+        valueReal, valueImaginary, aReal[row][row], aImaginary[row][row]
+      );
+      if (!Number.isFinite(realValue) || !Number.isFinite(imaginaryValue)) {
+        throw new Error('AC solution is not finite for this circuit.');
+      }
+      solutionReal[row] = realValue;
+      solutionImaginary[row] = imaginaryValue;
+    }
+    return { real: solutionReal, imaginary: solutionImaginary };
+  }
+
+  function solveLinear(matrix, rhs, analysisName) {
     const n = rhs.length;
     const a = matrix.map((row, i) => {
       const copy = new Float64Array(n + 1);
@@ -192,7 +350,7 @@
         if (candidate > score) { score = candidate; pivot = row; }
       }
       if (score < 1e-12) {
-        throw new Error('DC circuit is singular or floating. Check that every active node has a DC path to ground.');
+        throw new Error(analysisName + ' circuit is singular or floating. Check that every active node has a path to ground.');
       }
       if (pivot !== col) {
         [a[pivot], a[col]] = [a[col], a[pivot]];
@@ -210,10 +368,10 @@
       let value = a[row][n];
       for (let col = row + 1; col < n; col++) value -= a[row][col] * x[col];
       x[row] = value / a[row][row];
-      if (!Number.isFinite(x[row])) throw new Error('DC solution is not finite for this circuit.');
+      if (!Number.isFinite(x[row])) throw new Error(analysisName + ' solution is not finite for this circuit.');
     }
     return x;
   }
 
-  return { solveDc, validateSchematic };
+  return { solveDc, solveAc, validateSchematic };
 });

@@ -88,6 +88,21 @@ await T('analog DC solver models an un-loaded RC node as zero current and a char
  const wires=[['v',0,'r',0],['r',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
  const result=CalcScopeCircuit.solveDc({components:parts,wires});near(result.components.r.current,0,1e-12,'open-cap steady current');near(result.components.c.voltage,5,1e-10,'steady capacitor voltage');
 });
+await T('analog AC solver matches the RC low-pass cutoff phasor',()=>{
+ const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const wires=[['v',0,'r',0],['r',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const frequency=1/(2*Math.PI*1000*1e-6),result=CalcScopeCircuit.solveAc({components:parts,wires},frequency);
+ near(result.nodeVoltages.N2.magnitude,5/Math.sqrt(2),1e-9,'cutoff output magnitude');
+ near(result.nodeVoltages.N2.phaseDegrees,-45,1e-8,'cutoff output phase');
+ near(result.components.r.current.real,result.components.c.current.real,1e-12,'series current real part');
+ near(result.components.r.current.imaginary,result.components.c.current.imaginary,1e-12,'series current imaginary part');
+ const rlParts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'l',type:'inductor',value:.01},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const rlWires=[['v',0,'r',0],['r',1,'l',0],['l',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const rlResult=CalcScopeCircuit.solveAc({components:rlParts,wires:rlWires},1000/(2*Math.PI*.01));
+ near(rlResult.nodeVoltages.N2.magnitude,5/Math.sqrt(2),1e-9,'RL cutoff output magnitude');
+ near(rlResult.nodeVoltages.N2.phaseDegrees,45,1e-8,'RL cutoff output phase');
+ let rejected=false;try{CalcScopeCircuit.solveAc({components:parts,wires},0)}catch(error){rejected=/frequency/.test(error.message)}ok(rejected,'zero AC frequency accepted');
+});
 await T('analog DC solver treats an ideal inductor as a short and rejects ungrounded networks',()=>{
  const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'l',type:'inductor',value:.01},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
  const wires=[['v',0,'r',0],['r',1,'l',0],['l',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
