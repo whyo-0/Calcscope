@@ -26,7 +26,7 @@ function near(actual, expected, tolerance, message) {
 }
 
 test('ECE laboratory navigation is complete', () => {
-  for (const id of ['labAnalogTab', 'labControlTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labMlTab', 'labProjectTab']) {
+  for (const id of ['labAnalogTab', 'labControlTab', 'labSemiTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labMlTab', 'labProjectTab']) {
     ok(html.includes('id="' + id + '"'), 'missing control ' + id);
   }
 });
@@ -35,10 +35,20 @@ test('control-systems lab is connected and packaged for browser and desktop', ()
   for (const id of ['labControlControls', 'controlOrder', 'controlGain', 'controlFeedback', 'controlTau', 'controlDamping', 'controlWn', 'controlStopTime', 'controlSamples', 'controlStartHz', 'controlStopHz', 'controlPoints', 'labCv']) {
     ok(html.includes('id="' + id + '"'), 'missing control-systems element ' + id);
   }
-  ok(html.includes('CalcScopeControl.analyze') && html.includes("['analog','control','dsp'"), 'control model is not wired to saved experiment modes');
+  ok(html.includes('CalcScopeControl.analyze') && html.includes("['analog','control','semiconductor','dsp'"), 'control model is not wired to saved experiment modes');
   ok(fs.existsSync(__dirname + '/control-systems.js'), 'control systems module');
   ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('control-systems.js'), 'browser build must include control module');
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"control-systems.js"'), 'desktop package must include control module');
+});
+
+test('semiconductor lab exposes diode, BJT, NMOS and CMOS device models in packaged builds', () => {
+  for (const id of ['labSemiControls', 'semiModel', 'semiTemperature', 'semiIs', 'semiIb', 'semiBeta', 'semiVgs', 'semiVt', 'semiKn', 'semiKp', 'semiLoad', 'semiToggle', 'semiVdd', 'semiPoints']) {
+    ok(html.includes('id="' + id + '"'), 'missing semiconductor control ' + id);
+  }
+  ok(html.includes('CalcScopeSemiconductor.diode') && html.includes('CalcScopeSemiconductor.bjt') && html.includes('CalcScopeSemiconductor.nmos') && html.includes('CalcScopeSemiconductor.cmosInverter'), 'device models are not connected');
+  ok(fs.existsSync(__dirname + '/semiconductor-lab.js'), 'semiconductor model module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('semiconductor-lab.js'), 'browser build must include semiconductor module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"semiconductor-lab.js"'), 'desktop package must include semiconductor module');
 });
 
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {

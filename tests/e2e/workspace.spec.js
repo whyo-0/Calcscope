@@ -288,3 +288,35 @@ test('control systems lab plots closed-loop responses and restores saved model s
   await expect(page.locator('#controlWn')).toHaveValue('12');
   expect(pageErrors).toEqual([]);
 });
+
+test('semiconductor lab plots device curves and reports CMOS delay and power estimates', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'SEMICONDUCTORS' }).click();
+  await expect(page.locator('#labOut')).toContainText('PN diode · Shockley equation');
+
+  await page.locator('#semiModel').selectOption('nmos');
+  await expect(page.locator('#labOut')).toContainText('NMOS long-channel square-law model');
+  await expect(page.locator('#labOut')).toContainText('saturation');
+
+  await page.locator('#semiModel').selectOption('cmos');
+  await expect(page.locator('#labOut')).toContainText('CMOS inverter · long-channel square-law NMOS/PMOS pair');
+  await expect(page.locator('#labOut')).toContainText('Dynamic power at 50% activity');
+  await expect(page.locator('#labCv')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectName').fill('CMOS inverter exercise');
+  await page.locator('#projectSave').click();
+  await page.getByRole('tab', { name: 'SEMICONDUCTORS' }).click();
+  await page.locator('#semiModel').selectOption('diode');
+  page.once('dialog', dialog => dialog.accept('CMOS inverter exercise'));
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectLoad').click();
+  await page.getByRole('tab', { name: 'SEMICONDUCTORS' }).click();
+  await expect(page.locator('#semiModel')).toHaveValue('cmos');
+  await expect(page.locator('#labOut')).toContainText('CMOS inverter · long-channel square-law NMOS/PMOS pair');
+  expect(pageErrors).toEqual([]);
+});

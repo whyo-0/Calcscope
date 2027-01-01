@@ -8,6 +8,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/control-systems.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/semiconductor-lab.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -32,6 +33,36 @@ await T('control systems validates model-specific parameters and numerical resol
  let rejected=false;try{CalcScopeControl.analyze({...base,timeConstant:NaN})}catch{rejected=true}ok(rejected,'invalid active time constant accepted');
  rejected=false;try{CalcScopeControl.analyze({...base,stopHz:.01})}catch{rejected=true}ok(rejected,'reversed sweep accepted');
  rejected=false;try{CalcScopeControl.analyze({...base,stopTime:1000,samples:20})}catch(error){rejected=/Time step/.test(error.message)}ok(rejected,'undersampled response accepted');
+});
+await T('semiconductor diode follows Shockley I-V with reverse saturation and temperature response',()=>{
+ const low=CalcScopeSemiconductor.diode({temperatureC:25,ideality:1.5,saturationCurrent:1e-12,minVolts:-.8,maxVolts:.8,points:121});
+ const hot=CalcScopeSemiconductor.diode({temperatureC:100,ideality:1.5,saturationCurrent:1e-12,minVolts:-.8,maxVolts:.8,points:121});
+ near(low.current[0],-1e-12,1e-20,'reverse saturation current');ok(low.current[low.current.length-1]>0&&low.current[60]===0,'forward/reverse diode polarity');
+ ok(hot.thermalVoltage>low.thermalVoltage,'thermal voltage must increase with temperature');
+});
+await T('semiconductor BJT operating regions and beta current scaling are explicit',()=>{
+ const opts={baseCurrent:5e-6,currentGain:100,saturationVoltage:.2,earlyVoltage:100,maxCollectorVoltage:5,points:101};
+ const active=CalcScopeSemiconductor.bjt(opts),cutoff=CalcScopeSemiconductor.bjt({...opts,baseCurrent:0});
+ const saturated=CalcScopeSemiconductor.bjt({...opts,maxCollectorVoltage:.1});
+ ok(active.operatingRegion==='forward-active'&&cutoff.operatingRegion==='cutoff'&&saturated.operatingRegion==='saturation','BJT region classification');
+ near(active.collectorCurrent[20],.000505,1e-12,'active collector current (A)');
+});
+await T('semiconductor NMOS curves distinguish cutoff, triode and saturation',()=>{
+ const opts={gateVoltage:3,thresholdVoltage:1,transconductance:.02,channelLengthModulation:.02,supplyVoltage:5,points:101};
+ const active=CalcScopeSemiconductor.nmos(opts),cutoff=CalcScopeSemiconductor.nmos({...opts,gateVoltage:.5});
+ const triode=CalcScopeSemiconductor.nmos({...opts,supplyVoltage:.5});
+ ok(active.operatingRegion==='saturation'&&cutoff.operatingRegion==='cutoff'&&triode.operatingRegion==='triode','MOSFET region classification');
+ ok(active.drainCurrent[100]>active.drainCurrent[20]&&cutoff.drainCurrent[100]===0,'NMOS I-V curve');
+});
+await T('semiconductor CMOS inverter solves switching transfer and bounded power estimates',()=>{
+ const result=CalcScopeSemiconductor.cmosInverter({supplyVoltage:5,nThreshold:1,pThreshold:1,nTransconductance:.02,pTransconductance:.02,channelLengthModulation:.02,loadCapacitancePf:10,toggleFrequencyHz:1e6,points:121});
+ near(result.outputVoltage[0],5,1e-8,'logic-high output');near(result.outputVoltage[120],0,1e-8,'logic-low output');
+ near(result.inputVoltage[60],2.5,1e-12,'switch midpoint input');near(result.outputVoltage[60],2.5,1e-8,'switch midpoint output');
+ ok(result.delaySeconds>0&&result.averageDynamicPowerWatts>0&&result.maximumStaticPowerWatts>=0,'CMOS estimates');
+});
+await T('semiconductor models reject invalid point counts and supply/threshold combinations',()=>{
+ let rejected=false;try{CalcScopeSemiconductor.diode({temperatureC:25,ideality:1.5,saturationCurrent:1e-12,minVolts:-.8,maxVolts:.8,points:10})}catch{rejected=true}ok(rejected,'invalid curve resolution accepted');
+ rejected=false;try{CalcScopeSemiconductor.cmosInverter({supplyVoltage:1,nThreshold:1,pThreshold:.5,nTransconductance:.02,pTransconductance:.02,channelLengthModulation:0,loadCapacitancePf:10,toggleFrequencyHz:1e6,points:100})}catch{rejected=true}ok(rejected,'threshold above supply accepted');
 });
 await T('8-bit CPU executes arithmetic, memory transfers and output deterministically',()=>{
  const program=CalcScopeCPU8.assemble([

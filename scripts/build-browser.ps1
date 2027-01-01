@@ -9,6 +9,7 @@ Copy-Item (Join-Path $root "signal-processing.js") (Join-Path $dist "signal-proc
 Copy-Item (Join-Path $root "cpu8.js") (Join-Path $dist "cpu8.js") -Force
 Copy-Item (Join-Path $root "ml-workbench.js") (Join-Path $dist "ml-workbench.js") -Force
 Copy-Item (Join-Path $root "control-systems.js") (Join-Path $dist "control-systems.js") -Force
+Copy-Item (Join-Path $root "semiconductor-lab.js") (Join-Path $dist "semiconductor-lab.js") -Force
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $dist "LICENSE") -Force
 @"
 CalcScope browser build

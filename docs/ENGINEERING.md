@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, and `control-systems.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, `control-systems.js`, and `semiconductor-lab.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 
@@ -28,6 +28,7 @@ Laboratories use the following flow:
 - Signal comparison: phase-controlled generated channels, single-sided FFT magnitude and sampled mean/RMS/peak/peak-to-peak measurements.
 - ADC: uniform quantizer with clipping and alias-frequency folding.
 - Control systems: first-order `K/(τs+1)` and second-order `Kωₙ²/(s²+2ζωₙs+ωₙ²)` transfer functions, optionally closed with unity negative feedback; RK4 step/impulse integration, characteristic poles, logarithmic Bode response and interpolated open-loop gain crossover/phase margin.
+- Semiconductors: bounded Shockley diode current, a piecewise common-emitter NPN model, long-channel NMOS triode/saturation equations, and a CMOS inverter operating point solved by equal-current bisection. The inverter's delay uses a constant-current RC estimate and dynamic power uses `αCV²f` with `α=0.5`.
 
 ## Accuracy and error handling
 
@@ -44,6 +45,10 @@ The browser ML module uses a seeded synthetic generator or a local CSV import ca
 ## Control-systems workbench
 
 `control-systems.js` analyzes bounded first- and second-order low-pass models with optional unity negative feedback. It computes closed/open-loop coefficients and poles, integrates unit-step and unit-impulse responses using RK4, and evaluates sampled logarithmic Bode response. Phase margin is interpolated from the open-loop gain crossover when that crossover lies inside the selected sweep; gain margin is infinite for the supported models because their phase approaches but does not cross −180 degrees at finite frequency. Inputs are bounded, unused order-specific controls are ignored, and a step-size-to-pole guard rejects under-resolved time traces. These are educational continuous-time models, not arbitrary transfer-function or PID-design tools.
+
+## Semiconductor workbench
+
+`semiconductor-lab.js` provides the PN diode, NPN BJT, NMOS and CMOS inverter curves. The diode uses the Shockley equation with bounded exponential evaluation; the BJT is a piecewise cutoff/saturation/forward-active output model with a simple Early-effect slope; the NMOS uses a long-channel square-law transfer with channel-length modulation. The inverter solves for output voltage by matching NMOS and PMOS current at each input step, then reports a sampled switching midpoint, maximum modeled static power, and first-order load/dynamic-power estimates. Parameters and curve sizes are bounded and project settings are saved locally. These models omit parasitics, body/subthreshold effects, process corners and thermal feedback and must not be presented as manufacturer or SPICE data.
 
 ## Analog schematic editor
 
