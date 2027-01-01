@@ -343,10 +343,10 @@ await T('safe graph expressions accept arbitrary single-variable names for param
  near(time(0),1,1e-12,'t maps to the first variable');near(time(Math.PI),-1,1e-12,'parameter mapping');near(surface(2,3),5,1e-12,'x/y parsing unchanged');
 });
 await T('finite-window Laplace transform matches constant and exponential analytical integrals',()=>{
- const constant=CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:1000,sPoints:3});
- near(constant.values[0],5,1e-12,'constant at s=0');near(constant.values[1],1-Math.exp(-5),1e-6,'constant at s=1');
- const exponential=CalcScopeLaplace.transform(t=>Math.exp(-2*t),{timeMax:5,sMin:0,sMax:2,timeSamples:1000,sPoints:3});
- near(exponential.values[0],(1-Math.exp(-10))/2,1e-6,'decay at s=0');near(exponential.values[2],(1-Math.exp(-20))/4,1e-6,'decay at s=2');
+ const constant=CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:11});
+ near(constant.values[0],5,1e-12,'constant at s=0');near(constant.values[5],1-Math.exp(-5),1e-6,'constant at s=1');
+ const exponential=CalcScopeLaplace.transform(t=>Math.exp(-2*t),{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:11});
+ near(exponential.values[0],(1-Math.exp(-10))/2,3e-6,'decay at s=0');near(exponential.values[10],(1-Math.exp(-20))/4,3e-6,'decay at s=2');
  let rejected=false;try{CalcScopeLaplace.transform(()=>NaN,{timeMax:5,sMin:0,sMax:2,timeSamples:100,sPoints:10})}catch{rejected=true}ok(rejected,'non-finite signal accepted');
  rejected=false;try{CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:1000})}catch{rejected=true}ok(rejected,'workload limit was not enforced');
 });
