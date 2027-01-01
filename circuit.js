@@ -253,6 +253,106 @@
     return { frequencyHz, nodeVoltages, components: results };
   }
 
+  function solveTransient(schematic, options) {
+    if (!options || !Number.isFinite(options.stopTime) || options.stopTime <= 0 || options.stopTime > 1e6) {
+      throw new Error('Transient stop time must be finite, greater than zero, and at most 1e6 seconds.');
+    }
+    if (!Number.isInteger(options.steps) || options.steps < 2 || options.steps > 1000) {
+      throw new Error('Transient analysis needs 2 to 1000 time steps.');
+    }
+    const { components, nodeOf, rootToNode } = buildNodeNetwork(schematic, 'transient');
+    const sources = components.filter(component => component.type === 'vsource');
+    const size = rootToNode.size + sources.length;
+    if (!size) throw new Error('Add a source and at least one connected circuit element.');
+    if (size * size * size * options.steps > 50000000) {
+      throw new Error('Transient workload exceeds the local browser limit; reduce the circuit size or time steps.');
+    }
+    const dt = options.stopTime / options.steps;
+    if (!Number.isFinite(dt) || dt <= 0) throw new Error('Transient time step is outside the supported numeric range.');
+    const sourceIndex = new Map(sources.map((component, index) => [component.id, index]));
+    const capacitorVoltage = new Map(components.filter(component => component.type === 'capacitor').map(component => [component.id, 0]));
+    const inductorCurrent = new Map(components.filter(component => component.type === 'inductor').map(component => [component.id, 0]));
+    const times = new Float64Array(options.steps);
+    const nodeVoltages = {};
+    for (const index of rootToNode.values()) nodeVoltages['N' + (index + 1)] = new Float64Array(options.steps);
+    nodeVoltages.GND = new Float64Array(options.steps);
+    const results = {};
+    for (const component of components) {
+      if (component.type !== 'ground') results[component.id] = {
+        voltage: new Float64Array(options.steps), current: new Float64Array(options.steps)
+      };
+    }
+    const addConductance = (matrix, a, b, conductance) => {
+      if (!Number.isFinite(conductance) || conductance <= 0) throw new Error('Transient component conductance is outside the supported numeric range.');
+      if (a >= 0) matrix[a][a] += conductance;
+      if (b >= 0) matrix[b][b] += conductance;
+      if (a >= 0 && b >= 0) {
+        matrix[a][b] -= conductance;
+        matrix[b][a] -= conductance;
+      }
+    };
+    const addCurrent = (rhs, a, b, current) => {
+      if (a >= 0) rhs[a] -= current;
+      if (b >= 0) rhs[b] += current;
+    };
+
+    for (let step = 0; step < options.steps; step++) {
+      const matrix = Array.from({ length: size }, () => new Float64Array(size));
+      const rhs = new Float64Array(size);
+      const addBranch = (a, b, branch, voltage) => {
+        const k = rootToNode.size + branch;
+        if (a >= 0) { matrix[a][k] += 1; matrix[k][a] += 1; }
+        if (b >= 0) { matrix[b][k] -= 1; matrix[k][b] -= 1; }
+        rhs[k] = voltage;
+      };
+      for (const component of components) {
+        if (component.type === 'ground') continue;
+        const a = nodeOf(component, 0), b = nodeOf(component, 1), value = Number(component.value);
+        if (component.type === 'resistor') addConductance(matrix, a, b, 1 / value);
+        else if (component.type === 'capacitor') {
+          const conductance = value / dt;
+          addConductance(matrix, a, b, conductance);
+          addCurrent(rhs, a, b, -conductance * capacitorVoltage.get(component.id));
+        } else if (component.type === 'inductor') {
+          const conductance = dt / value;
+          addConductance(matrix, a, b, conductance);
+          addCurrent(rhs, a, b, inductorCurrent.get(component.id));
+        } else if (component.type === 'vsource') addBranch(a, b, sourceIndex.get(component.id), value);
+        else if (component.type === 'isource') addCurrent(rhs, a, b, value);
+      }
+      const solution = solveLinear(matrix, rhs, 'Transient');
+      const nodeValue = index => index < 0 ? 0 : solution[index];
+      for (const [name, voltage] of Object.entries(nodeVoltages)) {
+        if (name === 'GND') voltage[step] = 0;
+        else voltage[step] = solution[Number(name.slice(1)) - 1];
+      }
+      for (const component of components) {
+        if (component.type === 'ground') continue;
+        const a = nodeOf(component, 0), b = nodeOf(component, 1);
+        const voltage = nodeValue(a) - nodeValue(b);
+        let current = 0;
+        if (component.type === 'resistor') current = voltage / Number(component.value);
+        else if (component.type === 'capacitor') {
+          const conductance = Number(component.value) / dt;
+          current = conductance * (voltage - capacitorVoltage.get(component.id));
+          capacitorVoltage.set(component.id, voltage);
+        } else if (component.type === 'inductor') {
+          current = inductorCurrent.get(component.id) + dt / Number(component.value) * voltage;
+          inductorCurrent.set(component.id, current);
+        } else if (component.type === 'vsource') current = solution[rootToNode.size + sourceIndex.get(component.id)];
+        else if (component.type === 'isource') current = Number(component.value);
+        results[component.id].voltage[step] = voltage;
+        results[component.id].current[step] = current;
+      }
+      times[step] = (step + 1) * dt;
+    }
+    return {
+      stopTime: options.stopTime, steps: options.steps, timeStep: dt,
+      integrationMethod: 'backward Euler', initialCapacitorVoltageV: 0, initialInductorCurrentA: 0,
+      times, nodeVoltages, components: results
+    };
+  }
+
   function solveComplexLinear(real, imaginary, rhsReal, rhsImaginary) {
     const n = rhsReal.length;
     const aReal = real.map(row => Float64Array.from(row));
@@ -373,5 +473,5 @@
     return x;
   }
 
-  return { solveDc, solveAc, validateSchematic };
+  return { solveDc, solveAc, solveTransient, validateSchematic };
 });

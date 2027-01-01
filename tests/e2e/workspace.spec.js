@@ -98,6 +98,24 @@ test('AC schematic analysis reports an RC cutoff phasor', async ({ page }) => {
   expect(pageErrors).toEqual([]);
 });
 
+test('schematic transient analysis plots a backward-Euler RC step response', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('rc');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  await page.locator('#circuitTransientStop').fill('0.01');
+  await page.locator('#circuitTransientSteps').fill('400');
+  await page.getByRole('button', { name: 'SIMULATE TRANSIENT' }).click();
+
+  await expect(page.locator('#circuitResults')).toContainText('IDEAL TRANSIENT RESPONSE · BACKWARD EULER');
+  await expect(page.locator('#circuitResults')).toContainText('Selected trace at stop time: 4.99974');
+  await expect(page.locator('#circuitTransientCanvas')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test('DSP workbench plots autocorrelation from its generated input samples', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

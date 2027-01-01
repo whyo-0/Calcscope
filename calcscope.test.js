@@ -155,6 +155,31 @@ await T('analog AC solver matches the RC low-pass cutoff phasor',()=>{
  near(rlResult.nodeVoltages.N2.phaseDegrees,45,1e-8,'RL cutoff output phase');
  let rejected=false;try{CalcScopeCircuit.solveAc({components:parts,wires},0)}catch(error){rejected=/frequency/.test(error.message)}ok(rejected,'zero AC frequency accepted');
 });
+await T('transient RC solver matches the analytical step response and settles',()=>{
+ const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const wires=[['v',0,'r',0],['r',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const result=CalcScopeCircuit.solveTransient({components:parts,wires},{stopTime:.01,steps:1000}),tau=.001,k=99;
+ near(result.times[k],tau,1e-12,'time at one tau');near(result.components.c.voltage[k],5*(1-Math.exp(-1)),.01,'RC capacitor at tau');
+ near(result.components.c.voltage[999],5,.001,'RC final voltage');ok(result.integrationMethod==='backward Euler'&&result.components.c.current[0]>0,'method/initial current');
+});
+await T('transient RL solver matches the analytical current and bounds bad requests',()=>{
+ const parts=[{id:'v',type:'vsource',value:10},{id:'r',type:'resistor',value:100},{id:'l',type:'inductor',value:.1},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+ const wires=[['v',0,'r',0],['r',1,'l',0],['l',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+ const result=CalcScopeCircuit.solveTransient({components:parts,wires},{stopTime:.01,steps:1000});
+ near(result.components.l.current[99],.1*(1-Math.exp(-1)),.001,'RL current at tau');near(result.components.l.current[999],.1,.001,'RL final current');
+ let rejected=false;try{CalcScopeCircuit.solveTransient({components:parts,wires},{stopTime:.01,steps:1001})}catch(error){rejected=/steps/.test(error.message)}ok(rejected,'excessive steps accepted');
+ const largeComponents=[{id:'g',type:'ground'}],largeWires=[];
+ for(let i=0;i<20;i++){largeComponents.push({id:'v'+i,type:'vsource',value:1});largeWires.push({from:{component:'v'+i,pin:1},to:{component:'g',pin:0}})}
+ rejected=false;try{CalcScopeCircuit.solveTransient({components:largeComponents,wires:largeWires},{stopTime:1,steps:1000})}catch(error){rejected=/workload/.test(error.message)}ok(rejected,'oversized matrix workload accepted');
+});
+await T('transient RLC netlist follows the underdamped analytical capacitor response',()=>{
+const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:10},{id:'l',type:'inductor',value:.01},{id:'c',type:'capacitor',value:1e-4},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
+const wires=[['v',0,'r',0],['r',1,'l',0],['l',1,'c',0],['c',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));
+const result=CalcScopeCircuit.solveTransient({components:parts,wires},{stopTime:.01,steps:1000}),t=.003,k=Math.round(t/result.timeStep)-1;
+const alpha=10/(2*.01),wd=Math.sqrt(1/(.01*1e-4)-alpha*alpha);
+const expected=5*(1-Math.exp(-alpha*t)*(Math.cos(wd*t)+alpha/wd*Math.sin(wd*t)));
+near(result.components.c.voltage[k],expected,.02,'RLC capacitor response');
+});
 await T('analog DC solver treats an ideal inductor as a short and rejects ungrounded networks',()=>{
  const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'l',type:'inductor',value:.01},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
  const wires=[['v',0,'r',0],['r',1,'l',0],['l',1,'g1',0],['v',1,'g2',0]].map(([a,pa,b,pb])=>({from:{component:a,pin:pa},to:{component:b,pin:pb}}));

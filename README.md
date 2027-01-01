@@ -27,13 +27,14 @@ Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with Hann/rect
 The browser app now includes dedicated analog, DSP, communications, digital design, and project workspaces under **ECE LABS**:
 
 - Analog op-amp circuits, saturation, tolerance sweeps, and deterministic Monte Carlo estimates.
+- An editable R/C/L schematic with ideal DC and single-frequency AC analysis plus backward-Euler transient traces for node/component voltage or current.
 - FIR/IIR filtering, linear convolution, input autocorrelation, magnitude spectra, and a conceptual coefficient/pole-zero view.
 - ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
 - Logic truth tables, counters, finite-state traces, setup/hold timing, and a step/run 8-bit CPU with registers, flags, memory, jumps, and an output port.
 - A browser-native ML workbench with seeded synthetic waveform classification, engineering regression, and a one-class waveform anomaly detector; it reports held-out metrics and visualizes loss, confusion, scores, and model topology.
 - Local saved experiments, preset scenarios, PNG/CSV exports, comparison snapshots, printable output, and validated share URLs.
 
-These are educational numerical models. The ML workbench currently uses fixed synthetic datasets and one hidden layer for supervised learning; it does not import user datasets, search hyperparameters, or export models. The anomaly detector is a per-feature Gaussian baseline, not a general-purpose learned detector. The CPU is a fixed-instruction bytecode interpreter, not a Verilog/SystemVerilog compiler; HDL execution and Monte Carlo sampling are intentionally scoped demonstrations rather than general SPICE or HDL synthesis engines.
+These are educational numerical models. The schematic transient solver uses zero initial capacitor voltage and inductor current, constant independent sources, and bounded backward-Euler steps; step size affects accuracy, and it is not a general SPICE engine. The ML workbench currently uses fixed synthetic datasets and one hidden layer for supervised learning; it does not import user datasets, search hyperparameters, or export models. The anomaly detector is a per-feature Gaussian baseline, not a general-purpose learned detector. The CPU is a fixed-instruction bytecode interpreter, not a Verilog/SystemVerilog compiler; HDL execution and Monte Carlo sampling are intentionally scoped demonstrations rather than general SPICE or HDL synthesis engines.
 
 ## Unified interface
 
@@ -47,7 +48,7 @@ Open **DESIGN**. It opens the **ANALOG SCHEMATIC** workspace, which is the compo
 
 - Place and move resistors, capacitors, inductors, independent voltage/current sources and ground symbols; edit component values, rotate parts, and wire individual terminals.
 - Load resistor-divider, RC low-pass or RL steady-state starter circuits. Run **SIMULATE DC** for node voltages, branch currents, power, and per-node KCL residuals (an internal solver consistency check only). Solved branch currents drive directional canvas particles; reduced-motion preference switches them to static arrows.
-- DC analysis uses ideal lumped components: capacitors are open circuits and inductors are shorts at steady state. AC analysis solves one ideal linear phasor point with RMS source magnitudes at 0° phase. Transient analysis, frequency sweeps/Bode plots, nonlinear SPICE models, PCB layout and manufacturing are not implemented in this schematic solver.
+- DC analysis uses ideal lumped components: capacitors are open circuits and inductors are shorts at steady state. AC analysis solves one ideal linear phasor point with RMS source magnitudes at 0° phase. Transient analysis uses zero-energy initial conditions and bounded backward-Euler time steps with constant sources; the first recorded sample is one step after t=0. Frequency sweeps/Bode plots, nonlinear SPICE models, PCB layout and manufacturing are not implemented in this schematic solver.
 - Save schematics locally; export editable JSON and a PNG canvas image.
 - The searchable catalog includes the supplied resistor, capacitor, inductor, transformer, semiconductor, IC, power, sensor, electromechanical, protection, RF, timing, display, interconnect and device-structure families. Family entries include general principles, equations, equivalent-model notes, applications and limitations. Exact pinouts, ratings, failure data, datasheets and SPICE models require a manufacturer part number and are not fabricated.
 - Every catalog family can be inserted: supported passive families use ideal R/C/L parts; all other families appear as reference-only blocks with generic terminals and optional MPN metadata. These placeholders are saved and wired for planning but are rejected by DC simulation. Their terminal count is a generic drawing aid, not a pinout.

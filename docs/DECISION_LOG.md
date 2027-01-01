@@ -22,7 +22,7 @@
 
 **Reason:** terminal-level schematic capture and a mathematically verifiable DC operating point deliver a useful first circuit-design workflow without implying that the existing block-diagram editor is SPICE.
 
-**Tradeoff:** this is a DC-only model: capacitors are open circuits, inductors are ideal shorts, and transient, AC, nonlinear, parasitic and PCB analyses remain unsupported.
+**Tradeoff:** the initial milestone was DC-only: capacitors were open circuits and inductors were ideal shorts. Later milestones added one-point AC and bounded backward-Euler transient analysis; frequency sweeps, nonlinear/parasitic models and PCB analyses remain unsupported.
 
 ## Family-level component catalog
 
