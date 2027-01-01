@@ -6,6 +6,7 @@ Copy-Item (Join-Path $root "index.html") (Join-Path $dist "index.html") -Force
 Copy-Item (Join-Path $root "circuit.js") (Join-Path $dist "circuit.js") -Force
 Copy-Item (Join-Path $root "component-catalog.js") (Join-Path $dist "component-catalog.js") -Force
 Copy-Item (Join-Path $root "signal-processing.js") (Join-Path $dist "signal-processing.js") -Force
+Copy-Item (Join-Path $root "cpu8.js") (Join-Path $dist "cpu8.js") -Force
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $dist "LICENSE") -Force
 @"
 CalcScope browser build

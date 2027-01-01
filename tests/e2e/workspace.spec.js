@@ -111,3 +111,23 @@ test('DSP workbench plots autocorrelation from its generated input samples', asy
   await expect(page.locator('#labOut')).toContainText('Unnormalized autocorrelation at zero lag:');
   expect(pageErrors).toEqual([]);
 });
+
+test('educational CPU steps and runs its program through memory and output', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
+  await page.locator('#digitalMode').selectOption('cpu');
+
+  await expect(page.locator('#digitalCpuControls')).toBeVisible();
+  await page.getByRole('button', { name: 'STEP' }).click();
+  await expect(page.locator('#labOut')).toContainText('instructions executed: 1');
+  await page.getByRole('button', { name: 'RUN' }).click();
+  await expect(page.locator('#labOut')).toContainText('Output port: 12');
+  await expect(page.locator('#labOut')).toContainText('Status: halted');
+  await page.getByRole('button', { name: 'RESET CPU' }).click();
+  await expect(page.locator('#labOut')).toContainText('instructions executed: 0');
+  expect(pageErrors).toEqual([]);
+});

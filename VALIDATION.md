@@ -32,6 +32,7 @@
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
+| Educational 8-bit CPU | Fixed-width bytecode interpreter with four registers, 256-byte memory, ALU, zero/carry flags, conditional jump and output | Verified for covered ISA cases | Automated arithmetic/memory/output, reset, 8-bit overflow, zero-branch and execution-bound tests | Fixed educational ISA only; not Verilog/SystemVerilog execution or HDL synthesis |
 | Java Swing desktop | Standalone Java application with sampled scope, trigger, polynomial signals, PID and provider modules | Verified for covered cases | `npm test` compiles the Java sources and runs 44 `TestSuite.java` checks | Separate from the primary browser runtime; the browser and Java implementations are not yet consolidated |
 
 ## Numerical tolerances
@@ -50,11 +51,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 57 passed, 0 failed.
-- ECE feature checks: 15 passed, 0 failed.
+- Browser/core suite: 60 passed, 0 failed.
+- ECE feature checks: 16 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 5 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 6 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

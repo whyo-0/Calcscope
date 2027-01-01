@@ -31,6 +31,17 @@ test('ECE laboratory navigation is complete', () => {
   }
 });
 
+test('digital design includes an interactive educational CPU in browser and desktop builds', () => {
+  for (const id of ['digitalCpuControls', 'digitalCpuReset', 'digitalCpuStep', 'digitalCpuRun']) {
+    ok(html.includes('id="' + id + '"'), 'missing CPU control ' + id);
+  }
+  ok(html.includes('<option value="cpu">8-bit educational CPU</option>'), 'CPU mode is not selectable');
+  ok(html.includes('CalcScopeCPU8.createCpu') && html.includes('CalcScopeCPU8.assemble'), 'CPU model is not wired to the lab');
+  ok(fs.existsSync(__dirname + '/cpu8.js'), 'CPU model module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('cpu8.js'), 'browser build must include CPU module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"cpu8.js"'), 'desktop package must include CPU module');
+});
+
 test('FFT analyzer supports phase-controlled, two-channel waveform comparison', () => {
   for (const id of ['labPhaseA', 'labCompare', 'labChannel2Controls', 'labAmpB', 'labPhaseB']) {
     ok(html.includes('id="' + id + '"'), 'missing signal comparison control ' + id);

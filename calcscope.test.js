@@ -5,10 +5,36 @@ global.document=P();global.window=P();global.Path2D=function(){return P()};globa
 vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
 (async()=>{
+await T('8-bit CPU executes arithmetic, memory transfers and output deterministically',()=>{
+ const program=CalcScopeCPU8.assemble([
+  {op:'LDI',register:0,value:7},{op:'LDI',register:1,value:5},{op:'ADD',destination:0,source:1},
+  {op:'STORE',register:0,address:200},{op:'LOAD',register:2,address:200},{op:'OUT',register:2},{op:'HALT'}
+ ]);
+ const cpu=CalcScopeCPU8.createCpu(program),state=cpu.run();
+ ok(state.halted&&state.cycles===7,'halt/cycle count');ok(state.registers[0]===12&&state.registers[2]===12,'register result');
+ ok(state.memory[200]===12&&state.output.join(',')==='12','memory/output result');
+ const reset=cpu.reset();ok(reset.pc===0&&reset.cycles===0&&reset.output.length===0&&reset.memory[200]===0,'reset state');
+});
+await T('8-bit CPU wraps arithmetic and takes the zero-flag branch',()=>{
+ const overflow=CalcScopeCPU8.createCpu(CalcScopeCPU8.assemble([
+  {op:'LDI',register:0,value:255},{op:'LDI',register:1,value:1},{op:'ADD',destination:0,source:1},{op:'HALT'}
+ ])).run();
+ ok(overflow.registers[0]===0&&overflow.zero&&overflow.carry,'8-bit overflow flags');
+ const branch=CalcScopeCPU8.createCpu(CalcScopeCPU8.assemble([
+  {op:'LDI',register:0,value:0},{op:'SUB',destination:0,source:0},{op:'JZ',address:12},
+  {op:'LDI',register:1,value:99},{op:'OUT',register:0},{op:'HALT'}
+ ])).run();
+ ok(branch.registers[1]===0&&branch.output[0]===0,'JZ did not skip the load');
+});
+await T('8-bit CPU validates instruction operands and bounds execution',()=>{
+ let rejected=false;try{CalcScopeCPU8.assemble([{op:'LDI',register:4,value:0}])}catch{rejected=true}ok(rejected,'invalid register accepted');
+ rejected=false;try{CalcScopeCPU8.createCpu(CalcScopeCPU8.assemble([{op:'JMP',address:0}])).run(3)}catch{rejected=true}ok(rejected,'runaway program was not bounded');
+});
 await T('all 7 signals compute finite data',()=>{for(const k of Object.keys(SIG)){pick(k);for(const v of s.f)ok(isFinite(v),k+' NaN');ok(s.tdiv>0,k)}});
 await T('sine: 10 critical points, first max at 5 ms, inflection at 10 ms',()=>{pick('SINE');ok(s.crit.length===10,'crit '+s.crit.length);near(s.crit[0][0],.005,1e-5,'max');ok(s.crit[0][1]>0,'is max');near(s.infl[0][0],.01,1e-4,'infl')});
 await T('derivative of sin has 2nd-order error',()=>{const n=1000,dt=2*Math.PI/(n-1),y=Float64Array.from({length:n},(_,i)=>Math.sin(i*dt)),d=E.deriv(y,dt);let w=0;for(let i=1;i<n-1;i++)w=Math.max(w,Math.abs(d[i]-Math.cos(i*dt)));ok(w<1e-5,'err '+w)});

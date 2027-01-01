@@ -449,10 +449,11 @@ label{letter-spacing:.02em}
    <div class="labHint">Simulated symbols use deterministic pseudo-random bits and additive Gaussian noise. Theoretical BER curves are analytic approximations for standard AWK-agnostic mappings.</div>
   </div>
   <div id="labDigitalControls" class="labHidden">
-   <label for="digitalMode">Digital exercise</label><select id="digitalMode"><option value="logic">Logic gates / truth table</option><option value="counter">Synchronous counter</option><option value="fsm">2-state FSM</option><option value="timing">Setup / hold trace</option></select>
+   <label for="digitalMode">Digital exercise</label><select id="digitalMode"><option value="logic">Logic gates / truth table</option><option value="counter">Synchronous counter</option><option value="fsm">2-state FSM</option><option value="timing">Setup / hold trace</option><option value="cpu">8-bit educational CPU</option></select>
    <div class="row"><div><label for="digitalA">Input A</label><input id="digitalA" type="checkbox" checked></div><div><label for="digitalB">Input B</label><input id="digitalB" type="checkbox"></div></div>
    <label for="digitalGate">Gate</label><select id="digitalGate"><option value="AND">AND</option><option value="OR">OR</option><option value="XOR">XOR</option><option value="NAND">NAND</option><option value="NOR">NOR</option></select>
    <div class="row"><div><label for="digitalClock">Clock period (ns)</label><input id="digitalClock" type="number" min="2" max="100" value="10"></div><div><label for="digitalSkew">Clock skew (ns)</label><input id="digitalSkew" type="number" min="-10" max="10" step="0.5" value="1"></div></div>
+   <div id="digitalCpuControls" class="labHidden"><div class="eceToolbar"><button id="digitalCpuReset">RESET CPU</button><button id="digitalCpuStep">STEP</button><button id="digitalCpuRun">RUN</button></div><div class="labHint">Step through a fixed 8-bit bytecode program. The CPU has four 8-bit registers, 256 bytes of memory, zero/carry flags, a program counter and an output port. Data is deterministic and executes locally.</div></div>
    <div class="labHint">The timing view checks setup and hold margins after clock-to-Q delay and clock skew are applied. HDL compilation is limited to editable examples documented in Projects.</div>
   </div>
   <div id="labAnalogControls" class="labHidden">
@@ -481,7 +482,7 @@ label{letter-spacing:.02em}
  </aside><div class="labPlot"><canvas id="labCv" aria-label="Engineering lab visualization"></canvas></div></div>
 </div>
 </div>
-<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script>
+<script src="circuit.js"></script><script src="component-catalog.js"></script><script src="signal-processing.js"></script><script src="cpu8.js"></script><script>
 "use strict";
 const N=1000,TAU=2*Math.PI,$=id=>document.getElementById(id),COL=['#39ff85','#39c5ff','#f0abfc'],FONT='12px ui-monospace,Menlo,Consolas,monospace';
 const snap125=x=>{if(!(x>0))return 1;const e=10**Math.floor(Math.log10(x)),m=x/e;for(const k of[1,2,5,10])if(m<=k*1.0001)return k*e;return 10*e};
@@ -1614,9 +1615,34 @@ function labCommDraw(){
  }
  $('labOut').textContent='Modulation: '+d.mod+'\nEb/N0: '+d.esN0+' dB · noise std dev: '+d.noise.toFixed(4)+'\nChannel attenuation: '+(d.attenuation*100).toFixed(0)+'% · symbol rate: '+d.symbols+' sym/s\nApproximate BER: '+d.ber.toExponential(3)+'\n256-symbol deterministic sample: '+d.errors+' threshold mismatches';
 }
+const digitalCpuProgram=CalcScopeCPU8.assemble([
+ {op:'LDI',register:0,value:7},{op:'LDI',register:1,value:5},
+ {op:'ADD',destination:0,source:1},{op:'STORE',register:0,address:200},
+ {op:'LOAD',register:2,address:200},{op:'OUT',register:2},{op:'HALT'}
+]);
+const digitalCpu=CalcScopeCPU8.createCpu(digitalCpuProgram);
+$('digitalCpuReset').onclick=()=>{digitalCpu.reset();labUpdate()};
+$('digitalCpuStep').onclick=()=>{try{digitalCpu.step();labUpdate()}catch(e){$('labOut').textContent='CPU fault: '+e.message}};
+$('digitalCpuRun').onclick=()=>{try{digitalCpu.run(1000);labUpdate()}catch(e){$('labOut').textContent='CPU fault: '+e.message}};
 function labDigitalDraw(){
  const g=labPrepare(620),mode=$('digitalMode').value,clock=labNumberRange('digitalClock',2,100,'Clock period'),skew=labNumberRange('digitalSkew',-10,10,'Clock skew');
  const left=50,top=50,w=lab.W-90,h=520;
+ if(mode==='cpu'){
+  $('digitalCpuControls').classList.remove('labHidden');
+  const state=digitalCpu.snapshot(),listing=digitalCpu.disassemble();
+  g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('8-bit educational CPU · deterministic bytecode',left,top+20);
+  g.fillStyle='#e6edf3';g.font='12px ui-monospace,monospace';g.fillText('PROGRAM',left,top+55);
+  listing.forEach((line,i)=>{const y=top+82+i*24;g.fillStyle=!state.halted&&line.address===state.pc?'#39ff85':'#c9d1d9';g.fillText(line.text,left,y)});
+  const registerX=left+310;g.fillStyle='#39c5ff';g.font='bold 12px ui-monospace,monospace';g.fillText('REGISTERS',registerX,top+55);
+  state.registers.forEach((value,i)=>{g.fillStyle='#e6edf3';g.fillText('R'+i+': 0x'+value.toString(16).padStart(2,'0').toUpperCase()+'  ('+value+')',registerX,top+82+i*26)});
+  g.fillText('PC: 0x'+state.pc.toString(16).padStart(2,'0').toUpperCase()+'  ·  cycles: '+state.cycles,registerX,top+205);
+  g.fillText('Zero: '+(state.zero?'1':'0')+'  ·  Carry/borrow: '+(state.carry?'1':'0'),registerX,top+231);
+  g.fillText('Memory[200]: 0x'+state.memory[200].toString(16).padStart(2,'0').toUpperCase(),registerX,top+257);
+  g.fillText('Output: '+(state.output.length?state.output.join(', '):'—'),registerX,top+283);
+  $('labOut').textContent='8-bit educational CPU\nProgram counter: '+state.pc+' · instructions executed: '+state.cycles+'\nRegisters: '+state.registers.map((value,i)=>'R'+i+'='+value).join(' · ')+'\nZero flag: '+Number(state.zero)+' · carry/borrow flag: '+Number(state.carry)+'\nMemory[200]: '+state.memory[200]+'\nOutput port: '+(state.output.length?state.output.join(', '):'—')+'\nStatus: '+(state.halted?'halted':'ready')+'\nInstruction format: 3 bytes · arithmetic wraps to 8 bits.';
+  return;
+ }
+ $('digitalCpuControls').classList.add('labHidden');
  labAxes(g,{x:left,y:top,w,w,h},'Digital ' + mode,0,100,0,1,10,4,(v=>v+' ns'),(v=>v.toFixed(0)));
  if(mode==='logic'){
   const a=$('digitalA').checked,b=$('digitalB').checked,gate=$('digitalGate').value,truth={AND:a&&b,OR:a||b,XOR:a!==b,NAND:!(a&&b),NOR:!(a||b)},out=truth[gate];

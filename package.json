@@ -29,6 +29,7 @@
       "circuit.js",
       "component-catalog.js",
       "signal-processing.js",
+      "cpu8.js",
       "LICENSE"
     ],
     "win": {

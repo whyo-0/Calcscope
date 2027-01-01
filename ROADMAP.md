@@ -42,6 +42,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [x] Report per-node DC KCL residuals as an internal solver consistency check; this is not an independent simulator comparison.
 - [x] Add single-frequency ideal AC phasor analysis with an RC cutoff reference test.
 - [x] Add searchable family-level entries for the supplied component inventory with explicit unsupported/part-specific data labels.
+- [x] Add a deterministic educational 8-bit CPU with step/run/reset, four registers, byte memory, ALU flags, jumps and output.
 - [ ] Extend the schematic solver to transient RC/RL/RLC analysis, AC frequency sweeps/Bode response and basic op-amp models.
 - [ ] Add a trusted external reference comparison for schematic simulation.
 - [ ] Populate verified pinouts, limits, datasheets and SPICE models for selected manufacturer part numbers.
