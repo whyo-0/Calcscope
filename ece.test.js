@@ -122,6 +122,7 @@ test('FFT analyzer supports phase-controlled, two-channel waveform comparison', 
   for (const id of ['labPhaseA', 'labCompare', 'labChannel2Controls', 'labAmpB', 'labPhaseB']) {
     ok(html.includes('id="' + id + '"'), 'missing signal comparison control ' + id);
   }
+  for (const window of ['hann', 'hamming', 'blackman', 'rect']) ok(html.includes('<option value="' + window + '">'), 'missing FFT window ' + window);
   ok(html.includes('CH2 relative phase:') && html.includes('Difference signal sampled RMS:'), 'comparison must report measured channel differences');
 });
 

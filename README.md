@@ -20,7 +20,7 @@ Open the **GRAPH** tab to graph a 2D function with its derivative and accumulate
 
 ## Computer-engineering labs
 
-Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with Hann/rectangular windows, adjustable channel phase, optional two-channel waveform/spectrum comparison and sampled RMS/peak measurements, plus first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
+Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with rectangular, Hann, Hamming and Blackman windows, adjustable channel phase, optional two-channel waveform/spectrum comparison and sampled RMS/peak measurements, plus first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
 
 ## Advanced ECE labs
 

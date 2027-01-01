@@ -442,7 +442,7 @@ label{letter-spacing:.02em}
     <div class="labHint">Both channels use the selected waveform and frequency; phase is measured relative to channel 1.</div>
    </div>
    <div class="row"><div><label for="labSampleRate">Sample rate (Sa/s)</label><input id="labSampleRate" type="number" min="256" max="65536" value="4096"></div><div><label for="labFftSize">FFT length</label><select id="labFftSize"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div></div>
-   <label for="labWindow">FFT window</label><select id="labWindow"><option value="hann">Hann</option><option value="rect">Rectangular</option></select>
+   <label for="labWindow">FFT window</label><select id="labWindow"><option value="hann">Hann</option><option value="hamming">Hamming</option><option value="blackman">Blackman</option><option value="rect">Rectangular</option></select>
    <label for="labFilter">RC filter response</label><select id="labFilter"><option value="low">Low-pass RC</option><option value="high">High-pass RC</option></select>
    <div class="row"><div><label for="labR">R (Ω)</label><input id="labR" type="number" min="1" max="1000000" value="1000"></div><div><label for="labC">C (µF)</label><input id="labC" type="number" min="0.001" max="10000" step="any" value="1"></div></div>
    <div class="labHint">CH1 is cyan; CH2 is amber. The FFT plots magnitude (phase is compared in the time-domain view). Bode plots show the ideal first-order RC gain and phase.</div>

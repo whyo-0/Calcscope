@@ -26,7 +26,7 @@
 | Laplace transform lab | One-sided real Laplace integral approximated over a finite time window with composite trapezoidal quadrature | Verified for constant and exponential signals | `calcscope.test.js` compares numerical results to analytical finite-window integrals and enforces finite inputs and workload bounds; Playwright checks an exponential decay transform and graphed output | Real s ≥ 0 and finite T only; not a symbolic or infinite-domain transform |
 | Analog AM/FM modulation | Single-tone amplitude modulation and single-tone frequency modulation with bounded sampling | Verified for generated sample equations and alias limits | Core tests compare generated AM/FM samples to the defining equations and reject invalid sidebands/instantaneous frequency; Playwright checks both controls and the reported FM deviation | Carson-rule bandwidth estimate for Nyquist screening; ideal noiseless single-tone demonstration, no channel, demodulator or RF hardware model |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
-| FFT and channel comparison | Radix-2 FFT/IFFT with Hann/rectangular magnitude windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified for tested cases | Single-bin sine amplitude, inverse round-trip, phase-independent spectrum magnitude, exact quadrature RMS difference, and invalid-length rejection | Single-sided magnitude spectrum only; no spectral phase plot |
+| FFT and channel comparison | Radix-2 FFT/IFFT with rectangular, Hann, Hamming and Blackman magnitude windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified for tested cases | Bin-centered sine amplitude is normalized for all four windows; inverse round-trip, phase-independent spectrum magnitude, exact quadrature RMS difference, and invalid-length/window rejection | Single-sided magnitude spectrum only; no spectral phase plot |
 | Linear convolution and correlation | Direct finite-sample convolution and full signed-lag cross-correlation in `signal-processing.js` | Verified for reference sequences | Exact convolution and cross-correlation arrays; browser workbench plots unnormalized autocorrelation of generated samples | Direct operations are bounded; autocorrelation view is unnormalized |
 | ADC quantization | Uniform mid-tread quantization and alias calculation | Verified | Full-scale, Nyquist and clipping checks | Ideal ADC with no jitter or ENOB model |
 | Digital timing | Sampled setup/hold margin calculation | Verified | Safe, setup-bad and hold-bad reference cases | Trace-level model, not HDL synthesis |
@@ -49,7 +49,7 @@
 
 - Double precision calculations use explicit absolute or relative tolerances in tests.
 - Resolved RLC states use tolerances of approximately `1e-6` to `1e-9`, based on step size and measured quantity.
-- FFT bin amplitude uses `1e-6` tolerance for Hann and strict rectangular isolation checks.
+- FFT bin amplitude uses `1e-6` tolerance across all four windows and strict rectangular isolation checks.
 - Engineering UI values are rounded for display and never replace internal calculations.
 
 ## Test commands

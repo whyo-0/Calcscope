@@ -68,12 +68,16 @@
     const values = Array.from(samples || []), n = values.length;
     validateLength(n);
     const window = windowName || 'hann';
-    if (window !== 'hann' && window !== 'rect') throw new Error('Select a Hann or rectangular FFT window.');
+    if (!['hann', 'hamming', 'blackman', 'rect'].includes(window)) throw new Error('Select a Hann, Hamming, Blackman, or rectangular FFT window.');
     const weighted = new Float64Array(n);
     let weight = 0;
     for (let i = 0; i < n; i++) {
       if (!Number.isFinite(values[i])) throw new Error('FFT samples must be finite.');
-      const w = window === 'hann' ? .5 - .5 * Math.cos(TAU * i / (n - 1)) : 1;
+      const angle = TAU * i / (n - 1);
+      const w = window === 'hann' ? .5 - .5 * Math.cos(angle)
+        : window === 'hamming' ? .54 - .46 * Math.cos(angle)
+          : window === 'blackman' ? .42 - .5 * Math.cos(angle) + .08 * Math.cos(2 * angle)
+            : 1;
       weighted[i] = values[i] * w;
       weight += w;
     }
