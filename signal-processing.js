@@ -145,8 +145,10 @@
         : 'FM modulation index must be greater than zero and at most 10.');
     }
     const peakDeviation = mode === 'fm' ? modulationIndex * messageFrequency : 0;
-    const highestFrequency = mode === 'am' ? carrierFrequency + messageFrequency : carrierFrequency + peakDeviation;
-    const lowestFrequency = mode === 'fm' ? carrierFrequency - peakDeviation : carrierFrequency - messageFrequency;
+    const sidebandOffset = mode === 'fm' ? (modulationIndex + 1) * messageFrequency : messageFrequency;
+    const occupiedBandwidth = 2 * sidebandOffset;
+    const highestFrequency = carrierFrequency + sidebandOffset;
+    const lowestFrequency = carrierFrequency - sidebandOffset;
     if (lowestFrequency <= 0 || highestFrequency >= sampleRate / 2) {
       throw new Error('Carrier and modulation sidebands must stay positive and below the Nyquist frequency.');
     }
@@ -161,7 +163,7 @@
         ? amplitude * (1 + modulationIndex * message[i]) * Math.sin(carrierPhase)
         : amplitude * Math.sin(carrierPhase + modulationIndex * message[i]);
     }
-    return { mode, time, message, carrier, modulated, carrierFrequency, messageFrequency, sampleRate, modulationIndex, peakDeviation, highestFrequency };
+    return { mode, time, message, carrier, modulated, carrierFrequency, messageFrequency, sampleRate, modulationIndex, peakDeviation, occupiedBandwidth, highestFrequency };
   }
 
   return { fft, ifft, fftSpectrum, convolve, correlate, modulateTone };

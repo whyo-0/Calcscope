@@ -395,3 +395,22 @@ test('math workspace computes a finite-window Laplace transform from a custom si
   await expect(page.locator('#graph2Cv')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test('DSP workbench generates AM and FM waveforms with bounded carrier settings', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DSP', exact: true }).click();
+  await page.locator('#dspSignal').selectOption('am');
+  await expect(page.locator('#dspModulationControls')).toBeVisible();
+  await expect(page.locator('#dspFreqLabel')).toHaveText('Carrier frequency (Hz)');
+  await expect(page.locator('#labOut')).toContainText('AM modulation');
+  await expect(page.locator('#labCv')).toBeVisible();
+  await page.locator('#dspSignal').selectOption('fm');
+  await page.locator('#dspModIndex').fill('2');
+  await expect(page.locator('#labOut')).toContainText('FM modulation');
+  await expect(page.locator('#labOut')).toContainText('peak deviation: 20.000 Hz');
+  expect(pageErrors).toEqual([]);
+});

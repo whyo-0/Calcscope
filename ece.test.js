@@ -77,6 +77,12 @@ test('function graph includes a bounded finite-window Laplace transform module i
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"laplace-transform.js"'), 'desktop package must include Laplace module');
 });
 
+test('DSP workbench exposes sampled AM and FM modulation choices and controls', () => {
+  for (const id of ['dspMessageFreq', 'dspModIndex']) ok(html.includes('id="' + id + '"'), 'missing analog modulation control ' + id);
+  ok(html.includes('<option value="am">AM · amplitude modulated</option>') && html.includes('<option value="fm">FM · frequency modulated</option>'), 'AM/FM signal choices are missing');
+  ok(html.includes('CalcScopeSignal.modulateTone'), 'DSP modulation generator is not connected');
+});
+
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {
   for (const id of ['digitalCpuControls', 'digitalCpuReset', 'digitalCpuStep', 'digitalCpuRun']) {
     ok(html.includes('id="' + id + '"'), 'missing CPU control ' + id);

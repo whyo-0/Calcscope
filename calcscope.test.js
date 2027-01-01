@@ -350,6 +350,19 @@ await T('finite-window Laplace transform matches constant and exponential analyt
  let rejected=false;try{CalcScopeLaplace.transform(()=>NaN,{timeMax:5,sMin:0,sMax:2,timeSamples:100,sPoints:10})}catch{rejected=true}ok(rejected,'non-finite signal accepted');
  rejected=false;try{CalcScopeLaplace.transform(()=>1,{timeMax:5,sMin:0,sMax:2,timeSamples:2000,sPoints:1000})}catch{rejected=true}ok(rejected,'workload limit was not enforced');
 });
+await T('AM and FM modulators generate the defined tone formulas and enforce Nyquist bounds',()=>{
+ const options={carrierFrequency:100,messageFrequency:10,sampleRate:1000,samples:512};
+ const am=CalcScopeSignal.modulateTone({...options,mode:'am',modulationIndex:.5});
+ const fm=CalcScopeSignal.modulateTone({...options,mode:'fm',modulationIndex:2});
+ for(const i of [0,1,13,128,511]){
+  near(am.modulated[i],(1+.5*am.message[i])*Math.sin(2*Math.PI*100*i/1000),1e-12,'AM sample '+i);
+  near(fm.modulated[i],Math.sin(2*Math.PI*100*i/1000+2*fm.message[i]),1e-12,'FM sample '+i);
+ }
+ near(fm.peakDeviation,20,1e-12,'peak frequency deviation');
+ let rejected=false;try{CalcScopeSignal.modulateTone({...options,mode:'am',carrierFrequency:490,messageFrequency:20,modulationIndex:.5})}catch{rejected=true}ok(rejected,'aliased AM sideband accepted');
+ rejected=false;try{CalcScopeSignal.modulateTone({...options,mode:'fm',carrierFrequency:10,modulationIndex:2})}catch{rejected=true}ok(rejected,'nonpositive FM instantaneous frequency accepted');
+ rejected=false;try{CalcScopeSignal.modulateTone({...options,mode:'fm',carrierFrequency:400,messageFrequency:40,modulationIndex:2})}catch{rejected=true}ok(rejected,'FM Carson-band edge exceeded Nyquist');
+});
 await T('ODE solver matches exponential and logistic analytical references and compares methods',()=>{
  const options={model:'exponential',method:'euler',initialValue:1,rate:1,duration:1,steps:10},euler=CalcScopeODE.solve(options),midpoint=CalcScopeODE.solve({...options,method:'midpoint'}),rk4=CalcScopeODE.solve({...options,method:'rk4'});
  near(euler.exact[10],Math.E,1e-12,'exponential exact reference');ok(euler.maximumError>midpoint.maximumError&&midpoint.maximumError>rk4.maximumError,'higher-order methods should improve error');
