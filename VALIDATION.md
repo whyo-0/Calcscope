@@ -9,6 +9,7 @@
 
 | Simulation | Implementation | Status | Evidence | Known limitation |
 |---|---|---|---|---|
+| Windows desktop packaging | Electron portable Windows target with `electron/main.js` entry point | Partial | `npm run package:desktop` successfully creates `dist\CalcScope 1.0.0.exe` | Build verified; executable is unsigned and has not been launch-smoke-tested |
 | Schematic engineering units | Shared parser converts SI prefixes and supported Ω/F/H/V/A/V-per-V suffixes to base SI | Verified for covered notation and input rejection cases | Core tests cover prefix scaling, textual/symbol units, scientific notation, unit mismatch and overflow; Playwright changes a divider resistor using `4.7 kΩ` and checks its solved voltage | Prefix parsing is currently used in schematic part values; other lab controls remain unit-specific numeric fields |
 | RC transient | Closed-form `vC(t) = V(1-exp(-t/RC))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no parasitics |
 | RL transient | Closed-form `i(t) = V/R(1-exp(-Rt/L))` | Verified | Independent browser tests at initial condition, one tau and 10 tau | Ideal lumped source; no winding resistance |
@@ -63,7 +64,7 @@
 Current automated evidence (latest local run):
 
 - Browser/core suite: 89 passed, 0 failed.
-- ECE feature checks: 28 passed, 0 failed.
+- ECE feature checks: 29 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
 - Playwright Chromium E2E: 23 passed, 0 failed (`npm run test:e2e`).

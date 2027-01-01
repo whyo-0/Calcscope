@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Browser and Java desktop ECE simulation platform",
+  "main": "electron/main.js",
   "scripts": {
     "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-browser.ps1",
     "serve": "node scripts/serve.js",

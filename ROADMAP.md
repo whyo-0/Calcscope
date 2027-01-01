@@ -60,7 +60,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [x] Add guided calculus exercises with answer checking, hints and worked solutions.
 - [ ] Add formal issue submission without telemetry.
 - [x] Add local experiment history and revision comparison (bounded revisions, restore, and A/B capture).
-- [ ] Add portable desktop packaging.
+- [x] Configure the Electron application entry point and verify portable Windows packaging.
 
 ## P3 — real-world validation
 

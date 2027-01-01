@@ -184,6 +184,13 @@ test('browser build and Java build scripts are present', () => {
   ok(fs.existsSync(__dirname + '/package.json'), 'package manifest');
 });
 
+test('portable Electron packaging has a packaged application entry point', () => {
+  const manifest = JSON.parse(fs.readFileSync(__dirname + '/package.json', 'utf8'));
+  ok(manifest.main === 'electron/main.js', 'Electron main entry point');
+  ok(manifest.build && manifest.build.win.target === 'portable', 'Windows portable target');
+  ok(fs.existsSync(__dirname + '/electron/main.js'), 'Electron main process');
+});
+
 test('system designer includes baseline, product and base-model workflows', () => {
   for (const id of ['tDesign', 'designStage', 'designModel', 'designCanvas', 'designPalette', 'designInspector']) {
     ok(html.includes('id="' + id + '"'), 'missing system designer control ' + id);
