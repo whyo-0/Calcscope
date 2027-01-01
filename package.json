@@ -33,6 +33,7 @@
       "ml-workbench.js",
       "control-systems.js",
       "semiconductor-lab.js",
+      "ode-solver.js",
       "LICENSE"
     ],
     "win": {

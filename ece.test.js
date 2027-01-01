@@ -51,6 +51,16 @@ test('semiconductor lab exposes diode, BJT, NMOS and CMOS device models in packa
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"semiconductor-lab.js"'), 'desktop package must include semiconductor module');
 });
 
+test('function graph includes an ODE solver in browser and desktop builds', () => {
+  for (const id of ['graphOdeControls', 'odeModel', 'odeMethod', 'odeInitial', 'odeDuration', 'odeRate', 'odeCapacity', 'odeVelocity', 'odeOmega', 'odeSteps']) {
+    ok(html.includes('id="' + id + '"'), 'missing differential-equation control ' + id);
+  }
+  ok(html.includes("CalcScopeODE.solve") && html.includes("function graphDrawODE"), 'ODE solver is not connected to the function graph');
+  ok(fs.existsSync(__dirname + '/ode-solver.js'), 'ODE solver module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('ode-solver.js'), 'browser build must include ODE module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"ode-solver.js"'), 'desktop package must include ODE module');
+});
+
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {
   for (const id of ['digitalCpuControls', 'digitalCpuReset', 'digitalCpuStep', 'digitalCpuRun']) {
     ok(html.includes('id="' + id + '"'), 'missing CPU control ' + id);

@@ -331,3 +331,24 @@ test('semiconductor lab plots device curves and reports CMOS delay and power est
   await expect(page.locator('#labOut')).toContainText('CMOS inverter · long-channel square-law NMOS/PMOS pair');
   expect(pageErrors).toEqual([]);
 });
+
+test('math workspace compares numerical ODE methods with analytical references', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'GRAPH' }).click();
+  await page.locator('#graphMode').selectOption('ode');
+  await page.locator('#odeModel').selectOption('logistic');
+  await page.locator('#graphPlot').click();
+  await expect(page.locator('#graphOut')).toContainText('y′ = r y (1 − y/K)');
+  await expect(page.locator('#graphOut')).toContainText('Maximum absolute error on the step grid:');
+  await expect(page.locator('#graph2Cv')).toBeVisible();
+  await page.locator('#odeMethod').selectOption('euler');
+  await page.locator('#odeModel').selectOption('oscillator');
+  await page.locator('#odeVelocity').fill('0.5');
+  await page.locator('#graphPlot').click();
+  await expect(page.locator('#graphOut')).toContainText('x″ + ω²x = 0');
+  await expect(page.locator('#graphOut')).toContainText('Final velocity:');
+  expect(pageErrors).toEqual([]);
+});

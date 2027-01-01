@@ -20,6 +20,7 @@
 | Java desktop scope and PID | Triggered sampled scope, polynomial signal, anti-windup PID controller, two-lag plant and analytic Routh stability condition | Verified for covered cases | `TestSuite.java`: trigger/hysteresis, polynomial extrema, PID steady state, stability, auto-tune, saturation and response timing; 44 Java checks pass | PID plant is an educational cascade with τ₁ = 1 s and τ₂ = 0.4 s; not an identified physical system |
 | Java AI transport and credential storage | Asynchronous provider calls, cancellation, request throttling, endpoint validation and encrypted local keys | Verified by local mocks | `TestSuite.java`: Anthropic/OpenAI-compatible request formats, timeout/error handling, response redaction, encrypted round-trip and wrong-passphrase rejection | No external provider deployment or account request is implied by local tests |
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
+| Differential-equation lab | Fixed-step Euler, midpoint RK2 and RK4 for exponential, logistic and harmonic-oscillator models | Verified for supported canonical models | `calcscope.test.js` compares analytical solutions, checks method error ordering, RK4 reference accuracy and rejects invalid/divergent runs; Playwright verifies model switching and plotted output | Fixed-step educational models only; no arbitrary equation parser, adaptive step control or stiff-system solver |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
 | FFT and channel comparison | Radix-2 FFT/IFFT with Hann/rectangular magnitude windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified for tested cases | Single-bin sine amplitude, inverse round-trip, phase-independent spectrum magnitude, exact quadrature RMS difference, and invalid-length rejection | Single-sided magnitude spectrum only; no spectral phase plot |
 | Linear convolution and correlation | Direct finite-sample convolution and full signed-lag cross-correlation in `signal-processing.js` | Verified for reference sequences | Exact convolution and cross-correlation arrays; browser workbench plots unnormalized autocorrelation of generated samples | Direct operations are bounded; autocorrelation view is unnormalized |
@@ -56,11 +57,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 79 passed, 0 failed.
-- ECE feature checks: 19 passed, 0 failed.
+- Browser/core suite: 81 passed, 0 failed.
+- ECE feature checks: 20 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 12 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 13 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

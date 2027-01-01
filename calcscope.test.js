@@ -9,6 +9,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/control-systems.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/semiconductor-lab.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/ode-solver.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
@@ -336,6 +337,19 @@ await T('on-device provider falls back to local analysis when WebGPU is unavaila
 await T('2D graph calculates and plots an independently anchored derivative and integral',()=>{const h=.01,df=graphDerivative(x=>x*x*x,.5,h),ys=Float64Array.from({length:201},(_,i)=>-1+i*.01),F=graphIntegralValues(ys,.01,-1);
  near(df,0.75+h*h,1e-12,'centered derivative');near(F.values[0],.5,1e-12,'integral at -1');near(F.values[100],0,1e-12,'integral at zero');near(F.values[200],.5,1e-12,'integral at 1');ok(F.anchoredAtZero,'zero anchor');
  const edge=graphIntegralValues([1,1,1],.5,2);ok(!edge.anchoredAtZero,'outside-view anchor');near(edge.values[2],1,1e-12,'edge integral')});
+await T('ODE solver matches exponential and logistic analytical references and compares methods',()=>{
+ const options={model:'exponential',method:'euler',initialValue:1,rate:1,duration:1,steps:10},euler=CalcScopeODE.solve(options),midpoint=CalcScopeODE.solve({...options,method:'midpoint'}),rk4=CalcScopeODE.solve({...options,method:'rk4'});
+ near(euler.exact[10],Math.E,1e-12,'exponential exact reference');ok(euler.maximumError>midpoint.maximumError&&midpoint.maximumError>rk4.maximumError,'higher-order methods should improve error');
+ const logistic=CalcScopeODE.solve({model:'logistic',method:'rk4',initialValue:1,rate:.8,capacity:10,duration:5,steps:500});
+ near(logistic.exact[500],10/(1+9*Math.exp(-4)),1e-12,'logistic exact solution');ok(logistic.maximumError<1e-7,'logistic RK4 accuracy');
+});
+await T('ODE solver handles harmonic oscillator state and rejects invalid or divergent integrations',()=>{
+ const result=CalcScopeODE.solve({model:'oscillator',method:'rk4',initialValue:2,initialVelocity:.5,angularFrequency:3,duration:2,steps:400});
+ near(result.exact[0],2,1e-12,'oscillator initial position');near(result.exact[400],2*Math.cos(6)+.5/3*Math.sin(6),1e-12,'oscillator analytical position');
+ ok(result.maximumError<1e-7&&result.velocity.length===401,'oscillator RK4 trace');
+ let rejected=false;try{CalcScopeODE.solve({model:'logistic',method:'rk4',initialValue:0,rate:1,capacity:10,duration:1,steps:20})}catch{rejected=true}ok(rejected,'invalid logistic initial condition');
+ rejected=false;try{CalcScopeODE.solve({model:'exponential',method:'euler',initialValue:1,rate:20,duration:1000,steps:10})}catch(error){rejected=/diverged|range/.test(error.message)}ok(rejected,'divergent integration accepted');
+});
 await T('3D graph supports partial-integral surfaces and rejects incomplete volume integrals',()=>{const f=(x,y)=>x+y;near(graphPartialIntegralX(f,1,2,-2,2),2.5,1e-12,'integral in x');near(graphPartialIntegralY(f,1,2,-2,2),4,1e-12,'integral in y');
  near(graphDoubleIntegral(()=>1,-1,1,-2,2),8,1e-12,'volume');ok(Number.isNaN(graphDoubleIntegral(x=>x<0?NaN:1,-1,1,-1,1)),'undefined region was silently omitted')});
 await T('guided 2D examples compare tangent formulas and Riemann sums with exact integrals',()=>{near(GRAPH_EXAMPLES.sin.df(Math.PI),-1,1e-12,'exact sine derivative');near(GRAPH_EXAMPLES.sin.F(Math.PI/2),1,1e-12,'exact sine primitive');

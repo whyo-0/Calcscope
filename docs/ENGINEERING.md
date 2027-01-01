@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, `control-systems.js`, and `semiconductor-lab.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, `control-systems.js`, `semiconductor-lab.js`, and `ode-solver.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 
@@ -28,6 +28,7 @@ Laboratories use the following flow:
 - Signal comparison: phase-controlled generated channels, single-sided FFT magnitude and sampled mean/RMS/peak/peak-to-peak measurements.
 - ADC: uniform quantizer with clipping and alias-frequency folding.
 - Control systems: first-order `K/(τs+1)` and second-order `Kωₙ²/(s²+2ζωₙs+ωₙ²)` transfer functions, optionally closed with unity negative feedback; RK4 step/impulse integration, characteristic poles, logarithmic Bode response and interpolated open-loop gain crossover/phase margin.
+- Differential equations: bounded fixed-step Euler, midpoint RK2 and classical RK4 solvers for exponential growth/decay, logistic growth, and the harmonic oscillator; exact solutions are sampled alongside numeric traces for grid-based maximum-error and RMSE reporting.
 - Semiconductors: bounded Shockley diode current, a piecewise common-emitter NPN model, long-channel NMOS triode/saturation equations, and a CMOS inverter operating point solved by equal-current bisection. The inverter's delay uses a constant-current RC estimate and dynamic power uses `αCV²f` with `α=0.5`.
 
 ## Accuracy and error handling
