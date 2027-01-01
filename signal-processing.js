@@ -127,5 +127,42 @@
     return { values, lags };
   }
 
-  return { fft, ifft, fftSpectrum, convolve, correlate };
+  function modulateTone(options) {
+    const { mode, carrierFrequency, messageFrequency, sampleRate, modulationIndex, samples = 512, amplitude = 1 } = options || {};
+    if (mode !== 'am' && mode !== 'fm') throw new Error('Choose amplitude or frequency modulation.');
+    if (!Number.isFinite(carrierFrequency) || carrierFrequency <= 0 ||
+        !Number.isFinite(messageFrequency) || messageFrequency <= 0 ||
+        !Number.isFinite(sampleRate) || sampleRate <= 0 ||
+        !Number.isInteger(samples) || samples < 32 || samples > 4096 ||
+        !Number.isFinite(amplitude) || amplitude <= 0 || amplitude > 100) {
+      throw new Error('Modulator frequencies, sample rate, frame length, and amplitude must be finite and positive within supported bounds.');
+    }
+    if (!Number.isFinite(modulationIndex) ||
+        (mode === 'am' && (modulationIndex < 0 || modulationIndex > 1)) ||
+        (mode === 'fm' && (modulationIndex <= 0 || modulationIndex > 10))) {
+      throw new Error(mode === 'am'
+        ? 'AM modulation depth must be from 0 to 1.'
+        : 'FM modulation index must be greater than zero and at most 10.');
+    }
+    const peakDeviation = mode === 'fm' ? modulationIndex * messageFrequency : 0;
+    const highestFrequency = mode === 'am' ? carrierFrequency + messageFrequency : carrierFrequency + peakDeviation;
+    const lowestFrequency = mode === 'fm' ? carrierFrequency - peakDeviation : carrierFrequency - messageFrequency;
+    if (lowestFrequency <= 0 || highestFrequency >= sampleRate / 2) {
+      throw new Error('Carrier and modulation sidebands must stay positive and below the Nyquist frequency.');
+    }
+    const time = new Float64Array(samples), message = new Float64Array(samples);
+    const carrier = new Float64Array(samples), modulated = new Float64Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const t = i / sampleRate, messagePhase = TAU * messageFrequency * t, carrierPhase = TAU * carrierFrequency * t;
+      time[i] = t;
+      message[i] = Math.sin(messagePhase);
+      carrier[i] = amplitude * Math.sin(carrierPhase);
+      modulated[i] = mode === 'am'
+        ? amplitude * (1 + modulationIndex * message[i]) * Math.sin(carrierPhase)
+        : amplitude * Math.sin(carrierPhase + modulationIndex * message[i]);
+    }
+    return { mode, time, message, carrier, modulated, carrierFrequency, messageFrequency, sampleRate, modulationIndex, peakDeviation, highestFrequency };
+  }
+
+  return { fft, ifft, fftSpectrum, convolve, correlate, modulateTone };
 });

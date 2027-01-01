@@ -460,13 +460,14 @@ label{letter-spacing:.02em}
    <div class="labHint">Negative offset means data changes before the clock edge; positive means after. Red windows mark setup/hold violations; Q is shown as X when capture is unsafe.</div>
   </div>
   <div id="labDspControls" class="labHidden">
-   <label for="dspSignal">Test signal</label><select id="dspSignal"><option value="impulse">Impulse</option><option value="sine">Sine</option><option value="mixed">Sine + noise</option><option value="square">Square</option></select>
-   <div class="row"><div><label for="dspFreq">Frequency (Hz)</label><input id="dspFreq" type="number" min="1" max="1000" value="100"></div><div><label for="dspRate">Sample rate (Hz)</label><input id="dspRate" type="number" min="500" max="10000" value="1000"></div></div>
+   <label for="dspSignal">Test signal</label><select id="dspSignal"><option value="impulse">Impulse</option><option value="sine">Sine</option><option value="mixed">Sine + noise</option><option value="square">Square</option><option value="am">AM · amplitude modulated</option><option value="fm">FM · frequency modulated</option></select>
+   <div class="row"><div><label id="dspFreqLabel" for="dspFreq">Frequency (Hz)</label><input id="dspFreq" type="number" min="1" max="1000" value="100"></div><div><label for="dspRate">Sample rate (Hz)</label><input id="dspRate" type="number" min="500" max="10000" value="1000"></div></div>
+   <div id="dspModulationControls" class="labHidden"><div class="row"><div><label for="dspMessageFreq">Message frequency (Hz)</label><input id="dspMessageFreq" type="number" min="1" max="500" value="10"></div><div><label for="dspModIndex">AM depth / FM index</label><input id="dspModIndex" type="number" min="0.01" max="10" step="any" value="0.5"></div></div><div class="labHint">AM depth is limited to 0–1 to avoid overmodulation. FM index is β; the peak frequency deviation is β times the message frequency.</div></div>
    <label for="dspFilter">Filter</label><select id="dspFilter"><option value="moving">FIR moving average</option><option value="ema">IIR low-pass</option><option value="custom">Custom coefficients</option></select>
    <div class="row"><div><label for="dspWindow">FIR taps</label><input id="dspWindow" type="number" min="2" max="32" value="8"></div><div><label for="dspAlpha">IIR alpha</label><input id="dspAlpha" type="number" min="0.01" max="0.99" step="0.01" value="0.2"></div></div>
    <label for="dspCoeffs">Custom FIR coefficients (comma separated)</label><input id="dspCoeffs" type="text" value="0.2,0.2,0.2,0.2,0.2">
    <label for="dspView">View</label><select id="dspView"><option value="time">Time domain + convolution</option><option value="spectrum">Magnitude spectrum</option><option value="correlation">Input autocorrelation</option><option value="poles">Pole-zero concept</option></select>
-   <div class="labHint">FIR coefficients are normalized to unit DC gain. IIR alpha is the EMA coefficient; higher values retain more low-frequency energy.</div>
+   <div class="labHint">FIR coefficients are normalized to unit DC gain. IIR alpha is the EMA coefficient; higher values retain more low-frequency energy. AM/FM examples show the baseband message, carrier, and resulting sampled waveform when the selected rate satisfies Nyquist.</div>
   </div>
   <div id="labCommControls" class="labHidden">
    <label for="commMod">Modulation</label><select id="commMod"><option value="ask">ASK / OOK</option><option value="bpsk">BPSK</option><option value="bfsk">BFSK</option><option value="qpsk">QPSK</option><option value="qam">16-QAM</option></select>
@@ -1928,7 +1929,12 @@ function labAnalogDraw(){
 function dspResult(){
  const type=$('dspSignal').value,frequency=labNumberRange('dspFreq',1,1000,'Frequency'),rate=labNumberRange('dspRate',500,10000,'Sample rate');
  const n=512,dt=1/rate,x=new Float64Array(n),rng=labSeeded(12345);
- for(let i=0;i<n;i++){const t=i*dt;let v=type==='impulse'?(i===0?1:0):type==='square'?Math.sin(2*Math.PI*frequency*t)>=0?1:-1:type==='mixed'?Math.sin(2*Math.PI*frequency*t)+.25*rng():Math.sin(2*Math.PI*frequency*t);x[i]=v}
+ let modulation=null,message=null;
+ if(type==='am'||type==='fm'){
+  const messageFrequency=labNumberRange('dspMessageFreq',1,500,'Message frequency'),modulationIndex=labNumberRange('dspModIndex',.01,10,'Modulation index');
+  modulation=globalThis.CalcScopeSignal.modulateTone({mode:type,carrierFrequency:frequency,messageFrequency,sampleRate:rate,modulationIndex,samples:n});
+  x.set(modulation.modulated);message=modulation.message;
+ }else for(let i=0;i<n;i++){const t=i*dt;const v=type==='impulse'?(i===0?1:0):type==='square'?Math.sin(2*Math.PI*frequency*t)>=0?1:-1:type==='mixed'?Math.sin(2*Math.PI*frequency*t)+.25*rng():Math.sin(2*Math.PI*frequency*t);x[i]=v}
  const filter=$('dspFilter').value;let coefficients;
  if(filter==='moving'){const taps=Math.max(2,Math.min(32,Math.round(Number($('dspWindow').value)||8)));coefficients=new Array(taps).fill(1/taps)}
  else if(filter==='ema')coefficients=[labNumberRange('dspAlpha',.01,.99,'IIR alpha')];
@@ -1938,13 +1944,16 @@ function dspResult(){
  if(filter==='ema'){const alpha=coefficients[0];y[0]=alpha*x[0];for(let i=1;i<n;i++)y[i]=alpha*x[i]+(1-alpha)*y[i-1]}
  else{const full=globalThis.CalcScopeSignal.convolve(x,coefficients);for(let i=0;i<n;i++)y[i]=full[i]}
  const spectrum=fftSpectrum(Array.from(y).slice(0,256),'hann');
- return{x,y,spectrum,dt,coefficients,frequency,rate,type,filter}
+ return{x,y,message,spectrum,dt,coefficients,frequency,rate,type,filter,modulation}
 }
+function dspSignalModeChanged(){const modulation=$('dspSignal').value==='am'||$('dspSignal').value==='fm';$('dspModulationControls').classList.toggle('labHidden',!modulation);$('dspFreqLabel').textContent=modulation?'Carrier frequency (Hz)':'Frequency (Hz)'}
 function labDspDraw(){
- const g=labPrepare(620),d=dspResult(),n=d.x.length;
- labAxes(g,{x:44,y:30,w:lab.W-56,h:260},'Input and filtered output',0,(n-1)*d.dt,-1.5,1.5,5,6,(v=>v.toFixed(3)+' s'),(v=>v.toFixed(1)));
- const px=t=>44+t/d.dt/((n-1)*d.dt)*(lab.W-100),py=v=>290-(v+1.5)/3*260;
+ dspSignalModeChanged();
+ const g=labPrepare(620),d=dspResult(),n=d.x.length,range=Math.max(1.5,...Array.from(d.x,Math.abs),...Array.from(d.y,Math.abs))*1.08,yMin=-range,yMax=range;
+ labAxes(g,{x:44,y:30,w:lab.W-56,h:260},d.modulation?'AM/FM input, filtered output and baseband message':'Input and filtered output',0,(n-1)*d.dt,yMin,yMax,5,6,(v=>v.toFixed(3)+' s'),(v=>v.toFixed(1)));
+ const px=t=>44+t/d.dt/((n-1)*d.dt)*(lab.W-100),py=v=>290-(v-yMin)/(yMax-yMin)*260;
  labPath(g,Array.from(d.x,(v,i)=>[i*d.dt,v]),{x:px,y:py},'#39c5ff',1.2);labPath(g,Array.from(d.y,(v,i)=>[i*d.dt,v]),{x:px,y:py},'#39ff85',2);
+ if(d.message)labPath(g,Array.from(d.message,(v,i)=>[i*d.dt,v]),{x:px,y:py},'#f0abfc',1.1);
  const view=$('dspView').value;let correlationInfo='';
  if(view==='spectrum'){
   const bins=d.spectrum.length,rate=d.rate,left=44,top=330,w=lab.W-56,h=240,py2=v=>top+h-(v/Math.max(...d.spectrum))*h;
@@ -1968,7 +1977,7 @@ function labDspDraw(){
   d.coefficients.forEach((c,i)=>{const x=left+(i+.5)*w/d.coefficients.length,b=py3(c);g.fillStyle=c>=0?'#39ff85':'#ff8a70';g.fillRect(x-7,Math.min(py3(0),b),14,Math.abs(py3(0)-b))});
  }
  labCrosshairs(g,[{x:44,y:30,w:lab.W-56,h:260},{x:44,y:330,w:lab.W-56,h:240}]);
- $('labOut').textContent=(correlationInfo?correlationInfo+'\n':'')+'Filter: '+d.filter+(d.filter==='moving'?' ('+d.coefficients.length+' taps)':'')+'\nCoefficients: ['+d.coefficients.map(v=>v.toFixed(4)).join(', ')+']\nDC gain approximation: '+d.coefficients.reduce((a,b)=>a+b,0).toFixed(4)+'\nPeak input/output: '+Math.max(...d.x).toFixed(3)+' / '+Math.max(...d.y).toFixed(3)+' V\nSample rate: '+d.rate+' Hz · frame: '+n+' samples';
+ $('labOut').textContent=(correlationInfo?correlationInfo+'\n':'')+(d.modulation?(d.type.toUpperCase()+' modulation · carrier: '+d.frequency+' Hz · message: '+d.modulation.messageFrequency+' Hz · index: '+d.modulation.modulationIndex+' · peak FM deviation: '+d.modulation.peakDeviation.toPrecision(5)+' Hz\n'):'')+'Filter: '+d.filter+(d.filter==='moving'?' ('+d.coefficients.length+' taps)':'')+'\nCoefficients: ['+d.coefficients.map(v=>v.toFixed(4)).join(', ')+']\nDC gain approximation: '+d.coefficients.reduce((a,b)=>a+b,0).toFixed(4)+'\nPeak input/output: '+Math.max(...Array.from(d.x,Math.abs)).toFixed(3)+' / '+Math.max(...Array.from(d.y,Math.abs)).toFixed(3)+' V\nSample rate: '+d.rate+' Hz · frame: '+n+' samples';
 }
 function commGaussian(seed){let u=1,v=1;for(;u===0;)u=seed();for(;v===0;)v=seed();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)}
 function commResult(){
