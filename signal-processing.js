@@ -15,6 +15,15 @@
     }
   }
 
+  function windowCoefficient(name, index, length) {
+    if (name === 'rect') return 1;
+    const angle = TAU * index / (length - 1);
+    if (name === 'hann') return .5 - .5 * Math.cos(angle);
+    if (name === 'hamming') return .54 - .46 * Math.cos(angle);
+    if (name === 'blackman') return .42 - .5 * Math.cos(angle) + .08 * Math.cos(2 * angle);
+    throw new Error('Select a Hann, Hamming, Blackman, or rectangular window.');
+  }
+
   function transform(realInput, imaginaryInput, inverse) {
     const n = realInput.length;
     validateLength(n);
@@ -73,11 +82,7 @@
     let weight = 0;
     for (let i = 0; i < n; i++) {
       if (!Number.isFinite(values[i])) throw new Error('FFT samples must be finite.');
-      const angle = TAU * i / (n - 1);
-      const w = window === 'hann' ? .5 - .5 * Math.cos(angle)
-        : window === 'hamming' ? .54 - .46 * Math.cos(angle)
-          : window === 'blackman' ? .42 - .5 * Math.cos(angle) + .08 * Math.cos(2 * angle)
-            : 1;
+      const w = windowCoefficient(window, i, n);
       weighted[i] = values[i] * w;
       weight += w;
     }
@@ -133,8 +138,8 @@
 
   function frequencyResponse(coefficients, mode = 'fir', points = 256) {
     const values = Array.from(coefficients || []);
-    if (!values.length || values.length > 32 || values.some(value => !Number.isFinite(value) || Math.abs(value) > 10)) {
-      throw new Error('Frequency-response coefficients must contain 1 to 32 finite values with magnitude at most 10.');
+    if (!values.length || values.length > 63 || values.some(value => !Number.isFinite(value) || Math.abs(value) > 10)) {
+      throw new Error('Frequency-response coefficients must contain 1 to 63 finite values with magnitude at most 10.');
     }
     if (mode !== 'fir' && mode !== 'ema') throw new Error('Frequency response supports FIR or EMA filters.');
     if (mode === 'ema' && (values.length !== 1 || values[0] <= 0 || values[0] > 1)) {
@@ -163,6 +168,29 @@
       magnitude[i] = Math.hypot(real, imaginary);
     }
     return { frequency, magnitude, phaseDegrees };
+  }
+
+  function designFirLowpass(options) {
+    const { cutoffNyquist, taps, window = 'hamming' } = options || {};
+    if (!Number.isFinite(cutoffNyquist) || cutoffNyquist <= 0 || cutoffNyquist >= 1) {
+      throw new Error('Low-pass cutoff must be a fraction strictly between 0 and 1 of Nyquist.');
+    }
+    if (!Number.isInteger(taps) || taps < 3 || taps > 63 || taps % 2 === 0) {
+      throw new Error('Windowed FIR tap count must be an odd integer from 3 to 63.');
+    }
+    if (!['rect', 'hann', 'hamming', 'blackman'].includes(window)) {
+      throw new Error('Select a rectangular, Hann, Hamming, or Blackman FIR window.');
+    }
+    const normalizedCutoff = cutoffNyquist / 2, center = (taps - 1) / 2, coefficients = new Float64Array(taps);
+    for (let i = 0; i < taps; i++) {
+      const offset = i - center;
+      const ideal = offset === 0 ? 2 * normalizedCutoff : Math.sin(TAU * normalizedCutoff * offset) / (Math.PI * offset);
+      coefficients[i] = ideal * windowCoefficient(window, i, taps);
+    }
+    const sum = coefficients.reduce((total, value) => total + value, 0);
+    if (!Number.isFinite(sum) || Math.abs(sum) < 1e-12) throw new Error('FIR design has an invalid DC normalization.');
+    for (let i = 0; i < taps; i++) coefficients[i] /= sum;
+    return coefficients;
   }
 
   function modulateTone(options) {
@@ -204,5 +232,5 @@
     return { mode, time, message, carrier, modulated, carrierFrequency, messageFrequency, sampleRate, modulationIndex, peakDeviation, occupiedBandwidth, highestFrequency };
   }
 
-  return { fft, ifft, fftSpectrum, convolve, correlate, frequencyResponse, modulateTone };
+  return { fft, ifft, fftSpectrum, convolve, correlate, frequencyResponse, designFirLowpass, modulateTone };
 });
