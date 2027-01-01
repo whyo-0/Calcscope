@@ -213,6 +213,7 @@ label{letter-spacing:.02em}
 .circuitInspector input,.circuitInspector select{width:100%}
 .circuitResults{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;border:var(--cs-border);border-radius:8px;padding:9px;background:var(--cs-panel-strong);font-size:11px;line-height:1.55}
 .circuitTransientCanvas{display:none;width:100%;height:190px;border:var(--cs-border);border-radius:8px;background:var(--cs-panel-strong);margin:8px 0}
+.circuitSweepCanvas{display:none;width:100%;height:270px;border:var(--cs-border);border-radius:8px;background:var(--cs-panel-strong);margin:8px 0}
 .circuitNote{font-size:11px;color:var(--mut);line-height:1.55}
 .circuitPinHint{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));padding:8px 10px;border:var(--cs-border);border-radius:8px;background:rgba(16,22,29,.94);font-size:11px;color:var(--mut);pointer-events:none}
 .catalogBrowseButton{width:100%;margin:0 0 10px}
@@ -369,12 +370,12 @@ label{letter-spacing:.02em}
   <div id="circuitWorkspace">
    <div class="circuitToolbar">
     <label for="circuitModel" class="chk">Starter circuit <select id="circuitModel"><option value="blank">Blank schematic</option><option value="divider">Resistor divider · 5 V</option><option value="rc">RC low-pass · DC equivalent</option><option value="rl">RL load · DC steady state</option></select></label>
-    <button id="circuitLoadModel">LOAD STARTER</button><button id="circuitToolSelect" class="on">SELECT</button><button id="circuitToolWire">WIRE</button><button id="circuitRotate">ROTATE</button><button id="circuitDelete">DELETE</button><button id="circuitClearWires">CLEAR WIRES</button><button id="circuitFit">FIT</button><button id="circuitRun">SIMULATE DC</button><label for="circuitAcFrequency" class="chk">AC frequency (Hz) <input id="circuitAcFrequency" type="number" min="0.001" max="1000000000" step="any" value="1000"></label><button id="circuitRunAc">SIMULATE AC</button><label for="circuitTransientStop" class="chk">Stop time (s) <input id="circuitTransientStop" type="number" min="0.000000001" max="1000000" step="any" value="0.01"></label><label for="circuitTransientSteps" class="chk">Steps <input id="circuitTransientSteps" type="number" min="2" max="1000" value="400"></label><button id="circuitRunTransient">SIMULATE TRANSIENT</button><button id="circuitSave">SAVE</button><button id="circuitLoad">LOAD</button><button id="circuitJson">EXPORT JSON</button><button id="circuitPng">EXPORT PNG</button>
+    <button id="circuitLoadModel">LOAD STARTER</button><button id="circuitToolSelect" class="on">SELECT</button><button id="circuitToolWire">WIRE</button><button id="circuitRotate">ROTATE</button><button id="circuitDelete">DELETE</button><button id="circuitClearWires">CLEAR WIRES</button><button id="circuitFit">FIT</button><button id="circuitRun">SIMULATE DC</button><label for="circuitAcFrequency" class="chk">AC frequency (Hz) <input id="circuitAcFrequency" type="number" min="0.001" max="1000000000" step="any" value="1000"></label><button id="circuitRunAc">SIMULATE AC</button><label for="circuitSweepStart" class="chk">Sweep start (Hz) <input id="circuitSweepStart" type="number" min="0.000001" max="1000000000" step="any" value="10"></label><label for="circuitSweepStop" class="chk">Sweep stop (Hz) <input id="circuitSweepStop" type="number" min="0.000001" max="1000000000" step="any" value="100000"></label><label for="circuitSweepPoints" class="chk">Points <input id="circuitSweepPoints" type="number" min="2" max="200" value="101"></label><button id="circuitRunSweep">AC SWEEP / BODE</button><label for="circuitTransientStop" class="chk">Stop time (s) <input id="circuitTransientStop" type="number" min="0.000000001" max="1000000" step="any" value="0.01"></label><label for="circuitTransientSteps" class="chk">Steps <input id="circuitTransientSteps" type="number" min="2" max="1000" value="400"></label><button id="circuitRunTransient">SIMULATE TRANSIENT</button><button id="circuitSave">SAVE</button><button id="circuitLoad">LOAD</button><button id="circuitJson">EXPORT JSON</button><button id="circuitPng">EXPORT PNG</button>
    </div>
    <div class="circuitGrid">
     <aside class="circuitPalette"><h3>ANALOG PARTS</h3><button id="circuitBrowseCatalog" class="catalogBrowseButton" type="button">BROWSE FULL COMPONENT CATALOG</button><div id="circuitPalette" class="componentList"></div><p class="circuitNote">Choose a part to place it. Select and drag to move; rotate components from the inspector or toolbar. Use WIRE, then click two terminals to connect them.</p><div class="catalogRefHint">Catalog families without an implemented electrical model can be placed as reference-only blocks. They are saved and wired for design planning, but are not simulated.</div></aside>
     <div class="circuitCanvasWrap"><canvas id="circuitCanvas" aria-label="Analog circuit schematic editor. Components have clickable electrical terminals."></canvas><div id="circuitStatus" class="circuitPinHint" role="status">Place parts from the catalog, wire their terminals, then run DC analysis.</div></div>
-    <aside class="circuitInspector"><h3>PART INSPECTOR</h3><div id="circuitProperties"><div class="labHint">Select a part to edit its value and label.</div></div><h3 style="margin-top:16px">ANALYSIS RESULTS</h3><pre id="circuitResults" class="circuitResults" aria-live="polite">No analysis run. DC/AC use ideal component models; transient uses bounded backward-Euler integration.</pre><label for="circuitTransientOutput">Transient trace</label><select id="circuitTransientOutput"><option value="">Run transient analysis to populate traces</option></select><canvas id="circuitTransientCanvas" class="circuitTransientCanvas" aria-label="Transient circuit voltage or current response"></canvas><div id="circuitFlowStatus" class="labHint" role="status" aria-live="polite">Run DC analysis to visualize solved component branch currents.</div></aside>
+    <aside class="circuitInspector"><h3>PART INSPECTOR</h3><div id="circuitProperties"><div class="labHint">Select a part to edit its value and label.</div></div><h3 style="margin-top:16px">ANALYSIS RESULTS</h3><pre id="circuitResults" class="circuitResults" aria-live="polite">No analysis run. DC/AC use ideal models; AC sweep uses a logarithmic frequency grid; transient uses bounded backward-Euler integration.</pre><label for="circuitSweepOutput">Bode output node</label><select id="circuitSweepOutput"><option value="">Run AC sweep to populate nodes</option></select><canvas id="circuitSweepCanvas" class="circuitSweepCanvas" aria-label="AC Bode magnitude and phase response"></canvas><label for="circuitTransientOutput">Transient trace</label><select id="circuitTransientOutput"><option value="">Run transient analysis to populate traces</option></select><canvas id="circuitTransientCanvas" class="circuitTransientCanvas" aria-label="Transient circuit voltage or current response"></canvas><div id="circuitFlowStatus" class="labHint" role="status" aria-live="polite">Run DC analysis to visualize solved component branch currents.</div></aside>
    </div>
   </div>
   <div id="catalogWorkspace" class="hide">
@@ -1172,7 +1173,7 @@ const circuitTypes={
  reference:{name:'Catalog reference block',symbol:'PART',category:'Reference only',unit:'',color:'#f0abfc'},
  ground:{name:'Ground',symbol:'GND',category:'Reference',unit:'',value:0,color:'#8b949e'}
 };
-const circuit={components:[],wires:[],selected:null,tool:'select',wireFrom:null,zoom:1,offset:{x:0,y:0},W:900,H:600,dpr:1,drag:null,hover:null,lastResults:null,lastAcResults:null,lastTransientResults:null,invalidEdit:false};
+const circuit={components:[],wires:[],selected:null,tool:'select',wireFrom:null,zoom:1,offset:{x:0,y:0},W:900,H:600,dpr:1,drag:null,hover:null,lastResults:null,lastAcResults:null,lastSweepResults:null,lastTransientResults:null,invalidEdit:false};
 let circuitId=1,circuitWireId=1;
 function circuitMakePart(type,x,y,label){
  const def=circuitTypes[type];if(!def)throw Error('Unsupported schematic part.');
@@ -1211,7 +1212,7 @@ function circuitCanvasPoint(e){
 function circuitResize(){
  const canvas=$('circuitCanvas');if(!canvas)return;const rect=canvas.parentElement.getBoundingClientRect();
  circuit.dpr=window.devicePixelRatio||1;circuit.W=Math.max(420,Math.floor(rect.width));circuit.H=Math.max(420,Math.floor(rect.height));
- canvas.width=Math.round(circuit.W*circuit.dpr);canvas.height=Math.round(circuit.H*circuit.dpr);canvas.style.width=circuit.W+'px';canvas.style.height=circuit.H+'px';circuitDraw();
+ canvas.width=Math.round(circuit.W*circuit.dpr);canvas.height=Math.round(circuit.H*circuit.dpr);canvas.style.width=circuit.W+'px';canvas.style.height=circuit.H+'px';circuitDraw();circuitSweepDraw();circuitTransientDraw();
 }
 let circuitFlowRaf=null,circuitFlowTime=0;
 function circuitMotionReduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
@@ -1243,7 +1244,8 @@ function circuitFlowSync(){
  circuitFlowUpdateLabel();circuitDraw();
 }
 function circuitTransientClear(){circuit.lastTransientResults=null;$('circuitTransientCanvas').style.display='none'}
-function circuitInvalidateResults(){circuit.lastResults=null;circuit.lastAcResults=null;circuitTransientClear();circuitFlowStop();circuitFlowUpdateLabel()}
+function circuitSweepClear(){circuit.lastSweepResults=null;$('circuitSweepCanvas').style.display='none'}
+function circuitInvalidateResults(){circuit.lastResults=null;circuit.lastAcResults=null;circuitTransientClear();circuitSweepClear();circuitFlowStop();circuitFlowUpdateLabel()}
 function circuitDrawCurrentIndicators(g){
  const flows=circuitFlowRows();if(!flows.length)return;
  const reduced=circuitMotionReduced();g.save();g.fillStyle='#39c5ff';g.strokeStyle='#39c5ff';g.lineWidth=2.5/circuit.zoom;g.lineCap='round';g.lineJoin='round';
@@ -1353,7 +1355,7 @@ function circuitFit(){
 function circuitRun(){
  try{
   if(circuit.invalidEdit)throw Error('Finish the current component value before simulating.');
-  const results=globalThis.CalcScopeCircuit.solveDc({components:circuit.components,wires:circuit.wires});circuitTransientClear();circuit.lastAcResults=null;circuit.lastResults=results;
+  const results=globalThis.CalcScopeCircuit.solveDc({components:circuit.components,wires:circuit.wires});circuitTransientClear();circuitSweepClear();circuit.lastAcResults=null;circuit.lastResults=results;
   const lines=['IDEAL DC OPERATING POINT','Node voltages:'];
   for(const[name,value]of Object.entries(results.nodeVoltages))lines.push('  '+name+' = '+value.toPrecision(6)+' V');
   lines.push('','Component results:');
@@ -1416,12 +1418,53 @@ function circuitTransientDraw(){
  g.strokeStyle='#39ff85';g.lineWidth=2;g.beginPath();
  values.forEach((value,i)=>{const x=xAt(i),y=yAt(value);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
 }
+function circuitSweepSetOptions(result){
+ const select=$('circuitSweepOutput'),previous=select.value;
+ while(select.firstChild)select.removeChild(select.firstChild);
+ const nodes=Object.keys(result.nodeVoltages).filter(name=>name!=='GND');
+ for(const name of nodes){const option=document.createElement('option');option.value=name;option.textContent='Node '+name+' voltage';select.appendChild(option)}
+ const preferred=nodes.length?nodes[nodes.length-1]:'';
+ select.value=nodes.includes(previous)?previous:preferred;
+}
+function circuitSweepDraw(){
+ const result=circuit.lastSweepResults,canvas=$('circuitSweepCanvas');
+ if(!result)return;
+ canvas.style.display='block';
+ const width=Math.max(240,Math.floor(canvas.getBoundingClientRect().width)),height=270,dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.height=height+'px';
+ const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#111419';g.fillRect(0,0,width,height);
+ const values=result.nodeVoltages[$('circuitSweepOutput').value];if(!values||!values.length)return;
+ const logMin=Math.log10(result.frequencies[0]),logMax=Math.log10(result.frequencies[result.frequencies.length-1]),xAt=i=>48+(Math.log10(result.frequencies[i])-logMin)/(logMax-logMin)*(width-60);
+ const magnitude=values.map(value=>20*Math.log10(Math.max(value.magnitude,1e-15))),phase=values.map(value=>value.phaseDegrees);
+ const drawPanel=(data,y,h,label,color)=>{
+  let min=Math.min(...data),max=Math.max(...data);if(Math.abs(max-min)<1e-9){min-=1;max+=1}
+  const top=y+16,plotH=h-32;
+  g.strokeStyle='#37404a';g.lineWidth=1;
+  for(let i=0;i<=3;i++){const gy=top+i*plotH/3;g.beginPath();g.moveTo(48,gy);g.lineTo(width-12,gy);g.stroke()}
+  g.fillStyle='#e6edf3';g.font='10px ui-monospace,monospace';g.fillText(label,4,y+10);g.fillStyle='#9da7b3';g.fillText(max.toFixed(1),2,top+4);g.fillText(min.toFixed(1),2,top+plotH);
+  g.strokeStyle=color;g.lineWidth=2;g.beginPath();data.forEach((value,i)=>{const x=xAt(i),py=top+plotH-(value-min)/(max-min)*plotH;i?g.lineTo(x,py):g.moveTo(x,py)});g.stroke();
+ };
+ drawPanel(magnitude,8,112,'dB','#39ff85');drawPanel(phase,137,112,'deg','#39c5ff');
+ g.fillStyle='#9da7b3';g.font='10px ui-monospace,monospace';g.fillText(result.frequencies[0].toExponential(1)+' Hz',48,263);g.textAlign='right';g.fillText(result.frequencies[result.frequencies.length-1].toExponential(1)+' Hz',width-12,263);g.textAlign='left';
+}
+function circuitRunSweep(){
+ try{
+  if(circuit.invalidEdit)throw Error('Finish the current component value before simulating.');
+  const options={startHz:Number($('circuitSweepStart').value),stopHz:Number($('circuitSweepStop').value),points:Number($('circuitSweepPoints').value)};
+  const result=globalThis.CalcScopeCircuit.solveAcSweep({components:circuit.components,wires:circuit.wires},options);
+  circuit.lastResults=null;circuit.lastAcResults=null;circuitTransientClear();circuit.lastSweepResults=result;circuitFlowStop();circuitFlowUpdateLabel();
+  circuitSweepSetOptions(result);circuitSweepDraw();
+  const selected=$('circuitSweepOutput').value,trace=result.nodeVoltages[selected],middle=Math.floor(trace.length/2);
+  const lines=['IDEAL AC BODE SWEEP','RMS source magnitudes at 0° phase · logarithmically spaced frequency points','Range: '+result.startHz.toPrecision(5)+' to '+result.stopHz.toPrecision(5)+' Hz · points: '+result.points,'Selected output: '+selected+' voltage','At '+result.frequencies[0].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[0])+' V','At '+result.frequencies[middle].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[middle])+' V','At '+result.frequencies[result.points-1].toPrecision(5)+' Hz: '+circuitFormatPhasor(trace[result.points-1])+' V','Model: ideal linear R/C/L components and independent sources; this is a sampled sweep, not nonlinear SPICE.'];
+  $('circuitResults').textContent=lines.join('\n');circuitStatus('AC sweep computed at '+result.points+' logarithmically spaced frequencies.');circuitDraw();
+ }catch(error){circuitInvalidateResults();$('circuitResults').textContent='AC sweep failed: '+error.message;circuitStatus(error.message);circuitDraw()}
+}
 function circuitRunTransient(){
  try{
   if(circuit.invalidEdit)throw Error('Finish the current component value before simulating.');
   const stopTime=Number($('circuitTransientStop').value),steps=Number($('circuitTransientSteps').value);
   const result=globalThis.CalcScopeCircuit.solveTransient({components:circuit.components,wires:circuit.wires},{stopTime,steps});
-  circuit.lastResults=null;circuit.lastAcResults=null;circuit.lastTransientResults=result;circuitFlowStop();circuitFlowUpdateLabel();
+  circuit.lastResults=null;circuit.lastAcResults=null;circuitSweepClear();circuit.lastTransientResults=result;circuitFlowStop();circuitFlowUpdateLabel();
   circuitTransientSetOptions(result);circuitTransientDraw();
   const selected=$('circuitTransientOutput').value,parts=selected.split('|');
   const selectedSeries=parts[0]==='node'?result.nodeVoltages[parts[1]]:result.components[decodeURIComponent(parts[1]||'')][parts[0]];
@@ -1586,6 +1629,8 @@ $('designModeCircuit').onclick=()=>designSetWorkspace('circuit');$('designModeCa
 $('circuitBrowseCatalog').onclick=()=>designSetWorkspace('catalog');
 $('circuitLoadModel').onclick=()=>circuitStarter($('circuitModel').value);
 $('circuitRunAc').onclick=circuitRunAc;
+$('circuitRunSweep').onclick=circuitRunSweep;
+$('circuitSweepOutput').onchange=circuitSweepDraw;
 $('circuitRunTransient').onclick=circuitRunTransient;
 $('circuitTransientOutput').onchange=circuitTransientDraw;
 $('circuitToolSelect').onclick=()=>{circuit.tool='select';circuit.wireFrom=null;$('circuitCanvas').className='';$('circuitToolSelect').classList.add('on');$('circuitToolWire').classList.remove('on');circuitStatus('Select and move parts.')};

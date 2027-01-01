@@ -253,6 +253,42 @@
     return { frequencyHz, nodeVoltages, components: results };
   }
 
+  function solveAcSweep(schematic, options) {
+    if (!options || !Number.isFinite(options.startHz) || options.startHz <= 0 ||
+        !Number.isFinite(options.stopHz) || options.stopHz <= options.startHz || options.stopHz > 1e9) {
+      throw new Error('AC sweep requires 0 < start frequency < stop frequency ≤ 1e9 Hz.');
+    }
+    if (!Number.isInteger(options.points) || options.points < 2 || options.points > 200) {
+      throw new Error('AC sweep needs 2 to 200 logarithmically spaced points.');
+    }
+    const { components, rootToNode } = buildNodeNetwork(schematic, 'AC sweep');
+    const size = rootToNode.size + components.filter(component => component.type === 'vsource').length;
+    if (!size) throw new Error('Add a source and at least one connected circuit element.');
+    if (size * size * size * options.points > 25000000) {
+      throw new Error('AC sweep workload exceeds the local browser limit; reduce circuit size or point count.');
+    }
+    const frequencies = new Float64Array(options.points), nodeVoltages = {}, results = {};
+    for (let index = 0; index < options.points; index++) {
+      const fraction = index / (options.points - 1);
+      const frequency = options.startHz * Math.pow(options.stopHz / options.startHz, fraction);
+      if (!Number.isFinite(frequency) || frequency <= 0) throw new Error('AC sweep generated a frequency outside the supported numeric range.');
+      frequencies[index] = frequency;
+      const point = solveAc(schematic, frequency);
+      for (const [name, value] of Object.entries(point.nodeVoltages)) {
+        if (!nodeVoltages[name]) nodeVoltages[name] = new Array(options.points);
+        nodeVoltages[name][index] = value;
+      }
+      for (const [id, value] of Object.entries(point.components)) {
+        if (!results[id]) results[id] = {
+          voltage: new Array(options.points), current: new Array(options.points)
+        };
+        results[id].voltage[index] = value.voltage;
+        results[id].current[index] = value.current;
+      }
+    }
+    return { startHz: options.startHz, stopHz: options.stopHz, points: options.points, frequencies, nodeVoltages, components: results };
+  }
+
   function solveTransient(schematic, options) {
     if (!options || !Number.isFinite(options.stopTime) || options.stopTime <= 0 || options.stopTime > 1e6) {
       throw new Error('Transient stop time must be finite, greater than zero, and at most 1e6 seconds.');
@@ -473,5 +509,5 @@
     return x;
   }
 
-  return { solveDc, solveAc, solveTransient, validateSchematic };
+  return { solveDc, solveAc, solveAcSweep, solveTransient, validateSchematic };
 });

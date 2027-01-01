@@ -123,8 +123,8 @@ test('system designer exports and save/load controls are present', () => {
   }
 });
 
-test('analog schematic workspace has dedicated DC, AC and transient analyses', () => {
-  for (const id of ['designModeCircuit', 'designModeArchitecture', 'circuitCanvas', 'circuitPalette', 'circuitRun', 'circuitRunAc', 'circuitRunTransient', 'circuitTransientOutput', 'circuitTransientCanvas', 'circuitProperties', 'circuitResults']) {
+test('analog schematic workspace has dedicated DC, AC sweep/Bode and transient analyses', () => {
+  for (const id of ['designModeCircuit', 'designModeArchitecture', 'circuitCanvas', 'circuitPalette', 'circuitRun', 'circuitRunAc', 'circuitRunSweep', 'circuitSweepOutput', 'circuitSweepCanvas', 'circuitRunTransient', 'circuitTransientOutput', 'circuitTransientCanvas', 'circuitProperties', 'circuitResults']) {
     ok(html.includes('id="' + id + '"'), 'missing analog schematic control ' + id);
   }
   for (const type of ['resistor', 'capacitor', 'inductor', 'vsource', 'isource', 'ground', 'reference']) {

@@ -98,6 +98,27 @@ test('AC schematic analysis reports an RC cutoff phasor', async ({ page }) => {
   expect(pageErrors).toEqual([]);
 });
 
+test('AC schematic frequency sweep plots the RC Bode response', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('rc');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  const cutoff = 1 / (2 * Math.PI * 1000 * 1e-6);
+  await page.locator('#circuitSweepStart').fill(String(cutoff / 100));
+  await page.locator('#circuitSweepStop').fill(String(cutoff * 100));
+  await page.locator('#circuitSweepPoints').fill('101');
+  await page.getByRole('button', { name: 'AC SWEEP / BODE' }).click();
+
+  await expect(page.locator('#circuitResults')).toContainText('IDEAL AC BODE SWEEP');
+  await expect(page.locator('#circuitResults')).toContainText('At 159.15 Hz: 3.5355 ∠ -45.00° V');
+  await expect(page.locator('#circuitSweepOutput')).toHaveValue('N2');
+  await expect(page.locator('#circuitSweepCanvas')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test('schematic transient analysis plots a backward-Euler RC step response', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

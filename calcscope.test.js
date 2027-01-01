@@ -153,7 +153,15 @@ await T('analog AC solver matches the RC low-pass cutoff phasor',()=>{
  const rlResult=CalcScopeCircuit.solveAc({components:rlParts,wires:rlWires},1000/(2*Math.PI*.01));
  near(rlResult.nodeVoltages.N2.magnitude,5/Math.sqrt(2),1e-9,'RL cutoff output magnitude');
  near(rlResult.nodeVoltages.N2.phaseDegrees,45,1e-8,'RL cutoff output phase');
+const sweep=CalcScopeCircuit.solveAcSweep({components:parts,wires},{startHz:frequency/100,stopHz:frequency*100,points:101});
+near(sweep.frequencies[50],frequency,1e-9,'log sweep center frequency');near(sweep.nodeVoltages.N2[50].magnitude,5/Math.sqrt(2),1e-9,'sweep cutoff magnitude');
+near(sweep.nodeVoltages.N2[50].phaseDegrees,-45,1e-8,'sweep cutoff phase');ok(sweep.nodeVoltages.N2[0].magnitude>sweep.nodeVoltages.N2[100].magnitude,'RC low-pass sweep direction');
  let rejected=false;try{CalcScopeCircuit.solveAc({components:parts,wires},0)}catch(error){rejected=/frequency/.test(error.message)}ok(rejected,'zero AC frequency accepted');
+rejected=false;try{CalcScopeCircuit.solveAcSweep({components:parts,wires},{startHz:1,stopHz:1,points:20})}catch(error){rejected=/start frequency/.test(error.message)}ok(rejected,'invalid AC sweep range accepted');
+rejected=false;try{CalcScopeCircuit.solveAcSweep({components:parts,wires},{startHz:1,stopHz:10,points:201})}catch(error){rejected=/2 to 200/.test(error.message)}ok(rejected,'excessive sweep points accepted');
+const largeComponents=[{id:'g',type:'ground'}],largeWires=[];
+for(let i=0;i<29;i++){largeComponents.push({id:'v'+i,type:'vsource',value:1});largeWires.push({from:{component:'v'+i,pin:1},to:{component:'g',pin:0}})}
+rejected=false;try{CalcScopeCircuit.solveAcSweep({components:largeComponents,wires:largeWires},{startHz:1,stopHz:10,points:200})}catch(error){rejected=/workload/.test(error.message)}ok(rejected,'oversized sweep matrix workload accepted');
 });
 await T('transient RC solver matches the analytical step response and settles',()=>{
  const parts=[{id:'v',type:'vsource',value:5},{id:'r',type:'resistor',value:1000},{id:'c',type:'capacitor',value:1e-6},{id:'g1',type:'ground'},{id:'g2',type:'ground'}];
