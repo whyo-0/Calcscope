@@ -31,6 +31,13 @@ test('ECE laboratory navigation is complete', () => {
   }
 });
 
+test('FFT analyzer supports phase-controlled, two-channel waveform comparison', () => {
+  for (const id of ['labPhaseA', 'labCompare', 'labChannel2Controls', 'labAmpB', 'labPhaseB']) {
+    ok(html.includes('id="' + id + '"'), 'missing signal comparison control ' + id);
+  }
+  ok(html.includes('CH2 relative phase:') && html.includes('Difference signal sampled RMS:'), 'comparison must report measured channel differences');
+});
+
 test('project controls support save, compare, export and sharing', () => {
   for (const id of ['projectSave', 'projectLoad', 'projectCaptureA', 'projectCaptureB', 'projectCompare', 'projectPNG', 'projectCSV', 'projectShare', 'projectPrint']) {
     ok(html.includes('id="' + id + '"'), 'missing project control ' + id);

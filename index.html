@@ -407,11 +407,17 @@ label{letter-spacing:.02em}
   <div id="labSpectrumControls">
    <label for="labWave">Input signal</label><select id="labWave"><option value="sine">Sine</option><option value="square">Square-wave harmonics</option><option value="triangle">Triangle-wave harmonics</option><option value="mixed">Two-tone signal</option></select>
    <div class="row"><div><label for="labFreq">Fundamental (Hz)</label><input id="labFreq" type="number" min="1" max="1000" value="128"></div><div><label for="labAmp">Amplitude (V)</label><input id="labAmp" type="number" min="0.1" max="10" step="any" value="2"></div></div>
+   <label for="labPhaseA">Channel 1 phase (degrees)</label><input id="labPhaseA" type="number" min="-180" max="180" step="any" value="0">
+   <label class="chk"><input id="labCompare" type="checkbox"> Enable channel 2 comparison</label>
+   <div id="labChannel2Controls" class="labHidden">
+    <div class="row"><div><label for="labAmpB">Channel 2 amplitude (V)</label><input id="labAmpB" type="number" min="0.1" max="10" step="any" value="2"></div><div><label for="labPhaseB">Channel 2 phase (degrees)</label><input id="labPhaseB" type="number" min="-180" max="180" step="any" value="90"></div></div>
+    <div class="labHint">Both channels use the selected waveform and frequency; phase is measured relative to channel 1.</div>
+   </div>
    <div class="row"><div><label for="labSampleRate">Sample rate (Sa/s)</label><input id="labSampleRate" type="number" min="256" max="65536" value="4096"></div><div><label for="labFftSize">FFT length</label><select id="labFftSize"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></div></div>
    <label for="labWindow">FFT window</label><select id="labWindow"><option value="hann">Hann</option><option value="rect">Rectangular</option></select>
    <label for="labFilter">RC filter response</label><select id="labFilter"><option value="low">Low-pass RC</option><option value="high">High-pass RC</option></select>
    <div class="row"><div><label for="labR">R (Ω)</label><input id="labR" type="number" min="1" max="1000000" value="1000"></div><div><label for="labC">C (µF)</label><input id="labC" type="number" min="0.001" max="10000" step="any" value="1"></div></div>
-   <div class="labHint">FFT uses a radix-2 transform. Bode plots show the ideal first-order RC gain and phase.</div>
+   <div class="labHint">CH1 is cyan; CH2 is amber. The FFT plots magnitude (phase is compared in the time-domain view). Bode plots show the ideal first-order RC gain and phase.</div>
   </div>
   <div id="labAdcControls" class="labHidden">
    <label for="adcWave">Input signal</label><select id="adcWave"><option value="sine">Sine</option><option value="square">Square-wave harmonics</option><option value="triangle">Triangle-wave harmonics</option><option value="mixed">Two-tone signal</option></select>
@@ -873,10 +879,16 @@ function fftSpectrum(samples,windowName='hann'){
  const amplitudes=[];for(let k=0;k<=n/2;k++)amplitudes.push(Math.hypot(re[k],im[k])*(k===0||k===n/2?1:2)/weight);
  return amplitudes
 }
-function labSignalValue(type,amplitude,frequency,time){
- const phase=TAU*frequency*time;if(type==='square'||type==='triangle'){let value=0;for(let h=1;h<=15;h+=2)value+=(type==='square'?4/Math.PI/h:8/(Math.PI*Math.PI)*((h%4===1)?1:-1)/(h*h))*Math.sin(h*phase);return amplitude*value}
+function labSignalValue(type,amplitude,frequency,time,phaseRadians=0){
+ const phase=TAU*frequency*time+phaseRadians;if(type==='square'||type==='triangle'){let value=0;for(let h=1;h<=15;h+=2)value+=(type==='square'?4/Math.PI/h:8/(Math.PI*Math.PI)*((h%4===1)?1:-1)/(h*h))*Math.sin(h*phase);return amplitude*value}
  if(type==='mixed')return amplitude*(.7*Math.sin(phase)+.3*Math.sin(3*phase+.3));
  return amplitude*Math.sin(phase)
+}
+function signalMeasurements(samples){
+ if(!samples||!samples.length)throw Error('Signal measurements require at least one sample.');
+ let min=Infinity,max=-Infinity,sum=0,sumSquares=0;
+ for(const value of samples){if(!Number.isFinite(value))throw Error('Signal samples must be finite.');min=Math.min(min,value);max=Math.max(max,value);sum+=value;sumSquares+=value*value}
+ return{mean:sum/samples.length,rms:Math.sqrt(sumSquares/samples.length),peak:Math.max(Math.abs(min),Math.abs(max)),peakToPeak:max-min}
 }
 function aliasFrequency(frequency,sampleRate){if(!Number.isFinite(frequency)||!Number.isFinite(sampleRate)||frequency<0||sampleRate<=0)throw Error('Frequency and sample rate must be valid positive values.');return Math.abs(frequency-Math.round(frequency/sampleRate)*sampleRate)}
 function adcQuantize(value,bits,fullScale){
@@ -902,16 +914,20 @@ function labPath(g,points,xy,color,width=2){g.beginPath();let started=false;for(
 function labCrosshairs(g,plots){for(const p of plots)drawHoverCrosshair(g,p,lab.hoverPoint,HOVER_COLOR)}
 function labPrepare(height){const canvas=$('labCv'),rect=canvas.parentElement.getBoundingClientRect();lab.dpr=window.devicePixelRatio||1;lab.W=Math.max(360,Math.floor(rect.width));lab.H=height;canvas.width=Math.round(lab.W*lab.dpr);canvas.height=Math.round(height*lab.dpr);canvas.style.width=lab.W+'px';canvas.style.height=height+'px';const g=canvas.getContext('2d');g.setTransform(lab.dpr,0,0,lab.dpr,0,0);g.fillStyle='#0d1117';g.fillRect(0,0,lab.W,height);return g}
 function labSpectrumDraw(){
- const f=labNumber('labFreq',1,1000),amp=labNumber('labAmp',.1,10),fs=labNumber('labSampleRate',256,65536),n=Number($('labFftSize').value),type=$('labWave').value,win=$('labWindow').value,R=labNumber('labR',1,1e6),C=labNumber('labC',.001,1e4)*1e-6,g=labPrepare(800),gap=12,top=28,rowH=(lab.H-top-22-gap*3)/4,duration=n/fs;
- const time=Array.from({length:500},(_,i)=>[i/(499)*duration,labSignalValue(type,amp,f,i/499*duration)]);
- const timeAxes=labAxes(g,{x:0,y:top,w:lab.W,h:rowH},'Input waveform · '+type+' · '+f+' Hz',0,duration,-amp*1.35,amp*1.35,4,2,v=>(v*1000).toFixed(1),v=>v.toFixed(1));labPath(g,time,timeAxes,'#39c5ff');
- const bins=fftSpectrum(Array.from({length:n},(_,i)=>labSignalValue(type,amp,f,i/fs)),win),freqs=Array.from(bins,(_,i)=>[i*fs/n,bins[i]]),peakIndex=bins.slice(1).reduce((best,v,i)=>v>bins[best]?i+1:best,1),peakHz=peakIndex*fs/n,peakAmp=bins[peakIndex],maxAmp=Math.max(.1,...bins)*1.15;
- const specAxes=labAxes(g,{x:0,y:top+(rowH+gap),w:lab.W,h:rowH},'Single-sided amplitude spectrum · '+n+' samples · '+win,0,fs/2,0,maxAmp,4,2,v=>v>=1000?(v/1000).toFixed(1)+'k':v.toFixed(0),v=>v.toFixed(2));labPath(g,freqs,specAxes,'#f0abfc',1.5);
+ const f=labNumber('labFreq',1,1000),amp=labNumber('labAmp',.1,10),phaseA=labNumber('labPhaseA',-180,180)*Math.PI/180,compare=$('labCompare').checked,ampB=compare?labNumber('labAmpB',.1,10):amp,phaseB=compare?labNumber('labPhaseB',-180,180)*Math.PI/180:phaseA,fs=labNumber('labSampleRate',256,65536),n=Number($('labFftSize').value),type=$('labWave').value,win=$('labWindow').value,R=labNumber('labR',1,1e6),C=labNumber('labC',.001,1e4)*1e-6,g=labPrepare(800),gap=12,top=28,rowH=(lab.H-top-22-gap*3)/4,duration=n/fs;
+ const valueA=t=>labSignalValue(type,amp,f,t,phaseA),valueB=t=>labSignalValue(type,ampB,f,t,phaseB),time=Array.from({length:500},(_,i)=>[i/499*duration,valueA(i/499*duration)]),maxTimeAmp=Math.max(amp,compare?ampB:0);
+ const timeAxes=labAxes(g,{x:0,y:top,w:lab.W,h:rowH},'Input waveform · '+type+' · '+f+' Hz · CH1 '+(phaseA*180/Math.PI).toFixed(1)+'°'+(compare?' · CH2 '+(phaseB*180/Math.PI).toFixed(1)+'°':''),0,duration,-maxTimeAmp*1.35,maxTimeAmp*1.35,4,2,v=>(v*1000).toFixed(1),v=>v.toFixed(1));labPath(g,time,timeAxes,'#39c5ff');
+ if(compare)labPath(g,Array.from({length:500},(_,i)=>[i/499*duration,valueB(i/499*duration)]),timeAxes,'#ffb454');
+ const samplesA=Array.from({length:n},(_,i)=>valueA(i/fs)),samplesB=compare?Array.from({length:n},(_,i)=>valueB(i/fs)):null,bins=fftSpectrum(samplesA,win),binsB=compare?fftSpectrum(samplesB,win):null,freqs=Array.from(bins,(_,i)=>[i*fs/n,bins[i]]),freqsB=binsB&&Array.from(binsB,(_,i)=>[i*fs/n,binsB[i]]),peakIndex=bins.slice(1).reduce((best,v,i)=>v>bins[best]?i+1:best,1),peakHz=peakIndex*fs/n,peakAmp=bins[peakIndex],maxAmp=Math.max(.1,...bins,...(binsB||[]))*1.15;
+ const specAxes=labAxes(g,{x:0,y:top+(rowH+gap),w:lab.W,h:rowH},'Single-sided amplitude spectrum · '+n+' samples · '+win,0,fs/2,0,maxAmp,4,2,v=>v>=1000?(v/1000).toFixed(1)+'k':v.toFixed(0),v=>v.toFixed(2));labPath(g,freqs,specAxes,'#f0abfc',1.5);if(freqsB)labPath(g,freqsB,specAxes,'#ffb454',1.5);
  const fc=1/(TAU*R*C),minLog=0,maxLog=5,mag=[],phase=[];for(let i=0;i<=240;i++){const hz=10**(minLog+(maxLog-minLog)*i/240),q=TAU*hz*R*C,low=$('labFilter').value==='low';mag.push([Math.log10(hz),20*Math.log10((low?1: q)/Math.sqrt(1+q*q))]);phase.push([Math.log10(hz),(low?-1:1)*Math.atan(1/q)*180/Math.PI])}
  const bodeMag=labAxes(g,{x:0,y:top+2*(rowH+gap),w:lab.W,h:rowH},($('labFilter').value==='low'?'Low-pass':'High-pass')+' Bode magnitude · fc = '+fc.toPrecision(4)+' Hz',minLog,maxLog,-60,5,5,2,v=>'10^'+v.toFixed(0),v=>v.toFixed(0));labPath(g,mag,bodeMag,'#39ff85');const fcX=bodeMag.x(Math.log10(fc));g.setLineDash([4,3]);g.strokeStyle='#8b949e';g.beginPath();g.moveTo(fcX,bodeMag.p.y);g.lineTo(fcX,bodeMag.p.y+bodeMag.p.h);g.stroke();g.setLineDash([]);
  const bodePhase=labAxes(g,{x:0,y:top+3*(rowH+gap),w:lab.W,h:rowH},'Bode phase (degrees)',minLog,maxLog,-100,100,5,2,v=>'10^'+v.toFixed(0),v=>v.toFixed(0));labPath(g,phase,bodePhase,'#39c5ff');
  labCrosshairs(g,[timeAxes.p,specAxes.p,bodeMag.p,bodePhase.p]);
- $('labOut').textContent='FFT peak: '+peakHz.toFixed(2)+' Hz · '+peakAmp.toFixed(3)+' V\nBin spacing: '+(fs/n).toFixed(3)+' Hz · Nyquist: '+(fs/2).toFixed(1)+' Hz\nWindow: '+win+' · RC cutoff: '+fc.toPrecision(4)+' Hz\nAt cutoff: gain ≈ −3.01 dB; phase is ±45°.'
+ const metricsA=signalMeasurements(samplesA),delta=((phaseB-phaseA+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+ let output='FFT peak CH1: '+peakHz.toFixed(2)+' Hz · '+peakAmp.toFixed(3)+' V\nCH1 sampled RMS: '+metricsA.rms.toFixed(3)+' V · peak: '+metricsA.peak.toFixed(3)+' V · Vpp: '+metricsA.peakToPeak.toFixed(3)+' V\nBin spacing: '+(fs/n).toFixed(3)+' Hz · Nyquist: '+(fs/2).toFixed(1)+' Hz\nWindow: '+win+' · RC cutoff: '+fc.toPrecision(4)+' Hz\nAt cutoff: gain ≈ −3.01 dB; phase is ±45°.';
+ if(compare){const metricsB=signalMeasurements(samplesB),difference=signalMeasurements(samplesB.map((v,i)=>v-samplesA[i]));output+='\n\nCH2 FFT at '+peakHz.toFixed(2)+' Hz: '+binsB[peakIndex].toFixed(3)+' V · sampled RMS: '+metricsB.rms.toFixed(3)+' V · Vpp: '+metricsB.peakToPeak.toFixed(3)+' V\nCH2 relative phase: '+(delta*180/Math.PI).toFixed(2)+'° '+(Math.abs(delta)<1e-12?'(in phase)':delta>0?'(leads CH1)':'(lags CH1)')+' · equivalent time lead: '+(delta/(TAU*f)*1000).toFixed(3)+' ms\nDifference signal sampled RMS: '+difference.rms.toFixed(3)+' V'}
+ $('labOut').textContent=output
 }
 function labAdcDraw(){
  const f=labNumber('adcFreq',1,500),amp=labNumber('adcAmp',.1,20),fs=labNumber('adcRate',20,2000),bits=labNumber('adcBits',2,16),range=labNumber('adcRange',.1,50),type=$('adcWave').value,duration=4/f,count=Math.floor(duration*fs)+1,samples=[];
@@ -945,7 +961,8 @@ function labUpdate(){try{if(lab.mode==='spectrum')labSpectrumDraw();else if(lab.
 function labResize(){labUpdate()}
 function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,label]of[['spectrum','labSpectrumTab','labSpectrumControls','SPECTRUM & FILTERS'],['adc','labAdcTab','labAdcControls','ADC SAMPLING & QUANTIZATION'],['timing','labTimingTab','labTimingControls','DIGITAL TIMING ANALYZER'],['analog','labAnalogTab','labAnalogControls','ANALOG CIRCUIT LAB'],['dsp','labDspTab','labDspControls','DIGITAL SIGNAL PROCESSING'],['comm','labCommTab','labCommControls','COMMUNICATIONS LAB'],['digital','labDigitalTab','labDigitalControls','DIGITAL DESIGN LAB'],['projects','labProjectTab','labProjectControls','PROJECTS, EXPORT & COMPARISON']]){$(btn).classList.toggle('on',mode===k);$(btn).setAttribute('aria-selected',mode===k?'true':'false');$(controls).classList.toggle('labHidden',mode!==k);if(mode===k)title=label}$('labTitle').textContent=title;labUpdate()}
 [['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing'],['labAnalogTab','analog'],['labDspTab','dsp'],['labCommTab','comm'],['labDigitalTab','digital'],['labProjectTab','projects']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
-['labWave','labFreq','labAmp','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset','analogMode','analogR1','analogR2','analogC','analogVin','analogFreq','analogTolerance','dspSignal','dspFreq','dspRate','dspFilter','dspWindow','dspAlpha','dspCoeffs','dspView','commMod','commSnr','commSymbols','commDistort','commView','digitalMode','digitalA','digitalB','digitalGate','digitalClock','digitalSkew'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave','analogMode','dspSignal','dspFilter','dspView','commMod','commView','digitalMode','digitalGate','digitalA','digitalB'].includes(id)?'change':'input',labUpdate));
+$('labCompare').addEventListener('change',()=>{$('labChannel2Controls').classList.toggle('labHidden',!$('labCompare').checked);labUpdate()});
+['labWave','labFreq','labAmp','labPhaseA','labAmpB','labPhaseB','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset','analogMode','analogR1','analogR2','analogC','analogVin','analogFreq','analogTolerance','dspSignal','dspFreq','dspRate','dspFilter','dspWindow','dspAlpha','dspCoeffs','dspView','commMod','commSnr','commSymbols','commDistort','commView','digitalMode','digitalA','digitalB','digitalGate','digitalClock','digitalSkew'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave','analogMode','dspSignal','dspFilter','dspView','commMod','commView','digitalMode','digitalGate','digitalA','digitalB'].includes(id)?'change':'input',labUpdate));
 const labCv=$('labCv');labCv.addEventListener('pointermove',e=>{lab.hoverPoint=canvasPoint(e,labCv,lab.W,lab.H);labUpdate()});labCv.addEventListener('pointerleave',()=>{lab.hoverPoint=null;labUpdate()});
 
 /* ---------- shared command palette ---------- */

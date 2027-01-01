@@ -25,6 +25,7 @@ Laboratories use the following flow:
 - FIR: direct convolution against normalized coefficients.
 - IIR: one-pole exponential averaging.
 - FFT: radix-2 implementation for power-of-two frames.
+- Signal comparison: phase-controlled generated channels, single-sided FFT magnitude and sampled mean/RMS/peak/peak-to-peak measurements.
 - ADC: uniform quantizer with clipping and alias-frequency folding.
 
 ## Accuracy and error handling

@@ -17,7 +17,7 @@
 | Series RLC transient | Analytic under/critical/overdamped response | Verified | Independent differential-equation residual, initial conditions, regime and overshoot tests | Ideal linear components |
 | Function graphing | Safe expression parser, finite difference and trapezoid integral | Verified | Exact sine/cubic examples and 2D/3D numerical checks | Numerical derivative accuracy depends on step size |
 | PID | Discrete two-lag plant with actuator limits and anti-windup | Partial | P-only offset, integral removal, Routh-like stability checks | Educational plant model, not a hardware-identified process |
-| FFT | Radix-2 FFT with Hann/rectangular windows | Verified | Single-bin sine amplitude and non-power-of-two rejection | No inverse FFT path yet |
+| FFT and channel comparison | Radix-2 FFT with Hann/rectangular windows; phase-controlled two-channel waveform overlays and sampled measurements | Verified | Single-bin sine amplitude, phase-independent spectrum magnitude, exact quadrature RMS difference, and non-power-of-two rejection | Single-sided magnitude spectrum only; no inverse FFT or spectral phase plot |
 | ADC quantization | Uniform mid-tread quantization and alias calculation | Verified | Full-scale, Nyquist and clipping checks | Ideal ADC with no jitter or ENOB model |
 | Digital timing | Sampled setup/hold margin calculation | Verified | Safe, setup-bad and hold-bad reference cases | Trace-level model, not HDL synthesis |
 | FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Unity DC-gain and coefficient normalization checks | No spectral window-design workflow |
