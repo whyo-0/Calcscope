@@ -64,7 +64,6 @@
   }
 
   function standardizeImportedSamples(data, task) {
-    if (task === 'anomaly') return { targetMean: 0, targetScale: 1 };
     const featureCount = data.train[0].x.length;
     const means = Array.from({ length: featureCount }, (_, feature) =>
       data.train.reduce((sum, sample) => sum + sample.x[feature], 0) / data.train.length);
@@ -75,12 +74,12 @@
     for (const sample of data.train.concat(data.validation)) {
       sample.x = sample.x.map((value, feature) => (value - means[feature]) / scales[feature]);
     }
-    if (task !== 'regression') return { targetMean: 0, targetScale: 1 };
+    if (task !== 'regression') return { featureMeans: means, featureScales: scales, targetMean: 0, targetScale: 1 };
     const targetMean = data.train.reduce((sum, sample) => sum + sample.y, 0) / data.train.length;
     const targetVariance = data.train.reduce((sum, sample) => sum + Math.pow(sample.y - targetMean, 2), 0) / data.train.length;
     const targetScale = Math.sqrt(targetVariance) || 1;
     for (const sample of data.train.concat(data.validation)) sample.y = (sample.y - targetMean) / targetScale;
-    return { targetMean, targetScale };
+    return { featureMeans: means, featureScales: scales, targetMean, targetScale };
   }
 
   function parseCsvDataset(text, task) {
@@ -233,7 +232,7 @@
     const regressionInputs = options.task === 'regression' ? data.validation.map(sample => sample.x[0]) : null;
     const regressionObservations = options.task === 'regression' ? data.validation.map(sample => sample.y) : null;
     const normalization = options.dataset === undefined
-      ? { targetMean: 0, targetScale: 1 }
+      ? { featureMeans: new Array(data.train[0].x.length).fill(0), featureScales: new Array(data.train[0].x.length).fill(1), targetMean: 0, targetScale: 1 }
       : standardizeImportedSamples(data, options.task);
     if (options.task === 'anomaly') {
       const normal = data.train.filter(sample => sample.y === 0);
@@ -319,6 +318,27 @@
         throw new Error('Training diverged; reduce the learning rate and retry.');
       }
     }
+    const parameterCount = inputCount * options.hiddenUnits + options.hiddenUnits +
+      options.hiddenUnits * outputCount + outputCount;
+    const model = {
+      format: 'calcscope-ml-model',
+      version: 1,
+      task: options.task,
+      hiddenActivation: 'tanh',
+      outputActivation: options.task === 'classification' ? 'softmax' : 'linear',
+      inputCount,
+      hiddenUnits: options.hiddenUnits,
+      outputCount,
+      classNames: options.task === 'classification' ? CLASS_NAMES.slice() : undefined,
+      normalization: {
+        featureMeans: normalization.featureMeans.slice(),
+        featureScales: normalization.featureScales.slice(),
+        targetMean: normalization.targetMean,
+        targetScale: normalization.targetScale
+      },
+      weights: { input: w1.map(row => row.slice()), hiddenBias: b1.slice(), output: w2.map(row => row.slice()), outputBias: b2.slice() },
+      parameterCount
+    };
 
     const predictions = data.validation.map(sample => forward(sample.x).output[0]);
     if (options.task === 'regression') {
@@ -328,7 +348,7 @@
       const residual = displayPredictions.reduce((sum, value, i) => sum + Math.pow(value - observations[i], 2), 0);
       const total = observations.reduce((sum, value) => sum + Math.pow(value - mean, 2), 0);
       return {
-        task: options.task, dataSource, inputCount, hiddenUnits: options.hiddenUnits, outputCount,
+        task: options.task, dataSource, inputCount, hiddenUnits: options.hiddenUnits, outputCount, model,
         trainCount: data.train.length, validationCount: data.validation.length,
         trainingLoss, validationLoss, predictions: displayPredictions, observations,
         inputs: regressionInputs || data.validation.map(sample => sample.x[0]),
@@ -350,7 +370,7 @@
     const counts = CLASS_NAMES.map((_, label) => data.train.filter(sample => sample.y === label).length);
     const baselineAccuracy = Math.max(...counts) / data.train.length;
     return {
-      task: options.task, dataSource, inputCount, hiddenUnits: options.hiddenUnits, outputCount,
+      task: options.task, dataSource, inputCount, hiddenUnits: options.hiddenUnits, outputCount, model,
       trainCount: data.train.length, validationCount: data.validation.length,
       trainingLoss, validationLoss, labels, predictions: classes, confusion,
       accuracy, baselineAccuracy, classNames: CLASS_NAMES.slice()
@@ -382,5 +402,45 @@
     return { task: options.task, dataSource: options.dataset === undefined ? 'Synthetic' : 'Imported CSV', rows };
   }
 
-  return { train, compare, parseCsvDataset, classNames: CLASS_NAMES.slice() };
+  function predict(model, features) {
+    if (!model || model.format !== 'calcscope-ml-model' || model.version !== 1 ||
+        !['classification', 'regression'].includes(model.task) ||
+        model.hiddenActivation !== 'tanh' ||
+        model.outputActivation !== (model.task === 'classification' ? 'softmax' : 'linear') ||
+        !Number.isInteger(model.inputCount) || model.inputCount < 1 || model.inputCount > FEATURE_COUNT ||
+        !Number.isInteger(model.hiddenUnits) || model.hiddenUnits < 2 || model.hiddenUnits > 16 ||
+        model.outputCount !== (model.task === 'classification' ? CLASS_NAMES.length : 1) ||
+        !Array.isArray(features) || features.length !== model.inputCount ||
+        features.some(value => !Number.isFinite(value) || Math.abs(value) > 1000000)) {
+      throw new Error('Model or input features are invalid or unsupported.');
+    }
+    const normalization = model.normalization, weights = model.weights;
+    const matrixValid = (matrix, rows, columns) => Array.isArray(matrix) && matrix.length === rows &&
+      matrix.every(row => Array.isArray(row) && row.length === columns && row.every(Number.isFinite));
+    if (!normalization || !Array.isArray(normalization.featureMeans) || normalization.featureMeans.length !== model.inputCount ||
+        !Array.isArray(normalization.featureScales) || normalization.featureScales.length !== model.inputCount ||
+        normalization.featureMeans.some(value => !Number.isFinite(value)) ||
+        normalization.featureScales.some(value => !Number.isFinite(value) || value <= 0) ||
+        !Number.isFinite(normalization.targetMean) || !Number.isFinite(normalization.targetScale) || normalization.targetScale <= 0 ||
+        !weights || !matrixValid(weights.input, model.hiddenUnits, model.inputCount) ||
+        !Array.isArray(weights.hiddenBias) || weights.hiddenBias.length !== model.hiddenUnits || !weights.hiddenBias.every(Number.isFinite) ||
+        !matrixValid(weights.output, model.outputCount, model.hiddenUnits) ||
+        !Array.isArray(weights.outputBias) || weights.outputBias.length !== model.outputCount || !weights.outputBias.every(Number.isFinite)) {
+      throw new Error('Model weights or normalization metadata are invalid.');
+    }
+    const normalized = features.map((value, index) => (value - normalization.featureMeans[index]) / normalization.featureScales[index]);
+    const hidden = weights.input.map((row, index) => Math.tanh(row.reduce((sum, weight, feature) => sum + weight * normalized[feature], weights.hiddenBias[index])));
+    const outputs = weights.output.map((row, index) => row.reduce((sum, weight, unit) => sum + weight * hidden[unit], weights.outputBias[index]));
+    if (model.task === 'regression') {
+      const prediction = outputs[0] * normalization.targetScale + normalization.targetMean;
+      if (!Number.isFinite(prediction)) throw new Error('Model prediction exceeded the numeric range.');
+      return { task: model.task, prediction };
+    }
+    const max = Math.max(...outputs), exponentials = outputs.map(value => Math.exp(value - max));
+    const total = exponentials.reduce((sum, value) => sum + value, 0);
+    const probabilities = exponentials.map(value => value / total), predictedIndex = probabilities.indexOf(Math.max(...probabilities));
+    return { task: model.task, probabilities, predictedIndex, prediction: CLASS_NAMES[predictedIndex] };
+  }
+
+  return { train, compare, parseCsvDataset, predict, classNames: CLASS_NAMES.slice() };
 });

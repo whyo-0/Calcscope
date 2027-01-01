@@ -182,11 +182,18 @@ test('ML workbench trains and reports held-out waveform classification and regre
   await expect(page.locator('#labTitle')).toHaveText('MACHINE LEARNING LAB');
   await expect(page.locator('#labOut')).toContainText('Validation accuracy:');
   await expect(page.locator('#labOut')).toContainText('majority-class baseline:');
+  await page.locator('#mlPredict').click();
+  await expect(page.locator('#mlPredictionResult')).toContainText('Prediction:');
+  const classificationDownloadPromise = page.waitForEvent('download');
+  await page.locator('#mlExport').click();
+  expect((await classificationDownloadPromise).suggestedFilename()).toBe('calcscope-classification-model.json');
 
   await page.locator('#mlTask').selectOption('regression');
   await page.locator('#mlTrain').click();
   await expect(page.locator('#labOut')).toContainText('Held-out MSE:');
   await expect(page.locator('#labOut')).toContainText('mean-baseline MSE:');
+  await page.locator('#mlPredict').click();
+  await expect(page.locator('#mlPredictionResult')).toContainText('Prediction:');
 
   await page.locator('#mlTask').selectOption('classification');
   await page.locator('#mlTrain').click();
@@ -233,6 +240,11 @@ test('ML workbench imports a local CSV and trains without a network service', as
 
   await expect(page.locator('#labOut')).toContainText('Data source: Imported CSV');
   await expect(page.locator('#labOut')).toContainText('48 train / 12 validation samples');
+  await page.locator('#mlPredict').click();
+  await expect(page.locator('#mlPredictionResult')).toContainText('Prediction:');
+  const modelDownloadPromise = page.waitForEvent('download');
+  await page.locator('#mlExport').click();
+  expect((await modelDownloadPromise).suggestedFilename()).toBe('calcscope-regression-model.json');
   await page.locator('#mlCompare').click();
   await expect(page.locator('#labOut')).toContainText('Imported CSV');
   await expect(page.locator('#labOut')).toContainText('4 hidden units');

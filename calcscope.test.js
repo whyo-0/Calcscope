@@ -65,11 +65,16 @@ await T('ML waveform classifier trains, validates and reports a confusion matrix
  ok(result.confusion.flat().reduce((sum,value)=>sum+value,0)===result.validationCount,'confusion total');
  ok(result.validationLoss[result.validationLoss.length-1]<result.validationLoss[0],'validation loss did not improve');
  ok(JSON.stringify(result.validationLoss)===JSON.stringify(repeat.validationLoss),'seed is not reproducible');
+ ok(result.model.parameterCount===24*8+8+8*3+3,'serialized model parameter count');
+ const prediction=CalcScopeML.predict(result.model,Array(24).fill(0));
+ ok(prediction.task==='classification'&&result.model.classNames.includes(prediction.prediction),'model inference class');
+ near(prediction.probabilities.reduce((sum,value)=>sum+value,0),1,1e-12,'inference probability sum');
 });
 await T('ML regression learns a known engineering relationship and compares to mean baseline',()=>{
  const result=CalcScopeML.train({task:'regression',samples:180,epochs:120,learningRate:.03,hiddenUnits:8,seed:42});
  ok(result.mse<result.baselineMse*.1,'regression MSE '+result.mse+' baseline '+result.baselineMse);
  ok(result.r2>.9&&result.mae<.12,'R2/MAE '+result.r2+'/'+result.mae);
+ ok(Number.isFinite(CalcScopeML.predict(result.model,[.5]).prediction),'regression model inference');
 });
 await T('ML anomaly detector fits normal examples and reports held-out precision and recall',()=>{
  const options={task:'anomaly',samples:180,threshold:55,seed:42},result=CalcScopeML.train(options);
@@ -89,6 +94,8 @@ await T('ML CSV import validates task schemas and trains on held-out engineering
  const result=CalcScopeML.train({task:'regression',dataset,epochs:30,learningRate:.03,hiddenUnits:8,seed:42});
  ok(result.dataSource==='Imported CSV'&&result.trainCount===24&&result.validationCount===6,'imported dataset split/source');
  ok(result.observations.every(value=>value>=400000&&value<=600000)&&result.predictions.every(Number.isFinite),'regression targets were not restored to input units');
+ const exportedPrediction=CalcScopeML.predict(result.model,[.5]).prediction;
+ ok(Math.abs(exportedPrediction)>10000&&Math.abs(exportedPrediction)<1000000,'imported model prediction is not in original target units: '+exportedPrediction);
  const header=['label',...Array.from({length:24},(_,i)=>'f'+i)].join(',');
  const waveformRows=Array.from({length:30},(_,i)=>[(i%3===0?'Sine':i%3===1?'Square':'Triangle'),...Array(24).fill(String(i%3))].join(','));
  const waveform=CalcScopeML.parseCsvDataset([header,...waveformRows].join('\n'),'classification');
@@ -96,6 +103,12 @@ await T('ML CSV import validates task schemas and trains on held-out engineering
  const anomalyRows=Array.from({length:30},(_,i)=>[(i%2?'Anomaly':'Normal'),...Array(24).fill(String(i%2))].join(','));
  const anomaly=CalcScopeML.parseCsvDataset([header,...anomalyRows].join('\n'),'anomaly');
  ok(anomaly[0].y===0&&anomaly[1].y===1,'anomaly label map');
+});
+await T('ML inference rejects malformed models and feature vectors',()=>{
+ const result=CalcScopeML.train({task:'regression',samples:60,epochs:20,learningRate:.03,hiddenUnits:4,seed:42});
+ let rejected=false;try{CalcScopeML.predict(result.model,[])}catch{rejected=true}ok(rejected,'wrong feature count accepted');
+ rejected=false;try{CalcScopeML.predict({...result.model,version:99},[0])}catch{rejected=true}ok(rejected,'unsupported model version accepted');
+ rejected=false;try{CalcScopeML.predict({...result.model,weights:{...result.model.weights,input:[]}},[0])}catch{rejected=true}ok(rejected,'malformed weights accepted');
 });
 await T('ML CSV import rejects malformed headers, rows, numeric values and oversized text',()=>{
  const header=['label',...Array.from({length:24},(_,i)=>'f'+i)].join(',');
