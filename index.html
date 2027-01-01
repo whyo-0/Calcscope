@@ -464,8 +464,8 @@ label{letter-spacing:.02em}
    <label for="mlCsv">Import CSV dataset (local, up to 1 MB)</label><input id="mlCsv" type="file" accept=".csv,text/csv"><div id="mlCsvHint" class="labHint">Classification/anomaly: label plus 24 numeric feature columns. Regression: x,y. Include a header and 30–600 data rows; imported files stay in this browser.</div>
    <div id="mlNetworkControls"><div class="row"><div><label for="mlEpochs">Training epochs (1–200)</label><input id="mlEpochs" type="number" min="1" max="200" value="120"></div><div><label for="mlRate">Learning rate (≤ 0.2)</label><input id="mlRate" type="number" min="0.001" max="0.2" step="0.001" value="0.03"></div></div><label for="mlHidden">Hidden units (2–16)</label><input id="mlHidden" type="number" min="2" max="16" value="8"></div>
    <div id="mlAnomalyControls" class="labHidden"><label for="mlThreshold">Squared z-score threshold (5–500)</label><input id="mlThreshold" type="number" min="5" max="500" value="55"></div>
-   <div class="eceToolbar"><button id="mlTrain">GENERATE & TRAIN</button><button id="mlClear">CLEAR RESULTS</button></div>
-   <div class="labHint">A seeded, one-hidden-layer neural network trains locally on generated data with an 80/20 train/validation split. The browser enforces a computation budget. Results are educational synthetic-data measurements, not evidence of real-world generalization.</div>
+   <div class="eceToolbar"><button id="mlTrain">GENERATE & TRAIN</button><button id="mlCompare">COMPARE CONFIGS</button><button id="mlClear">CLEAR RESULTS</button></div>
+   <div class="labHint">A seeded, one-hidden-layer neural network trains locally on generated or validated CSV data with an 80/20 train/validation split. The browser enforces file, dataset and computation limits. Results are educational measurements, not evidence of real-world generalization.</div>
   </div>
   <div id="labAnalogControls" class="labHidden">
    <label for="analogMode">Op-amp configuration</label><select id="analogMode"><option value="inverting">Inverting amplifier</option><option value="noninverting">Non-inverting amplifier</option><option value="integrator">Integrator</option><option value="differentiator">Differentiator</option><option value="schmitt">Schmitt trigger</option><option value="activeLow">Active low-pass filter</option></select>
@@ -967,9 +967,9 @@ function labSetMode(mode){lab.mode=mode;let title='';for(const[k,btn,controls,la
 [['labSpectrumTab','spectrum'],['labAdcTab','adc'],['labTimingTab','timing'],['labAnalogTab','analog'],['labDspTab','dsp'],['labCommTab','comm'],['labDigitalTab','digital'],['labMlTab','ml'],['labProjectTab','projects']].forEach(([id,mode])=>$(id).onclick=()=>labSetMode(mode));
 $('labCompare').addEventListener('change',()=>{$('labChannel2Controls').classList.toggle('labHidden',!$('labCompare').checked);labUpdate()});
 ['labWave','labFreq','labAmp','labPhaseA','labAmpB','labPhaseB','labSampleRate','labFftSize','labWindow','labFilter','labR','labC','adcWave','adcFreq','adcAmp','adcRate','adcBits','adcRange','timPeriod','timDelay','timSetup','timHold','timOffset','analogMode','analogR1','analogR2','analogC','analogVin','analogFreq','analogTolerance','dspSignal','dspFreq','dspRate','dspFilter','dspWindow','dspAlpha','dspCoeffs','dspView','commMod','commSnr','commSymbols','commDistort','commView','digitalMode','digitalA','digitalB','digitalGate','digitalClock','digitalSkew'].forEach(id=>$(id).addEventListener(['labWave','labFftSize','labWindow','labFilter','adcWave','analogMode','dspSignal','dspFilter','dspView','commMod','commView','digitalMode','digitalGate','digitalA','digitalB'].includes(id)?'change':'input',labUpdate));
-let mlResult=null,mlDataset=null,mlNotice='',mlImportRequest=0;
+let mlResult=null,mlComparison=null,mlDataset=null,mlNotice='',mlImportRequest=0;
 ['mlTask','mlSamples','mlEpochs','mlRate','mlHidden','mlThreshold'].forEach(id=>$(id).addEventListener(id==='mlTask'?'change':'input',()=>{
- mlResult=null;mlNotice='';
+ mlResult=null;mlComparison=null;mlNotice='';
  if(id==='mlTask'){
   mlImportRequest++;
   mlDataset=null;$('mlCsv').value='';
@@ -980,7 +980,7 @@ let mlResult=null,mlDataset=null,mlNotice='',mlImportRequest=0;
  labUpdate()
 }));
 $('mlCsv').addEventListener('change',async()=>{
- mlResult=null;mlDataset=null;mlNotice='';
+ mlResult=null;mlComparison=null;mlDataset=null;mlNotice='';
  const request=++mlImportRequest,task=$('mlTask').value;
  const file=$('mlCsv').files&&$('mlCsv').files[0];
  if(!file){labUpdate();return}
@@ -989,14 +989,18 @@ $('mlCsv').addEventListener('change',async()=>{
  catch(error){if(request!==mlImportRequest)return;mlNotice='CSV import failed: '+error.message}
  labUpdate()
 });
+function labMlOptions(){
+ return{task:$('mlTask').value,samples:mlDataset?mlDataset.length:Number($('mlSamples').value),dataset:mlDataset||undefined,epochs:Number($('mlEpochs').value),learningRate:Number($('mlRate').value),hiddenUnits:Number($('mlHidden').value),threshold:Number($('mlThreshold').value),seed:42}
+}
 function labMlTrain(){
- mlResult=null;mlNotice='';
- try{mlResult=CalcScopeML.train({task:$('mlTask').value,samples:mlDataset?mlDataset.length:Number($('mlSamples').value),dataset:mlDataset||undefined,epochs:Number($('mlEpochs').value),learningRate:Number($('mlRate').value),hiddenUnits:Number($('mlHidden').value),threshold:Number($('mlThreshold').value),seed:42})}
+ mlResult=null;mlComparison=null;mlNotice='';
+ try{mlResult=CalcScopeML.train(labMlOptions())}
  catch(e){mlNotice=e.message}
  labUpdate();
 }
 $('mlTrain').onclick=labMlTrain;
-$('mlClear').onclick=()=>{mlResult=null;mlNotice='';labUpdate()};
+$('mlCompare').onclick=()=>{mlResult=null;mlComparison=null;mlNotice='';try{mlComparison=CalcScopeML.compare(labMlOptions())}catch(error){mlNotice=error.message}labUpdate()};
+$('mlClear').onclick=()=>{mlResult=null;mlComparison=null;mlNotice='';labUpdate()};
 const labCv=$('labCv');labCv.addEventListener('pointermove',e=>{lab.hoverPoint=canvasPoint(e,labCv,lab.W,lab.H);labUpdate()});labCv.addEventListener('pointerleave',()=>{lab.hoverPoint=null;labUpdate()});
 
 /* ---------- shared command palette ---------- */
@@ -1759,12 +1763,18 @@ function labMlDraw(){
  const anomaly=$('mlTask').value==='anomaly';
  $('mlNetworkControls').classList.toggle('labHidden',anomaly);
  $('mlAnomalyControls').classList.toggle('labHidden',!anomaly);
+ $('mlCompare').disabled=anomaly;
  g.fillStyle='#39ff85';g.font='bold 16px ui-monospace,monospace';g.fillText('Local machine-learning workbench',left,top+15);
  g.fillStyle='#c9d1d9';g.font='12px ui-monospace,monospace';
  if(!mlResult){
   g.fillText('Choose a task, import a compatible CSV or generate bounded synthetic data, then train.',left,top+55);
   g.fillText(anomaly?'The detector fits only normal training samples and scores a held-out set.':'The seeded 80/20 split keeps validation separate from neural-network weight updates.',left,top+80);
   $('labOut').textContent=mlNotice||(mlDataset?'Imported CSV ready; click GENERATE & TRAIN to evaluate a held-out split.':'No model trained. No network request is used.');
+  if(mlComparison){
+   const metric=mlComparison.task==='classification'?'Accuracy':'Validation MSE';
+   const rows=mlComparison.rows.map(row=>row.hiddenUnits+' hidden units | '+metric+': '+(mlComparison.task==='classification'?(row.score*100).toFixed(1)+'%':row.score.toPrecision(5))+' | baseline: '+(mlComparison.task==='classification'?(row.baseline*100).toFixed(1)+'%':row.baseline.toPrecision(5))).join('\n');
+   $('labOut').textContent='Same seeded 80/20 split · '+mlComparison.dataSource+' · higher accuracy/lower MSE is better\n'+rows;
+  }
   return;
  }
  const result=mlResult,trainLoss=result.trainingLoss||[],valLoss=result.validationLoss||[];

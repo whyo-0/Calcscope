@@ -233,5 +233,9 @@ test('ML workbench imports a local CSV and trains without a network service', as
 
   await expect(page.locator('#labOut')).toContainText('Data source: Imported CSV');
   await expect(page.locator('#labOut')).toContainText('48 train / 12 validation samples');
+  await page.locator('#mlCompare').click();
+  await expect(page.locator('#labOut')).toContainText('Imported CSV');
+  await expect(page.locator('#labOut')).toContainText('4 hidden units');
+  await expect(page.locator('#labOut')).toContainText('12 hidden units');
   expect(pageErrors).toEqual([]);
 });

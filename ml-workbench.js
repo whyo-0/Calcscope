@@ -357,5 +357,30 @@
     };
   }
 
-  return { train, parseCsvDataset, classNames: CLASS_NAMES.slice() };
+  function compare(options) {
+    if (!options || !['classification', 'regression'].includes(options.task)) {
+      throw new Error('Model comparison is available for classification and regression.');
+    }
+    validate(options);
+    const sampleCount = options.dataset === undefined ? options.samples : options.dataset.length;
+    const inputCount = options.task === 'classification' ? FEATURE_COUNT : 1;
+    const outputCount = options.task === 'classification' ? CLASS_NAMES.length : 1;
+    const candidates = [4, 8, 12];
+    const combinedWork = sampleCount * options.epochs * candidates.reduce((sum, units) => sum + units, 0) * (inputCount + outputCount);
+    if (combinedWork > 50000000) {
+      throw new Error('Comparison workload exceeds the local browser limit; reduce samples, epochs or hidden units.');
+    }
+    const rows = candidates.map(hiddenUnits => {
+      const result = train({ ...options, hiddenUnits });
+      return {
+        hiddenUnits,
+        score: options.task === 'classification' ? result.accuracy : result.mse,
+        baseline: options.task === 'classification' ? result.baselineAccuracy : result.baselineMse,
+        validationCount: result.validationCount
+      };
+    });
+    return { task: options.task, dataSource: options.dataset === undefined ? 'Synthetic' : 'Imported CSV', rows };
+  }
+
+  return { train, compare, parseCsvDataset, classNames: CLASS_NAMES.slice() };
 });

@@ -34,7 +34,7 @@
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
 | Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
 | Educational 8-bit CPU | Fixed-width bytecode interpreter with four registers, 256-byte memory, ALU, zero/carry flags, conditional jump and output | Verified for covered ISA cases | Automated arithmetic/memory/output, reset, 8-bit overflow, zero-branch and execution-bound tests | Fixed educational ISA only; not Verilog/SystemVerilog execution or HDL synthesis |
-| ML classification, regression and anomaly detection | Seeded 80/20 split; one-hidden-layer tanh MLP; per-feature Gaussian z-score detector; local CSV import capped at 1 MB and 600 rows with task-specific schemas | Verified on generated reference datasets and imported regression samples | Fixed-seed repeatability, held-out confusion-matrix accounting, classifier improvement over majority baseline, regression MSE/R² against known noisy linear relationship, anomaly precision/recall against generated spikes, CSV schema/row/value rejection and original-unit regression metrics | CSV supports only 24-feature class/anomaly data or single-input regression; no hyperparameter search, model export or real-world generalization evidence |
+| ML classification, regression and anomaly detection | Seeded 80/20 split; one-hidden-layer tanh MLP; per-feature Gaussian z-score detector; local CSV import capped at 1 MB and 600 rows with task-specific schemas; bounded supervised model-size comparison | Verified on generated reference datasets, imported regression samples and same-split size comparisons | Fixed-seed repeatability, held-out confusion-matrix accounting, classifier improvement over majority baseline, regression MSE/R² against known noisy linear relationship, anomaly precision/recall against generated spikes, CSV schema/row/value rejection and original-unit regression metrics, aggregate comparison workload rejection | CSV supports only 24-feature class/anomaly data or single-input regression; no general hyperparameter search, model export or real-world generalization evidence |
 | Java Swing desktop | Standalone Java application with sampled scope, trigger, polynomial signals, PID and provider modules | Verified for covered cases | `npm test` compiles the Java sources and runs 44 `TestSuite.java` checks | Separate from the primary browser runtime; the browser and Java implementations are not yet consolidated |
 
 ## Numerical tolerances
@@ -53,7 +53,7 @@
 
 Current automated evidence:
 
-- Browser/core suite: 69 passed, 0 failed.
+- Browser/core suite: 70 passed, 0 failed.
 - ECE feature checks: 17 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).

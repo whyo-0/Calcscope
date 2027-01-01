@@ -43,10 +43,10 @@ test('digital design includes an interactive educational CPU in browser and desk
 });
 
 test('ML lab exposes bounded, local training controls and ships its module', () => {
-  for (const id of ['labMlControls', 'mlTask', 'mlSamples', 'mlCsv', 'mlCsvHint', 'mlEpochs', 'mlRate', 'mlHidden', 'mlThreshold', 'mlTrain', 'mlClear']) {
+  for (const id of ['labMlControls', 'mlTask', 'mlSamples', 'mlCsv', 'mlCsvHint', 'mlEpochs', 'mlRate', 'mlHidden', 'mlThreshold', 'mlTrain', 'mlCompare', 'mlClear']) {
     ok(html.includes('id="' + id + '"'), 'missing ML control ' + id);
   }
-  ok(html.includes('CalcScopeML.train') && html.includes('CalcScopeML.parseCsvDataset') && html.includes('80/20 train/validation split') && html.includes('Signal anomaly detection'), 'ML tasks or local CSV import are not connected/documented');
+  ok(html.includes('CalcScopeML.train') && html.includes('CalcScopeML.compare') && html.includes('CalcScopeML.parseCsvDataset') && html.includes('80/20 train/validation split') && html.includes('Signal anomaly detection'), 'ML training, comparison or CSV import is not connected/documented');
   ok(fs.existsSync(__dirname + '/ml-workbench.js'), 'ML workbench module');
   ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('ml-workbench.js'), 'browser build must include ML module');
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"ml-workbench.js"'), 'desktop package must include ML module');

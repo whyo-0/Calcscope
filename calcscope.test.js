@@ -84,6 +84,14 @@ await T('ML CSV import rejects malformed headers, rows, numeric values and overs
  }
  let rejected=false;try{CalcScopeML.parseCsvDataset('x'.repeat(1000001),'regression')}catch{rejected=true}ok(rejected,'oversized CSV accepted');
 });
+await T('ML model comparison uses the same data source and enforces aggregate workload bounds',()=>{
+ const options={task:'regression',samples:90,epochs:20,learningRate:.03,hiddenUnits:8,seed:42};
+ const comparison=CalcScopeML.compare(options);
+ ok(comparison.rows.map(row=>row.hiddenUnits).join(',')==='4,8,12','candidate sizes');
+ ok(comparison.dataSource==='Synthetic'&&comparison.rows.every(row=>Number.isFinite(row.score)&&row.validationCount===18),'comparison output');
+ let rejected=false;try{CalcScopeML.compare({task:'classification',samples:600,epochs:200,learningRate:.03,hiddenUnits:8})}catch(error){rejected=/workload/.test(error.message)}ok(rejected,'aggregate workload accepted');
+ rejected=false;try{CalcScopeML.compare({task:'anomaly',samples:90,threshold:55})}catch(error){rejected=/classification and regression/.test(error.message)}ok(rejected,'anomaly comparison accepted');
+});
 await T('all 7 signals compute finite data',()=>{for(const k of Object.keys(SIG)){pick(k);for(const v of s.f)ok(isFinite(v),k+' NaN');ok(s.tdiv>0,k)}});
 await T('sine: 10 critical points, first max at 5 ms, inflection at 10 ms',()=>{pick('SINE');ok(s.crit.length===10,'crit '+s.crit.length);near(s.crit[0][0],.005,1e-5,'max');ok(s.crit[0][1]>0,'is max');near(s.infl[0][0],.01,1e-4,'infl')});
 await T('derivative of sin has 2nd-order error',()=>{const n=1000,dt=2*Math.PI/(n-1),y=Float64Array.from({length:n},(_,i)=>Math.sin(i*dt)),d=E.deriv(y,dt);let w=0;for(let i=1;i<n-1;i++)w=Math.max(w,Math.abs(d[i]-Math.cos(i*dt)));ok(w<1e-5,'err '+w)});
