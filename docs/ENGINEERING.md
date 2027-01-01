@@ -2,7 +2,7 @@
 
 ## Runtime architecture
 
-CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, and `ml-workbench.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
+CalcScope is a browser-first application with a dependency-light static frontend. `index.html` contains most UI and browser logic; `circuit.js`, `component-catalog.js`, `signal-processing.js`, `cpu8.js`, `ml-workbench.js`, and `control-systems.js` are separate browser modules. The browser implementation is the primary runtime. A separate Java Swing desktop application is also buildable and its current regression suite passes; its simulation and provider implementations are not yet shared with the browser.
 
 ## Shared model
 
@@ -27,6 +27,7 @@ Laboratories use the following flow:
 - FFT: radix-2 implementation for power-of-two frames.
 - Signal comparison: phase-controlled generated channels, single-sided FFT magnitude and sampled mean/RMS/peak/peak-to-peak measurements.
 - ADC: uniform quantizer with clipping and alias-frequency folding.
+- Control systems: first-order `K/(τs+1)` and second-order `Kωₙ²/(s²+2ζωₙs+ωₙ²)` transfer functions, optionally closed with unity negative feedback; RK4 step/impulse integration, characteristic poles, logarithmic Bode response and interpolated open-loop gain crossover/phase margin.
 
 ## Accuracy and error handling
 
@@ -39,6 +40,10 @@ Canvas rendering is separated from numerical calculation. Graph functions suppor
 ## Machine-learning workbench
 
 The browser ML module uses a seeded synthetic generator or a local CSV import capped at 1 MB and 600 data rows. Classification/anomaly files use a `label` column followed by 24 numeric features; regression files use numeric `x,y` columns. Labels are fixed to Sine/Square/Triangle or Normal/Anomaly (or their documented numeric encodings). An 80/20 seeded split is held out from training. Imported supervised features are standardized using training rows only; imported regression targets are also standardized for fitting and converted back to original target units for reported metrics. A bounded comparison evaluates 4-, 8-, and 12-hidden-unit supervised models on the same seeded sample split. Anomaly detection fits per-feature Gaussian means and deviations only on normal training rows. The app does not upload or persist the raw CSV, and CSV import does not make the small educational models evidence of real-world generalization.
+
+## Control-systems workbench
+
+`control-systems.js` analyzes bounded first- and second-order low-pass models with optional unity negative feedback. It computes closed/open-loop coefficients and poles, integrates unit-step and unit-impulse responses using RK4, and evaluates sampled logarithmic Bode response. Phase margin is interpolated from the open-loop gain crossover when that crossover lies inside the selected sweep; gain margin is infinite for the supported models because their phase approaches but does not cross −180 degrees at finite frequency. Inputs are bounded, unused order-specific controls are ignored, and a step-size-to-pole guard rejects under-resolved time traces. These are educational continuous-time models, not arbitrary transfer-function or PID-design tools.
 
 ## Analog schematic editor
 

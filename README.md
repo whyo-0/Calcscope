@@ -28,6 +28,7 @@ The browser app now includes dedicated analog, DSP, communications, digital desi
 
 - Analog op-amp circuits, saturation, tolerance sweeps, and deterministic Monte Carlo estimates.
 - An editable R/C/L schematic with ideal DC and single-frequency AC analysis plus backward-Euler transient traces for node/component voltage or current.
+- First- and second-order continuous-time control models with unity-feedback responses, RK4 step/impulse plots, pole/stability reporting, and sampled Bode/margin estimates.
 - FIR/IIR filtering, linear convolution, input autocorrelation, magnitude spectra, and a conceptual coefficient/pole-zero view.
 - ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
 - Logic truth tables, counters, finite-state traces, setup/hold timing, and a step/run 8-bit CPU with registers, flags, memory, jumps, and an output port.

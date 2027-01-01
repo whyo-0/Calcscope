@@ -31,6 +31,7 @@
       "signal-processing.js",
       "cpu8.js",
       "ml-workbench.js",
+      "control-systems.js",
       "LICENSE"
     ],
     "win": {

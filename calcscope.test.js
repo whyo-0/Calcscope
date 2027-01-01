@@ -7,10 +7,32 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/control-systems.js','utf8'));
 const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
 (async()=>{
+await T('control systems first-order feedback matches analytical poles and responses',()=>{
+ const options={order:'first',gain:2,unityFeedback:true,timeConstant:.5,stopTime:5,samples:500,startHz:.1,stopHz:10,frequencyPoints:100};
+ const result=CalcScopeControl.analyze(options);
+ near(result.dcGain,2/3,1e-12,'closed-loop DC gain');near(result.poles[0].real,-6,1e-12,'closed-loop pole');
+ near(result.step[result.step.length-1],2/3,.001,'unit-step steady state');
+ near(result.impulse[0],4,1e-12,'unit impulse initial value');
+ near(result.phaseMarginDegrees,120,.1,'interpolated phase margin');ok(result.gainMarginDb===Infinity,'first-order gain margin');
+ const open=CalcScopeControl.analyze({...options,unityFeedback:false,startHz:1/(Math.PI),stopHz:2,frequencyPoints:10});
+ near(open.magnitude[0],Math.SQRT2,1e-12,'open-loop magnitude at -3 dB corner');near(open.phaseDegrees[0],-45,1e-12,'open-loop phase at corner');
+});
+await T('control systems second-order feedback matches characteristic roots and steady state',()=>{
+ const result=CalcScopeControl.analyze({order:'second',gain:3,unityFeedback:true,damping:.5,naturalFrequency:10,stopTime:2,samples:1000,startHz:.1,stopHz:100,frequencyPoints:101});
+ near(result.dcGain,.75,1e-12,'closed-loop DC gain');ok(result.poles.length===2&&result.poles.every(pole=>Math.abs(pole.real+5)<1e-12&&Math.abs(Math.abs(pole.imaginary)-Math.sqrt(375))<1e-10),'closed-loop complex poles');
+ near(result.step[result.step.length-1],.75,.002,'unit-step steady state');ok(result.stable,'stable feedback classification');ok(result.gainMarginDb===Infinity,'second-order gain margin');
+});
+await T('control systems validates model-specific parameters and numerical resolution',()=>{
+ const base={order:'first',gain:2,unityFeedback:true,timeConstant:.5,stopTime:5,samples:500,startHz:.1,stopHz:10,frequencyPoints:100};
+ let rejected=false;try{CalcScopeControl.analyze({...base,timeConstant:NaN})}catch{rejected=true}ok(rejected,'invalid active time constant accepted');
+ rejected=false;try{CalcScopeControl.analyze({...base,stopHz:.01})}catch{rejected=true}ok(rejected,'reversed sweep accepted');
+ rejected=false;try{CalcScopeControl.analyze({...base,stopTime:1000,samples:20})}catch(error){rejected=/Time step/.test(error.message)}ok(rejected,'undersampled response accepted');
+});
 await T('8-bit CPU executes arithmetic, memory transfers and output deterministically',()=>{
  const program=CalcScopeCPU8.assemble([
   {op:'LDI',register:0,value:7},{op:'LDI',register:1,value:5},{op:'ADD',destination:0,source:1},

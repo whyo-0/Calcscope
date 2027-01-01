@@ -26,9 +26,19 @@ function near(actual, expected, tolerance, message) {
 }
 
 test('ECE laboratory navigation is complete', () => {
-  for (const id of ['labAnalogTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labMlTab', 'labProjectTab']) {
+  for (const id of ['labAnalogTab', 'labControlTab', 'labDspTab', 'labCommTab', 'labDigitalTab', 'labMlTab', 'labProjectTab']) {
     ok(html.includes('id="' + id + '"'), 'missing control ' + id);
   }
+});
+
+test('control-systems lab is connected and packaged for browser and desktop', () => {
+  for (const id of ['labControlControls', 'controlOrder', 'controlGain', 'controlFeedback', 'controlTau', 'controlDamping', 'controlWn', 'controlStopTime', 'controlSamples', 'controlStartHz', 'controlStopHz', 'controlPoints', 'labCv']) {
+    ok(html.includes('id="' + id + '"'), 'missing control-systems element ' + id);
+  }
+  ok(html.includes('CalcScopeControl.analyze') && html.includes("['analog','control','dsp'"), 'control model is not wired to saved experiment modes');
+  ok(fs.existsSync(__dirname + '/control-systems.js'), 'control systems module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('control-systems.js'), 'browser build must include control module');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"control-systems.js"'), 'desktop package must include control module');
 });
 
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {

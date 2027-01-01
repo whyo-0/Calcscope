@@ -239,3 +239,40 @@ test('ML workbench imports a local CSV and trains without a network service', as
   await expect(page.locator('#labOut')).toContainText('12 hidden units');
   expect(pageErrors).toEqual([]);
 });
+
+test('control systems lab plots closed-loop responses and restores saved model settings', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'CONTROL SYSTEMS' }).click();
+
+  await page.locator('#controlDamping').evaluate(element => {
+    element.value = '0';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#labOut')).toContainText('FIRST-ORDER CONTINUOUS-TIME TRANSFER FUNCTION');
+  await expect(page.locator('#labOut')).toContainText('DC gain: 0.66667');
+  await expect(page.locator('#labCv')).toBeVisible();
+
+  await page.locator('#controlOrder').selectOption('second');
+  await page.locator('#controlDamping').fill('0.7');
+  await page.locator('#controlWn').fill('12');
+  await expect(page.locator('#labOut')).toContainText('SECOND-ORDER CONTINUOUS-TIME TRANSFER FUNCTION');
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectName').fill('Control feedback model');
+  await page.locator('#projectSave').click();
+
+  await page.getByRole('tab', { name: 'CONTROL SYSTEMS' }).click();
+  await page.locator('#controlOrder').selectOption('first');
+  await page.locator('#controlTau').fill('0.8');
+  page.once('dialog', dialog => dialog.accept('Control feedback model'));
+  await page.getByRole('tab', { name: 'PROJECTS' }).click();
+  await page.locator('#projectLoad').click();
+  await page.getByRole('tab', { name: 'CONTROL SYSTEMS' }).click();
+  await expect(page.locator('#controlOrder')).toHaveValue('second');
+  await expect(page.locator('#controlDamping')).toHaveValue('0.7');
+  await expect(page.locator('#controlWn')).toHaveValue('12');
+  expect(pageErrors).toEqual([]);
+});

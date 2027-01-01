@@ -25,6 +25,7 @@
 | Linear convolution and correlation | Direct finite-sample convolution and full signed-lag cross-correlation in `signal-processing.js` | Verified for reference sequences | Exact convolution and cross-correlation arrays; browser workbench plots unnormalized autocorrelation of generated samples | Direct operations are bounded; autocorrelation view is unnormalized |
 | ADC quantization | Uniform mid-tread quantization and alias calculation | Verified | Full-scale, Nyquist and clipping checks | Ideal ADC with no jitter or ENOB model |
 | Digital timing | Sampled setup/hold margin calculation | Verified | Safe, setup-bad and hold-bad reference cases | Trace-level model, not HDL synthesis |
+| Browser control systems | First-/second-order continuous-time models, optional unity negative feedback, RK4 time response and sampled open-loop margin estimates | Verified for covered models | Analytical DC gains, poles and first-order Bode corner; bounded step/impulse traces and under-resolution rejection | Only stable first-/second-order low-pass forms; phase margin is interpolated from the sampled sweep, gain margin is infinite for these forms; no general PID or arbitrary transfer-function editor |
 | FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Reference convolution samples and unity DC-gain checks | No spectral window-design workflow |
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
 | Communications | Deterministic constellation and analytical/approximate BER views | Experimental | Sinusoidal/noise model checks | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
@@ -53,11 +54,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 70 passed, 0 failed.
-- ECE feature checks: 17 passed, 0 failed.
+- Browser/core suite: 73 passed, 0 failed.
+- ECE feature checks: 18 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 10 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 11 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

@@ -37,7 +37,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 
 - [ ] Move browser laboratory calculations into a dedicated tested module.
 - [ ] Add unit-based input validation and explicit SI conversion.
-- [ ] Add phase margin, gain margin and pole-zero reference tests.
+- [x] Add phase margin, gain margin and pole reference tests for the supported control-system forms.
 - [x] Add an analog schematic canvas and ideal DC netlist solver for R/C/L, independent sources and ground.
 - [x] Report per-node DC KCL residuals as an internal solver consistency check; this is not an independent simulator comparison.
 - [x] Add single-frequency ideal AC phasor analysis with an RC cutoff reference test.
@@ -45,6 +45,7 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [x] Add searchable family-level entries for the supplied component inventory with explicit unsupported/part-specific data labels.
 - [x] Add a deterministic educational 8-bit CPU with step/run/reset, four registers, byte memory, ALU flags, jumps and output.
 - [x] Extend the schematic solver to bounded AC frequency sweeps with selectable node-voltage Bode magnitude/phase plots.
+- [x] Add bounded first-/second-order control transfer models with unity feedback, step/impulse responses, poles, stability and sampled Bode/margin estimates.
 - [ ] Add basic op-amp models to the schematic solver.
 - [ ] Add a trusted external reference comparison for schematic simulation.
 - [ ] Populate verified pinouts, limits, datasheets and SPICE models for selected manufacturer part numbers.
