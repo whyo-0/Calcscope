@@ -337,6 +337,10 @@ await T('on-device provider falls back to local analysis when WebGPU is unavaila
 await T('2D graph calculates and plots an independently anchored derivative and integral',()=>{const h=.01,df=graphDerivative(x=>x*x*x,.5,h),ys=Float64Array.from({length:201},(_,i)=>-1+i*.01),F=graphIntegralValues(ys,.01,-1);
  near(df,0.75+h*h,1e-12,'centered derivative');near(F.values[0],.5,1e-12,'integral at -1');near(F.values[100],0,1e-12,'integral at zero');near(F.values[200],.5,1e-12,'integral at 1');ok(F.anchoredAtZero,'zero anchor');
  const edge=graphIntegralValues([1,1,1],.5,2);ok(!edge.anchoredAtZero,'outside-view anchor');near(edge.values[2],1,1e-12,'edge integral')});
+await T('safe graph expressions accept arbitrary single-variable names for parametric and polar curves',()=>{
+ const time=compileFunction('cos(t)',['t']),surface=compileFunction('x+y',['x','y']);
+ near(time(0),1,1e-12,'t maps to the first variable');near(time(Math.PI),-1,1e-12,'parameter mapping');near(surface(2,3),5,1e-12,'x/y parsing unchanged');
+});
 await T('ODE solver matches exponential and logistic analytical references and compares methods',()=>{
  const options={model:'exponential',method:'euler',initialValue:1,rate:1,duration:1,steps:10},euler=CalcScopeODE.solve(options),midpoint=CalcScopeODE.solve({...options,method:'midpoint'}),rk4=CalcScopeODE.solve({...options,method:'rk4'});
  near(euler.exact[10],Math.E,1e-12,'exponential exact reference');ok(euler.maximumError>midpoint.maximumError&&midpoint.maximumError>rk4.maximumError,'higher-order methods should improve error');

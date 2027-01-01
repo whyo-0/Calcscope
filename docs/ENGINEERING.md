@@ -37,7 +37,7 @@ All major parameter fields use finite-number checks and laboratory-specific rang
 
 ## Graphing
 
-Canvas rendering is separated from numerical calculation. Graph functions support time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Canvas pixels are not used as source data.
+Canvas rendering is separated from numerical calculation. Graph functions support Cartesian, parametric and polar curves, 3D surfaces, ODE response traces, time/frequency axes, hover inspection, pan/zoom where implemented, legends and exact data export. Parametric and polar plots use uniformly sampled input parameters and equal coordinate scaling. Canvas pixels are not used as source data.
 
 ## Machine-learning workbench
 

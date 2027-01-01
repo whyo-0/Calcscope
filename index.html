@@ -351,7 +351,7 @@ label{letter-spacing:.02em}
 <div id="rlcTab" class="hide desmos"><div class="dgrid"><div class="dside" id="dside"></div><div class="dplot"><canvas id="rlcCv" aria-label="RLC response graph"></canvas>
  <div class="dzoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">&minus;</button><button id="zhome" title="Fit view">&#8962;</button></div></div></div></div>
 <div id="graphTab" class="hide graphTab"><div class="graphGrid"><aside class="graphSide"><h3>FUNCTION GRAPHER</h3>
- <label for="graphMode">Math workspace</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="3d">3D · z = f(x,y)</option><option value="ode">Differential equations · numerical solution</option></select>
+ <label for="graphMode">Math workspace</label><select id="graphMode"><option value="2d">2D · f(x), f′(x), ∫f(x)dx</option><option value="parametric">Parametric · x(t), y(t)</option><option value="polar">Polar · r(θ)</option><option value="3d">3D · z = f(x,y)</option><option value="ode">Differential equations · numerical solution</option></select>
  <div id="graph2Controls"><label for="graphExample">Guided example</label><select id="graphExample"><option value="sin">Sine</option><option value="square">Square</option><option value="exp">Exponential</option><option value="cubic">Cubic with turning points</option><option value="custom">Custom function</option></select>
  <label for="graphFn">Function f(x)</label><input id="graphFn" type="text" value="sin(x)" spellcheck="false"><div class="graphHint">Choose a guided example for its exact formulas, or enter your own. Use *, ^, parentheses, pi, e and sin/cos/tan/exp/log/sqrt/abs. Drag to pan; scroll to zoom.</div>
  <div class="row"><div><label for="graphXMin">x minimum</label><input id="graphXMin" type="number" value="-6.28" step="any"></div><div><label for="graphXMax">x maximum</label><input id="graphXMax" type="number" value="6.28" step="any"></div></div>
@@ -363,6 +363,13 @@ label{letter-spacing:.02em}
  <div class="row"><div><label for="graphY3Min">y minimum</label><input id="graphY3Min" type="number" value="-3" step="any"></div><div><label for="graphY3Max">y maximum</label><input id="graphY3Max" type="number" value="3" step="any"></div></div>
  <label for="surfaceMode">Surface to display</label><select id="surfaceMode"><option value="f">f(x,y)</option><option value="dx">Partial derivative ∂f/∂x</option><option value="dy">Partial derivative ∂f/∂y</option><option value="ix">Integral in x: ∫f(t,y)dt</option><option value="iy">Integral in y: ∫f(x,t)dt</option></select>
  <div class="graphHint">Drag to rotate; scroll to zoom. Derivatives use centered differences. Integral surfaces accumulate from 0 when it is in range, otherwise from the minimum bound.</div></div>
+ <div id="graphCurveControls" class="graphHidden">
+  <div id="parametricControls"><label for="curveXFn">x(t)</label><input id="curveXFn" type="text" value="cos(t)" spellcheck="false"><label for="curveYFn">y(t)</label><input id="curveYFn" type="text" value="sin(t)" spellcheck="false"><div class="graphHint">Enter coordinate functions using t, for example cos(3*t), sin(2*t).</div></div>
+  <div id="polarControls" class="graphHidden"><label for="curvePolarFn">Radius r(θ)</label><input id="curvePolarFn" type="text" value="1 + cos(t)" spellcheck="false"><div class="graphHint">Enter a radius function using t as θ, for example 1 + cos(t) or 2*sin(3*t).</div></div>
+  <div class="row"><div><label for="curveTMin">Parameter minimum</label><input id="curveTMin" type="number" step="any" value="0"></div><div><label for="curveTMax">Parameter maximum</label><input id="curveTMax" type="number" step="any" value="6.283185307"></div></div>
+  <label for="curveSamples">Curve samples (10–2000)</label><input id="curveSamples" type="number" min="10" max="2000" value="600">
+  <div class="graphHint">Curve coordinates are sampled over the selected parameter interval and rendered at equal scale on both axes.</div>
+ </div>
  <div id="graphOdeControls" class="graphHidden">
   <label for="odeModel">Initial-value problem</label><select id="odeModel"><option value="exponential">Exponential growth/decay · y′ = r y</option><option value="logistic">Logistic growth · y′ = r y (1 − y/K)</option><option value="oscillator">Harmonic oscillator · x″ + ω²x = 0</option></select>
   <label for="odeMethod">Numerical method</label><select id="odeMethod"><option value="euler">Forward Euler · first order</option><option value="midpoint">Midpoint RK2 · second order</option><option value="rk4" selected>Runge–Kutta 4 · fourth order</option></select>
@@ -792,7 +799,7 @@ function compileFunction(source,variables){
  while(i<source.length){re.lastIndex=i;const m=re.exec(source);if(!m)throw Error('Unexpected character near "'+source.slice(i,i+12)+'"');i=re.lastIndex;tokens.push(m[1]!==undefined?{t:'num',v:Number(m[1])}:m[2]!==undefined?{t:'id',v:m[2].toLowerCase()}:{t:m[3]==='**'?'^':m[3],v:m[3]})}
  let p=0;const peek=()=>tokens[p],take=()=>tokens[p++],need=t=>{if(!peek()||peek().t!==t)throw Error('Expected "'+t+'"');return take()};
  const funcs={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,exp:Math.exp,log:Math.log,ln:Math.log,sqrt:Math.sqrt,abs:Math.abs,sinh:Math.sinh,cosh:Math.cosh,floor:Math.floor,ceil:Math.ceil};
- function primary(){const z=take();if(!z)throw Error('Unexpected end of function');if(z.t==='num')return()=>z.v;if(z.t==='('){const f=expr();need(')');return f}if(z.t==='id'){if(funcs[z.v]){need('(');const a=expr();need(')');return(x,y)=>funcs[z.v](a(x,y))}if(z.v==='pi')return()=>Math.PI;if(z.v==='e')return()=>Math.E;if(variables.includes(z.v))return(x,y)=>z.v==='x'?x:y;throw Error('Unknown name: '+z.v)}throw Error('Unexpected token: '+z.v)}
+ function primary(){const z=take();if(!z)throw Error('Unexpected end of function');if(z.t==='num')return()=>z.v;if(z.t==='('){const f=expr();need(')');return f}if(z.t==='id'){if(funcs[z.v]){need('(');const a=expr();need(')');return(x,y)=>funcs[z.v](a(x,y))}if(z.v==='pi')return()=>Math.PI;if(z.v==='e')return()=>Math.E;if(variables.includes(z.v)){const index=variables.indexOf(z.v);return(x,y)=>index===0?x:y}throw Error('Unknown name: '+z.v)}throw Error('Unexpected token: '+z.v)}
  function power(){let a=primary();if(peek()&&peek().t==='^'){take();const b=unary();const prev=a;a=(x,y)=>Math.pow(prev(x,y),b(x,y))}return a}
  function unary(){if(peek()&&(peek().t==='+'||peek().t==='-')){const op=take().t,a=unary();return op==='-'?(x,y)=>-a(x,y):a}return power()}
  function term(){let a=unary();while(peek()&&(['*','/'].includes(peek().t)||['num','id','('].includes(peek().t))){let op;if(peek().t==='*'||peek().t==='/')op=take().t;else op='*';const b=unary(),prev=a;a=op==='*'?(x,y)=>prev(x,y)*b(x,y):(x,y)=>prev(x,y)/b(x,y)}return a}
@@ -834,6 +841,24 @@ function graphRead(resetView=true){
   const integral=graphDoubleIntegral(fn,x0,x1,y0,y1);
   graph.expression3d=$('graphFn3').value;graph.volumeIntegral=integral;
   summary=graph3DSummary();
+ }else if(mode==='parametric'||mode==='polar'){
+  const t0=Number($('curveTMin').value),t1=Number($('curveTMax').value),n=Number($('curveSamples').value);
+  if(!Number.isFinite(t0)||!Number.isFinite(t1)||t0>=t1||t1-t0>1e6)throw Error('Choose finite parameter bounds with minimum less than maximum and a span no greater than 1,000,000.');
+  if(!Number.isInteger(n)||n<10||n>2000)throw Error('Choose between 10 and 2000 curve samples.');
+  const xFn=mode==='parametric'?compileFunction($('curveXFn').value,['t']):null;
+  const yFn=mode==='parametric'?compileFunction($('curveYFn').value,['t']):null;
+  const radiusFn=mode==='polar'?compileFunction($('curvePolarFn').value,['t']):null;
+  const parameter=new Float64Array(n),curveX=new Float64Array(n),curveY=new Float64Array(n);
+  for(let i=0;i<n;i++){
+   const t=t0+(t1-t0)*i/(n-1);parameter[i]=t;
+   if(mode==='parametric'){curveX[i]=xFn(t);curveY[i]=yFn(t)}
+   else{const radius=radiusFn(t);curveX[i]=radius*Math.cos(t);curveY[i]=radius*Math.sin(t)}
+   if(!Number.isFinite(curveX[i])||!Number.isFinite(curveY[i])||Math.abs(curveX[i])>1e6||Math.abs(curveY[i])>1e6)throw Error('Curve coordinates must remain finite and within ±1,000,000.');
+  }
+  data={curve:{parameter,x:curveX,y:curveY},mode};
+  const description=mode==='parametric'?'x(t) = '+$('curveXFn').value+'\ny(t) = '+$('curveYFn').value:'r(θ) = '+$('curvePolarFn').value+'\nx = r(θ) cos(θ), y = r(θ) sin(θ)';
+  summary='Curve type: '+mode+'\n'+description+'\nParameter interval: ['+t0+', '+t1+'] · samples: '+n+'\nCoordinate range x: ['+Math.min(...curveX).toPrecision(6)+', '+Math.max(...curveX).toPrecision(6)+']\nCoordinate range y: ['+Math.min(...curveY).toPrecision(6)+', '+Math.max(...curveY).toPrecision(6)+']\n\nThe curve is sampled uniformly in its parameter and plotted with equal x/y scale.';
+  graph.fitBounds=null;graph.view=null;
  }else{
   const model=$('odeModel').value,method=$('odeMethod').value;
   const options={model,method,initialValue:Number($('odeInitial').value),duration:Number($('odeDuration').value),steps:Number($('odeSteps').value)};
@@ -848,7 +873,7 @@ function graphRead(resetView=true){
  }
  if(newFitBounds)graph.fitBounds=newFitBounds;
  graph.mode=mode;graph.fn=mode==='2d'?fn:graph.fn;graph.fn3=mode==='3d'?fn:graph.fn3;graph.data=data;graph.view=mode==='2d'?[data.a,data.b]:null;graph.hover=null;graph.hoverPoint=null;graph.hover3=null;graph.baseOut=summary;
- $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graphOdeControls').classList.toggle('graphHidden',mode!=='ode');$('graph2Cv').classList.toggle('graphHidden',mode==='3d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
+ $('graph2Controls').classList.toggle('graphHidden',mode!=='2d');$('graph3Controls').classList.toggle('graphHidden',mode!=='3d');$('graphCurveControls').classList.toggle('graphHidden',mode!=='parametric'&&mode!=='polar');$('parametricControls').classList.toggle('graphHidden',mode!=='parametric');$('polarControls').classList.toggle('graphHidden',mode!=='polar');$('graphOdeControls').classList.toggle('graphHidden',mode!=='ode');$('graph2Cv').classList.toggle('graphHidden',mode==='3d');$('graph3Cv').classList.toggle('graphHidden',mode!=='3d');$('graphZoom').classList.toggle('graphHidden',mode!=='2d');
  $('graphOut').textContent=summary;graphDraw();
 }
 function graphIntegralValues(y,dx,a){
@@ -868,7 +893,26 @@ function graphDoubleIntegral(f,x0,x1,y0,y1){const n=80,dx=(x1-x0)/n,dy=(y1-y0)/n
 function graph3DSummary(){return'z = f(x,y) = '+graph.expression3d+'\nSurface mode: '+$('surfaceMode').selectedOptions[0].textContent+'\nRectangular double integral over the displayed domain ≈ '+(Number.isFinite(graph.volumeIntegral)?graph.volumeIntegral.toPrecision(8):'undefined (function is not finite across the domain)')+'\nPartial derivatives use centered numerical differences; integral surfaces use the trapezoid rule.'}
 function graphSurfaceChanged(){if(graph.mode==='3d'&&graph.data){graph.baseOut=graph3DSummary();$('graphOut').textContent=graph.baseOut;graphDraw3D()}}
 function graphSetXBounds(a,b){$('graphXMin').value=String(Number(a.toPrecision(8)));$('graphXMax').value=String(Number(b.toPrecision(8)));graphRead(false)}
-function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else if(graph.mode==='3d')graphDraw3D();else graphDrawODE()}
+function graphDraw(){if(!graph.data)return;if(graph.mode==='2d')graphDraw2D();else if(graph.mode==='3d')graphDraw3D();else if(graph.mode==='ode')graphDrawODE();else graphDrawCurve()}
+function graphDrawCurve(){
+ const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H,{x,y}=graph.data.curve,n=x.length;
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ let minX=Math.min(...x),maxX=Math.max(...x),minY=Math.min(...y),maxY=Math.max(...y);
+ if(maxX-minX<1e-12){minX-=.5;maxX+=.5}if(maxY-minY<1e-12){minY-=.5;maxY+=.5}
+ const padX=(maxX-minX)*.08,padY=(maxY-minY)*.08;minX-=padX;maxX+=padX;minY-=padY;maxY+=padY;
+ const ml=64,mr=24,mt=44,mb=48,pw=W-ml-mr,ph=H-mt-mb,scale=Math.min(pw/(maxX-minX),ph/(maxY-minY)),cx=(minX+maxX)/2,cy=(minY+maxY)/2,px=v=>W/2+(v-cx)*scale,py=v=>H/2-(v-cy)*scale;
+ g.font='12px system-ui,sans-serif';g.lineWidth=1;g.strokeStyle='#e3e7eb';g.fillStyle='#505a65';
+ for(let i=0;i<=5;i++){
+  const xv=minX+(maxX-minX)*i/5,xp=px(xv),yv=minY+(maxY-minY)*i/5,yp=py(yv);
+  g.beginPath();g.moveTo(xp,mt);g.lineTo(xp,H-mb);g.stroke();g.textAlign='center';g.textBaseline='top';g.fillText(xv.toPrecision(4),xp,H-mb+7);
+  g.beginPath();g.moveTo(ml,yp);g.lineTo(W-mr,yp);g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(yv.toPrecision(4),ml-7,yp);
+ }
+ g.strokeStyle='#66717c';g.beginPath();g.moveTo(minX<=0&&maxX>=0?px(0):ml,mt);g.lineTo(minX<=0&&maxX>=0?px(0):ml,H-mb);g.moveTo(ml,minY<=0&&maxY>=0?py(0):H-mb);g.lineTo(W-mr,minY<=0&&maxY>=0?py(0):H-mb);g.stroke();
+ g.strokeStyle='#1769aa';g.lineWidth=2.5;g.beginPath();for(let i=0;i<n;i++){if(i===0)g.moveTo(px(x[i]),py(y[i]));else g.lineTo(px(x[i]),py(y[i]))}g.stroke();
+ g.fillStyle='#1769aa';g.beginPath();g.arc(px(x[0]),py(y[0]),4,0,TAU);g.fill();g.fillStyle='#c74440';g.beginPath();g.arc(px(x[n-1]),py(y[n-1]),4,0,TAU);g.fill();
+ g.fillStyle='#303943';g.font='bold 15px system-ui,sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(graph.mode==='polar'?'Polar curve r(θ)':'Parametric curve x(t), y(t)',ml,24);
+ g.font='12px system-ui,sans-serif';g.fillStyle='#1769aa';g.fillRect(ml,H-21,15,3);g.fillStyle='#303943';g.fillText('curve',ml+21,H-17);g.fillStyle='#1769aa';g.fillText('start',ml+80,H-17);g.fillStyle='#c74440';g.fillText('end',ml+126,H-17);
+}
 function graphDrawODE(){
  const c=$('graph2Cv'),g=c.getContext('2d'),d=graph.dpr||1,W=graph.W,H=graph.H,{time,value,exact}=graph.data.ode;
  g.setTransform(d,0,0,d,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);

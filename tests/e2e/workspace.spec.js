@@ -352,3 +352,28 @@ test('math workspace compares numerical ODE methods with analytical references',
   await expect(page.locator('#graphOut')).toContainText('Final velocity:');
   expect(pageErrors).toEqual([]);
 });
+
+test('math workspace plots sampled parametric and polar curves at equal scale', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'GRAPH' }).click();
+  await page.locator('#graphMode').selectOption('parametric');
+  await page.locator('#graphPlot').click();
+  await expect(page.locator('#graphOut')).toContainText('x(t) = cos(t)');
+  await expect(page.locator('#graphOut')).toContainText('y(t) = sin(t)');
+  const circleStart = await page.evaluate(() => [graph.data.curve.x[0], graph.data.curve.y[0]]);
+  expect(circleStart[0]).toBeCloseTo(1, 8);
+  expect(circleStart[1]).toBeCloseTo(0, 8);
+  await page.locator('#graphMode').selectOption('polar');
+  await page.locator('#curvePolarFn').fill('1 + cos(3*t)');
+  await page.locator('#graphPlot').click();
+  await expect(page.locator('#graphOut')).toContainText('Curve type: polar');
+  await expect(page.locator('#graphOut')).toContainText('x = r(θ) cos(θ)');
+  const polarStart = await page.evaluate(() => [graph.data.curve.x[0], graph.data.curve.y[0]]);
+  expect(polarStart[0]).toBeCloseTo(2, 8);
+  expect(polarStart[1]).toBeCloseTo(0, 8);
+  await expect(page.locator('#graph2Cv')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

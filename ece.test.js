@@ -61,6 +61,13 @@ test('function graph includes an ODE solver in browser and desktop builds', () =
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"ode-solver.js"'), 'desktop package must include ODE module');
 });
 
+test('function graph exposes parametric and polar curve modes with labeled parameter controls', () => {
+  for (const id of ['curveXFn', 'curveYFn', 'curvePolarFn', 'curveTMin', 'curveTMax', 'curveSamples']) {
+    ok(html.includes('id="' + id + '"'), 'missing curve control ' + id);
+  }
+  ok(html.includes('<option value="parametric">') && html.includes('<option value="polar">') && html.includes('function graphDrawCurve'), 'curve modes are not connected to the graph');
+});
+
 test('digital design includes an interactive educational CPU in browser and desktop builds', () => {
   for (const id of ['digitalCpuControls', 'digitalCpuReset', 'digitalCpuStep', 'digitalCpuRun']) {
     ok(html.includes('id="' + id + '"'), 'missing CPU control ' + id);
