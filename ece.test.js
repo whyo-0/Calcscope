@@ -102,6 +102,12 @@ test('digital design ships tested gate and sequential logic models', () => {
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"digital-logic.js"'), 'desktop package must include digital logic model');
 });
 
+test('ECE lab UI distinguishes verified cases from experimental model limits', () => {
+  ok(html.includes('id="labEvidence"'), 'missing evidence-scope indicator');
+  ok(html.includes('EXPERIMENTAL · Deterministic link visualization; BER curves are approximations'), 'communications limitations are not exposed in the UI');
+  ok(html.includes('VERIFIED BEHAVIOR · Gates, state transitions, timing arithmetic and CPU traces are tested'), 'digital model evidence scope is not exposed in the UI');
+});
+
 test('ML lab exposes bounded, local training controls and ships its module', () => {
   for (const id of ['labMlControls', 'mlTask', 'mlSamples', 'mlCsv', 'mlCsvHint', 'mlEpochs', 'mlRate', 'mlHidden', 'mlThreshold', 'mlTrain', 'mlCompare', 'mlClear', 'mlPredictionInput', 'mlPredict', 'mlExport', 'mlPredictionResult']) {
     ok(html.includes('id="' + id + '"'), 'missing ML control ' + id);

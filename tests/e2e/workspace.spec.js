@@ -190,6 +190,10 @@ test('digital counter wraps and FSM emits a pulse on a sampled rising input', as
   await expect(page.locator('#labOut')).toContainText('Output pulse Y: 1');
   await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
   await expect(page.locator('#labOut')).toContainText('Output pulse Y: 0');
+  await expect(page.locator('#labEvidence')).toContainText('VERIFIED BEHAVIOR');
+  await page.getByRole('tab', { name: 'COMMUNICATIONS' }).click();
+  await expect(page.locator('#labEvidence')).toContainText('EXPERIMENTAL');
+  await expect(page.locator('#labEvidence')).toContainText('BER curves are approximations');
 });
 
 test('ML workbench trains and reports held-out waveform classification and regression', async ({ page }) => {

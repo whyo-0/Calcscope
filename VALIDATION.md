@@ -34,7 +34,7 @@
 | Engineering notebook | Local experiment settings, selected lab mode, user notes, last result text and JSON report export | Verified for save/restore/export flow | Browser E2E checks notebook mode, notes and result snapshot alongside saved control-system settings | Stores text summaries, not full simulation arrays; no revision history or collaborative sync |
 | FIR filter | Direct moving-average/custom-coefficient convolution | Partial | Reference convolution samples and unity DC-gain checks | No spectral window-design workflow |
 | IIR filter | EMA one-pole `y[n]=alpha*x[n]+(1-alpha)y[n-1]` | Partial | Known coefficient and impulse behavior | No arbitrary IIR denominator/zero-pole solver |
-| Communications | Deterministic constellation and analytical/approximate BER views | Experimental | Sinusoidal/noise model checks | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
+| Communications | Deterministic constellation and analytical/approximate BER views; UI labels the lab experimental | Experimental | Sinusoidal/noise model checks; ECE workspace exposes the approximation and model boundaries | Error-rate equations are approximate and QAM behavior is not a certified link-budget model |
 | Op-amp | Ideal gain, saturation and deterministic tolerance draws | Experimental | Ideal inverting/non-inverting reference gains | No nonlinear transistor, rail recovery, GBW or noise model |
 | Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses | Verified for tested ideal network cases | `calcscope.test.js` DC divider, AC cutoff/sweep, and RC/RL/RLC transient references; Playwright verifies Bode and transient response plotting | No nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
@@ -61,7 +61,7 @@
 Current automated evidence:
 
 - Browser/core suite: 85 passed, 0 failed.
-- ECE feature checks: 24 passed, 0 failed.
+- ECE feature checks: 25 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
 - Playwright Chromium E2E: 17 passed, 0 failed (`npm run test:e2e`).

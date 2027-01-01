@@ -24,7 +24,7 @@ Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with Hann/rect
 
 ## Advanced ECE labs
 
-The browser app now includes dedicated analog, DSP, communications, digital design, and project workspaces under **ECE LABS**:
+The browser app now includes dedicated analog, DSP, communications, digital design, and project workspaces under **ECE LABS**. Each workspace shows its evidence scope and engineering-model limitations:
 
 - Analog op-amp circuits, saturation, tolerance sweeps, and deterministic Monte Carlo estimates.
 - An editable R/C/L schematic with ideal DC and single-frequency AC analysis plus backward-Euler transient traces for node/component voltage or current.

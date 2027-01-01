@@ -28,10 +28,10 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 - [x] Suspend the landing animation outside the visible landing page and for hidden tabs or reduced-motion preferences.
 - [x] Add Playwright smoke coverage for navigation, reduced-motion transitions, runtime errors and viewport overflow.
 - [ ] Add screenshot comparisons and keyboard/focus/assistive-technology review.
-- [ ] Add independent RC/RL analytical verification.
-- [ ] Replace communication BER approximations with cited, tested formulas or retain an experimental label.
+- [x] Add independent RC/RL analytical verification.
+- [x] Retain and label communication BER approximations as experimental.
 - [x] Add inverse FFT, convolution and correlation operations with analytical regression tests.
-- [ ] Separate experimental modules from verified modules in the UI.
+- [x] Separate experimental modules from verified cases and state their limits in the ECE lab UI.
 
 ## P1 — shared engineering engine
 
