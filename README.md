@@ -32,7 +32,7 @@ The browser app now includes dedicated analog, DSP, communications, digital desi
 - A semiconductor lab with Shockley diode I–V, piecewise NPN operating regions, square-law NMOS output curves, and CMOS inverter transfer, delay, and dynamic-power estimates.
 - FIR/IIR filtering, linear convolution, input autocorrelation, magnitude spectra, a conceptual coefficient/pole-zero view, and sampled AM/FM tone modulation with Nyquist-bounded carrier settings.
 - ASK, BPSK, BFSK, QPSK, 16-QAM, constellation, eye, and estimated BER views.
-- Logic truth tables, counters, finite-state traces, setup/hold timing, and a step/run 8-bit CPU with registers, flags, memory, jumps, and an output port.
+- AND/OR/XOR and inverted-gate truth tables, a clock-stepped 4-bit counter, a sampled rising-edge FSM with pulse output, setup/hold timing, and a step/run 8-bit CPU with registers, flags, memory, jumps, and an output port. Counter/FSM state is included in project save/load.
 - A browser-native ML workbench with seeded synthetic data or bounded local CSV import for waveform classification, engineering regression, and signal anomaly detection; it reports held-out metrics, compares three supervised model sizes on the same split, visualizes loss/confusion/topology, and supports validated local inference and JSON export of trained supervised models.
 - Local saved experiments with assumptions/derivation notes and calculation snapshots, notebook JSON export, preset scenarios, PNG/CSV exports, comparison snapshots, printable output, and validated share URLs.
 

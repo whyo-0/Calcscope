@@ -172,6 +172,26 @@ test('educational CPU steps and runs its program through memory and output', asy
   expect(pageErrors).toEqual([]);
 });
 
+test('digital counter wraps and FSM emits a pulse on a sampled rising input', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DIGITAL DESIGN' }).click();
+
+  await page.locator('#digitalMode').selectOption('counter');
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await expect(page.locator('#labOut')).toContainText('Count: 1 (0001)');
+  await page.getByRole('button', { name: 'RESET STATE' }).click();
+  await expect(page.locator('#labOut')).toContainText('Count: 0 (0000)');
+
+  await page.locator('#digitalMode').selectOption('fsm');
+  await page.locator('#digitalA').check();
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await expect(page.locator('#labOut')).toContainText('Output pulse Y: 1');
+  await page.getByRole('button', { name: 'CLOCK EDGE' }).click();
+  await expect(page.locator('#labOut')).toContainText('Output pulse Y: 0');
+});
+
 test('ML workbench trains and reports held-out waveform classification and regression', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));

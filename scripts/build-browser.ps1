@@ -7,6 +7,7 @@ Copy-Item (Join-Path $root "circuit.js") (Join-Path $dist "circuit.js") -Force
 Copy-Item (Join-Path $root "component-catalog.js") (Join-Path $dist "component-catalog.js") -Force
 Copy-Item (Join-Path $root "signal-processing.js") (Join-Path $dist "signal-processing.js") -Force
 Copy-Item (Join-Path $root "cpu8.js") (Join-Path $dist "cpu8.js") -Force
+Copy-Item (Join-Path $root "digital-logic.js") (Join-Path $dist "digital-logic.js") -Force
 Copy-Item (Join-Path $root "ml-workbench.js") (Join-Path $dist "ml-workbench.js") -Force
 Copy-Item (Join-Path $root "control-systems.js") (Join-Path $dist "control-systems.js") -Force
 Copy-Item (Join-Path $root "semiconductor-lab.js") (Join-Path $dist "semiconductor-lab.js") -Force

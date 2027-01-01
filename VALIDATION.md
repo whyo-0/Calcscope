@@ -39,7 +39,7 @@
 | Analog schematic editor | Component-level R/C/L/source/ground editor with DC, AC point/sweep and transient analyses | Verified for tested ideal network cases | `calcscope.test.js` DC divider, AC cutoff/sweep, and RC/RL/RLC transient references; Playwright verifies Bode and transient response plotting | No nonlinear SPICE, arbitrary source waveforms, PCB layout or manufacturing |
 | Product/machinery architecture | Node-and-wire block diagram with base models | Partial | Component inventory, wire, save/load and export checks | Power/thermal figures are bookkeeping estimates, not electrical or thermal simulation |
 | Catalog-to-schematic reference blocks | Generic-terminal placeholder with saved catalog family and optional MPN | Partial | Core tests validate terminal-count bounds and confirm DC analysis refuses the unsupported model | No electrical behavior is inferred; exact part symbol, pinout and simulation model remain unimplemented |
-| Digital logic | Truth table and timing trace | Experimental | Algebraic gate truth tables | No HDL compile or circuit-netlist synthesis |
+| Digital logic | AND, OR, XOR, NAND, NOR, XNOR and NOT truth tables; clock-stepped modulo-16 counter; sampled rising-edge detector FSM; setup/hold timing view | Verified for implemented gate and state-transition behavior | `digital-logic.js` tests all two-input truth tables, NOT outputs, modulo-16 wrap, pulse edge sequences and invalid counter state; Playwright checks interactive counter and FSM updates | Behavioral educational models only; no HDL compile or circuit-netlist synthesis |
 | Educational 8-bit CPU | Fixed-width bytecode interpreter with four registers, 256-byte memory, ALU, zero/carry flags, conditional jump and output | Verified for covered ISA cases | Automated arithmetic/memory/output, reset, 8-bit overflow, zero-branch and execution-bound tests | Fixed educational ISA only; not Verilog/SystemVerilog execution or HDL synthesis |
 | ML classification, regression and anomaly detection | Seeded 80/20 split; one-hidden-layer tanh MLP; per-feature Gaussian z-score detector; local CSV import capped at 1 MB and 600 rows with task-specific schemas; bounded supervised model-size comparison; versioned supervised-model JSON export and inference | Verified on generated reference datasets, imported regression samples, same-split size comparisons and exported-model predictions | Fixed-seed repeatability, held-out confusion-matrix accounting, classifier improvement over majority baseline, regression MSE/R² against known noisy linear relationship, anomaly precision/recall against generated spikes, CSV schema/row/value rejection and original-unit regression metrics, model structure/input validation and probability normalization, aggregate comparison workload rejection | CSV supports only 24-feature class/anomaly data or single-input regression; no general hyperparameter search or real-world generalization evidence; JSON is not a framework-specific runtime format |
 | Java Swing desktop | Standalone Java application with sampled scope, trigger, polynomial signals, PID and provider modules | Verified for covered cases | `npm test` compiles the Java sources and runs 44 `TestSuite.java` checks | Separate from the primary browser runtime; the browser and Java implementations are not yet consolidated |
@@ -60,11 +60,11 @@
 
 Current automated evidence:
 
-- Browser/core suite: 84 passed, 0 failed.
-- ECE feature checks: 23 passed, 0 failed.
+- Browser/core suite: 85 passed, 0 failed.
+- ECE feature checks: 24 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
-- Playwright Chromium E2E: 16 passed, 0 failed (`npm run test:e2e`).
+- Playwright Chromium E2E: 17 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 

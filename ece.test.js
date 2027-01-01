@@ -94,6 +94,14 @@ test('digital design includes an interactive educational CPU in browser and desk
   ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"cpu8.js"'), 'desktop package must include CPU module');
 });
 
+test('digital design ships tested gate and sequential logic models', () => {
+  for (const id of ['digitalSequentialControls', 'digitalClockEdge', 'digitalResetState']) ok(html.includes('id="' + id + '"'), 'missing sequential control ' + id);
+  ok(html.includes('CalcScopeDigitalLogic.nextCounter') && html.includes('CalcScopeDigitalLogic.clockEdgeDetector'), 'sequential logic is not wired to the lab');
+  ok(fs.existsSync(__dirname + '/digital-logic.js'), 'digital logic model module');
+  ok(fs.readFileSync(__dirname + '/scripts/build-browser.ps1', 'utf8').includes('digital-logic.js'), 'browser build must include digital logic model');
+  ok(fs.readFileSync(__dirname + '/package.json', 'utf8').includes('"digital-logic.js"'), 'desktop package must include digital logic model');
+});
+
 test('ML lab exposes bounded, local training controls and ships its module', () => {
   for (const id of ['labMlControls', 'mlTask', 'mlSamples', 'mlCsv', 'mlCsvHint', 'mlEpochs', 'mlRate', 'mlHidden', 'mlThreshold', 'mlTrain', 'mlCompare', 'mlClear', 'mlPredictionInput', 'mlPredict', 'mlExport', 'mlPredictionResult']) {
     ok(html.includes('id="' + id + '"'), 'missing ML control ' + id);

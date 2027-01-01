@@ -6,6 +6,7 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/circuit.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/component-catalog.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/signal-processing.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/cpu8.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/digital-logic.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/ml-workbench.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/control-systems.js','utf8'));
 vm.runInThisContext(fs.readFileSync(__dirname+'/semiconductor-lab.js','utf8'));
@@ -15,6 +16,15 @@ const html=fs.readFileSync(__dirname+'/index.html','utf8');vm.runInThisContext(/
 let pass=0,fail=0;const T=async(n,f)=>{try{await f();pass++;console.log('PASS ',n)}catch(e){fail++;console.log('FAIL ',n,'->',e.message)}};
 const ok=(c,m)=>{if(!c)throw Error(m)},near=(a,b,t,m)=>ok(Math.abs(a-b)<=t,m+' got '+a+' expected '+b);
 (async()=>{
+await T('digital gates, four-bit counter and sampled edge detector follow their truth tables',()=>{
+ const gates={AND:[[false,false,false],[false,true,false],[true,false,false],[true,true,true]],OR:[[false,false,false],[false,true,true],[true,false,true],[true,true,true]],XOR:[[false,false,false],[false,true,true],[true,false,true],[true,true,false]],NAND:[[false,false,true],[false,true,true],[true,false,true],[true,true,false]],NOR:[[false,false,true],[false,true,false],[true,false,false],[true,true,false]],XNOR:[[false,false,true],[false,true,false],[true,false,false],[true,true,true]]};
+ for(const [gate,rows] of Object.entries(gates))for(const [a,b,y] of rows)ok(CalcScopeDigitalLogic.evaluateGate(gate,a,b)===y,gate+' truth case failed');
+ ok(CalcScopeDigitalLogic.evaluateGate('NOT',false)===true&&CalcScopeDigitalLogic.evaluateGate('NOT',true)===false,'NOT truth table failed');
+ let count=0;for(let i=0;i<16;i++)count=CalcScopeDigitalLogic.nextCounter(count,4);ok(count===0,'four-bit counter did not wrap');
+ const rise=CalcScopeDigitalLogic.clockEdgeDetector(0,true),held=CalcScopeDigitalLogic.clockEdgeDetector(rise.state,true),fall=CalcScopeDigitalLogic.clockEdgeDetector(held.state,false),nextRise=CalcScopeDigitalLogic.clockEdgeDetector(fall.state,true);
+ ok(rise.output&&!held.output&&!fall.output&&nextRise.output,'sampled rising-edge pulse sequence failed');
+ let rejected=false;try{CalcScopeDigitalLogic.nextCounter(16,4)}catch{rejected=true}ok(rejected,'out-of-range counter state accepted');
+});
 await T('control systems first-order feedback matches analytical poles and responses',()=>{
  const options={order:'first',gain:2,unityFeedback:true,timeConstant:.5,stopTime:5,samples:500,startHz:.1,stopHz:10,frequencyPoints:100};
  const result=CalcScopeControl.analyze(options);

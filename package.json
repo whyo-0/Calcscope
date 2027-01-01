@@ -30,6 +30,7 @@
       "component-catalog.js",
       "signal-processing.js",
       "cpu8.js",
+      "digital-logic.js",
       "ml-workbench.js",
       "control-systems.js",
       "semiconductor-lab.js",
