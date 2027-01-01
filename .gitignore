@@ -1,3 +1,5 @@
 node_modules/
 dist/
 *.class
+playwright-report/
+test-results/

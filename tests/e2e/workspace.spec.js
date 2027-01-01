@@ -1,0 +1,79 @@
+'use strict';
+
+const { test, expect } = require('@playwright/test');
+
+test('workspace navigation works and honors reduced motion', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const transitionDurations = await page.locator('#slide').evaluate(element =>
+    getComputedStyle(element).transitionDuration.split(',').map(value => parseFloat(value))
+  );
+  expect(Math.max(...transitionDurations)).toBeLessThan(0.001);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const normalDurations = await page.locator('#slide').evaluate(element =>
+    getComputedStyle(element).transitionDuration.split(',').map(value => parseFloat(value))
+  );
+  expect(Math.max(...normalDurations)).toBeGreaterThanOrEqual(0.6);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  const navigation = page.getByRole('navigation', { name: 'Primary labs' });
+  await expect(navigation).toBeVisible();
+  await expect(page.getByRole('button', { name: /Enter Scope/ })).toBeHidden();
+
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  await page.getByRole('tab', { name: 'DSP', exact: true }).click();
+  await expect(page.locator('#labTitle')).toHaveText('DIGITAL SIGNAL PROCESSING');
+  expect(pageErrors).toEqual([]);
+});
+
+test('landing and engineering workspace fit common viewport widths', async ({ page }) => {
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+
+    const landingWidth = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth
+    }));
+    expect(landingWidth.scroll).toBeLessThanOrEqual(landingWidth.client + 1);
+
+    await page.getByRole('button', { name: /Enter Scope/ }).click();
+    await expect(page.getByRole('navigation', { name: 'Primary labs' })).toBeVisible();
+    const workspaceWidth = await page.locator('#app').evaluate(element => ({
+      client: element.clientWidth,
+      scroll: element.scrollWidth
+    }));
+    expect(workspaceWidth.scroll).toBeLessThanOrEqual(workspaceWidth.client + 1);
+  }
+});
+
+test('DC schematic current-flow indicators honor reduced motion', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Enter Scope/ }).click();
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  await page.locator('#circuitModel').selectOption('divider');
+  await page.getByRole('button', { name: 'LOAD STARTER' }).click();
+  await page.getByRole('button', { name: 'SIMULATE DC' }).click();
+
+  await expect(page.locator('#circuitResults')).toContainText('Component results:');
+  await expect(page.locator('#circuitFlowStatus')).toContainText('Moving particles show conventional current');
+  expect(await page.evaluate(() => circuitFlowRaf !== null)).toBe(true);
+
+  await page.getByRole('button', { name: 'ECE LABS' }).click();
+  expect(await page.evaluate(() => circuitFlowRaf === null)).toBe(true);
+  await page.getByRole('button', { name: 'DESIGN' }).click();
+  expect(await page.evaluate(() => circuitFlowRaf !== null)).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#circuitFlowStatus')).toContainText('Static arrows show conventional current');
+  expect(await page.evaluate(() => circuitFlowRaf === null)).toBe(true);
+  expect(pageErrors).toEqual([]);
+});

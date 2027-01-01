@@ -5,16 +5,18 @@
   "description": "Browser and Java desktop ECE simulation platform",
   "scripts": {
     "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-browser.ps1",
-    "serve": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/serve.ps1",
+    "serve": "node scripts/serve.js",
     "desktop": "electron electron/main.js",
     "package:desktop": "electron-builder --win portable",
     "test:browser": "node calcscope.test.js",
     "test:ece": "node ece.test.js",
     "test:api": "node --test api/assistant.test.js",
+    "test:e2e": "playwright test",
     "test:java": "javac *.java && java -Djava.awt.headless=true TestSuite",
     "test": "npm run test:browser && npm run test:ece && npm run test:java"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "electron": "^37.2.0",
     "electron-builder": "^26.0.12"
   },

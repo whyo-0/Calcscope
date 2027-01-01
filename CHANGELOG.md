@@ -16,6 +16,7 @@
 - Restored the Java Swing scope, trigger, PID and AI provider modules, with encrypted local credentials and a passing desktop regression suite.
 - Added a permanent checklist for all 48 requested UI motion effects and their implementation, data, testing, performance and accessibility requirements.
 - Suspended the landing animation when the engineering workspace or browser tab is hidden, and added a reduced-motion scheduler regression test.
+- Added a dependency-free Node static server and Playwright Chromium smoke tests for navigation, solver-backed current-flow motion, reduced-motion settings, page errors and responsive overflow.
 
 - Added unified browser design system, command palette and shared laboratory AI controls.
 - Added DSP, communication, analog, digital, project, export and share workspaces.
@@ -23,7 +24,7 @@
 - Added browser build scripts and Electron wrapper configuration.
 - Added RC/RL closed-form first-order response support.
 - Added engineering validation and architecture documentation.
-- Current local regression evidence: 54 browser/core, 14 ECE, 44 Java and 7 mocked Gemini API checks pass.
+- Current local regression evidence: 54 browser/core, 14 ECE, 44 Java, 7 mocked Gemini API and 3 Playwright E2E checks pass.
 
 ## 1.0.0
 

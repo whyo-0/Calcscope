@@ -20,7 +20,7 @@ Open the **GRAPH** tab to graph a 2D function with its derivative and accumulate
 
 ## Computer-engineering labs
 
-Open **CE LAB** for three interactive tools: an FFT spectrum analyzer with Hann/rectangular windows, adjustable channel phase, optional two-channel waveform/spectrum comparison and sampled RMS/peak measurements, plus first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
+Open **ECE LABS** for interactive tools: an FFT spectrum analyzer with Hann/rectangular windows, adjustable channel phase, optional two-channel waveform/spectrum comparison and sampled RMS/peak measurements, plus first-order RC Bode magnitude/phase plots; an ADC sampling and quantization explorer that reports Nyquist, alias frequency, resolution, clipping, and reconstruction error; and a digital timing analyzer that visualizes clock, data, and Q with setup/hold margins and unsafe captures. The labs run locally in the browser without external math or plotting dependencies.
 
 ## Advanced ECE labs
 
@@ -56,22 +56,30 @@ The DC solver and searchable catalog are separate, dependency-free modules (`cir
 
 ## Browser development
 
-No runtime packages are required:
+The browser app runs without runtime packages; install the development dependencies for Playwright/Electron tooling:
 
-    powershell -ExecutionPolicy Bypass -File scripts/serve.ps1
+    npm install
+    npm run serve
 
-Open `http://localhost:8080/`.
+Open `http://127.0.0.1:8080/`.
 
 Build the browser distribution:
 
-    powershell -ExecutionPolicy Bypass -File scripts/build-browser.ps1
+    npm run build
+
+Run the regression suites:
+
+    npm test
+    npm run test:api
+    npx playwright install chromium       # first run only
+    npm run test:e2e
 
 ## Gemini AI on GitHub Pages with a Vercel API
 
 The page is still static and GitHub Pages compatible. The optional `api/assistant.ts` Vercel function proxies requests to Gemini, so the Gemini key is never sent to or embedded in the browser. It only explains the application's supplied context; it does not edit circuits or run simulations.
 
 1. Import this repository into Vercel using the **Other** framework preset. Keep the repository root as the root directory; no build command or additional package is required for the API function.
-2. In Vercel **Project Settings → Environment Variables**, set `GEMINI_API_KEY` to the key from Google AI Studio and `ALLOWED_ORIGINS` to the exact website origin, such as `https://whyo-0.github.io`. Optionally set `GEMINI_MODEL`; it defaults to `gemini-2.5-flash`. Add a comma-separated local origin such as `http://localhost:8080` only if you need local browser testing. Origins contain no repository path or trailing slash. Do not put the key in repository files or Pages settings.
+2. In Vercel **Project Settings → Environment Variables**, set `GEMINI_API_KEY` to the key from Google AI Studio and `ALLOWED_ORIGINS` to the exact website origin, such as `https://whyo-0.github.io`. Optionally set `GEMINI_MODEL`; it defaults to `gemini-2.5-flash`. Add a comma-separated local origin such as `http://127.0.0.1:8080` only if you need local browser testing. Origins contain no repository path or trailing slash. Do not put the key in repository files or Pages settings.
 3. Deploy/redeploy, then check `https://<your-vercel-project>.vercel.app/api/assistant` with a `GET` request carrying an allowed `Origin` header. A configured service returns `{"ok":true,"provider":"gemini"}`; missing configuration returns an error.
 4. In CalcScope's **AI settings & privacy**, select **Google Gemini · secure Vercel proxy**, replace the endpoint placeholder with your deployed URL ending in `/api/assistant`, uncheck built-in-only mode, choose **APPLY**, then **TEST**. The backend-selected model is read-only in the page. Do not enter the Gemini key in the page.
 5. Keep the existing GitHub Pages workflow serving `index.html`, `circuit.js`, and `component-catalog.js` from its configured source. No API secret belongs in GitHub Pages. For a project site, the CORS origin is still `https://<account>.github.io` (the repository subpath is not part of an origin).

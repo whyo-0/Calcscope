@@ -43,6 +43,7 @@
 
     npm test
     npm run test:api
+    npm run test:e2e
     npm run build
 
 Current automated evidence:
@@ -51,10 +52,11 @@ Current automated evidence:
 - ECE feature checks: 14 passed, 0 failed.
 - Java suite: 44 passed, 0 failed.
 - Mocked Gemini API suite: 7 passed, 0 failed (`npm run test:api`).
+- Playwright Chromium E2E: 3 passed, 0 failed (`npm run test:e2e`).
 
 The browser/core suite also checks that the landing animation cancels its animation frame while the workspace or document is hidden and draws a static frame under reduced motion. This is a scheduler-level regression test, not a rendered-browser visual or frame-rate measurement.
 
-Manual local-browser smoke checks confirmed the landing-to-scope transition and navigation from ECE Labs to the DSP controls at a 1920 × 951 viewport. Responsive resizing, full keyboard/assistive-technology review, browser-console collection and Playwright coverage remain outstanding.
+Manual local-browser smoke checks confirmed the landing-to-scope transition and navigation from ECE Labs to the DSP controls at a 1920 × 951 viewport. Playwright also checks 375, 768, and 1280 px widths. Full keyboard/assistive-technology review, screenshot comparison, frame-rate measurement and failed-network-request inspection remain outstanding.
 
 ## Failure policy
 

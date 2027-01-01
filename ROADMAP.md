@@ -26,7 +26,8 @@ Keep the current static HTML/CSS/vanilla-JavaScript app as the GitHub Pages fron
 
 - [x] Restore buildable Java desktop sources and verify its scope, trigger, PID and provider tests.
 - [x] Suspend the landing animation outside the visible landing page and for hidden tabs or reduced-motion preferences.
-- [ ] Add browser visual, responsive, keyboard and assistive-technology smoke coverage.
+- [x] Add Playwright smoke coverage for navigation, reduced-motion transitions, runtime errors and viewport overflow.
+- [ ] Add screenshot comparisons and keyboard/focus/assistive-technology review.
 - [ ] Add independent RC/RL analytical verification.
 - [ ] Replace communication BER approximations with cited, tested formulas or retain an experimental label.
 - [ ] Add inverse FFT, convolution and correlation tests.
